@@ -1,6 +1,6 @@
 # Roadmap
 
-11-768 final project. Deadline: 2026-12-03. New to the terms (IRT, Kendall tau, noise ceiling, ...)? Read [BACKGROUND.md](BACKGROUND.md) first. Results so far: [FINDINGS.md](FINDINGS.md).
+11-768 final project. Deadline: 2026-12-03. New to the terms (IRT, Kendall tau, noise ceiling, ...)? Read [BACKGROUND.md](BACKGROUND.md) first. Results so far: [FINDINGS.md](FINDINGS.md). Remaining work (Wilson): [HANDOFF_WILSON.md](HANDOFF_WILSON.md).
 
 ## 1. Question
 
