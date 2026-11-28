@@ -1,6 +1,6 @@
 # Findings
 
-Status on 2026-11-28. Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
+Status on 2026-11-28, after the tie-break fix (commit 7743097; every selection result rerun, changes ≤ 0.023 tau). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Benchmarks
 
@@ -27,14 +27,14 @@ Plain random subsets of k tasks, the same subsets on both splits (paired by repe
 
 | Benchmark | k | Random split | Date split | Date − random | Noise ceiling (2.5 %), date − random |
 |---|---|---|---|---|---|
-| SWE-bench Verified | 25 | 0.796 | 0.689 | −0.107 [−0.137, −0.080] | −0.05 |
-| SWE-bench Verified | 100 | 0.904 | 0.833 | −0.071 [−0.081, −0.061] | −0.05 |
-| SWE-bench Lite | 25 | 0.732 | 0.675 | −0.058 [−0.098, −0.014] | −0.03 |
-| Terminal-Bench 2.0 | 10 | 0.763 | 0.790 | +0.027 [−0.009, +0.060] | +0.02 |
-| Terminal-Bench 4.1 (highest effort) | 10 | 0.840 | 0.803 | −0.037 [−0.063, −0.013] | −0.05 |
-| METR 1.0 | 10 | 0.765 | 0.603 | −0.162 [−0.238, −0.090] | −0.08 |
-| METR 1.1 | 20 | 0.859 | 0.339 | −0.520 [−0.640, −0.388] | −0.41 |
-| Multi-SWE-bench | 50 | 0.525 | 0.511 | −0.015 [−0.132, +0.104] | +0.02 |
+| SWE-bench Verified | 25 | 0.804 | 0.697 | −0.107 [−0.135, −0.081] | −0.05 |
+| SWE-bench Verified | 100 | 0.905 | 0.836 | −0.069 [−0.079, −0.058] | −0.05 |
+| SWE-bench Lite | 25 | 0.737 | 0.676 | −0.062 [−0.104, −0.018] | −0.03 |
+| Terminal-Bench 2.0 | 10 | 0.765 | 0.793 | +0.028 [−0.006, +0.061] | +0.02 |
+| Terminal-Bench 4.1 (highest effort) | 10 | 0.842 | 0.806 | −0.036 [−0.060, −0.013] | −0.05 |
+| METR 1.0 | 10 | 0.766 | 0.603 | −0.162 [−0.239, −0.091] | −0.08 |
+| METR 1.1 | 20 | 0.848 | 0.334 | −0.515 [−0.630, −0.393] | −0.41 |
+| Multi-SWE-bench | 50 | 0.527 | 0.512 | −0.015 [−0.133, +0.104] | +0.02 |
 
 - On 5 of 7 benchmarks the date split is lower. The two exceptions span only 6-7 months: Terminal-Bench 2.0 (submissions) and Multi-SWE-bench (model releases).
 - **What this does and does not show.** Plain random subsets never look at the selection agents. So this gap is not staleness. It shows that **the newest agents are harder to rank than a random 30 %**, because they sit closer together. The noise ceiling falls too, but less than tau on SWE-bench and METR 1.0. A random-split evaluation therefore promises a tau that new agents do not get.
@@ -46,50 +46,50 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 
 | Benchmark | Split | k | Random tau | X1 irt_frontier − random | irt_max_information − random |
 |---|---|---|---|---|---|
-| SWE-bench Verified | date | 25 | 0.689 | **+0.058** [+0.030, +0.087] | +0.032 [+0.011, +0.055] |
-| SWE-bench Verified | weak→strong | 25 | 0.398 | **+0.144** [+0.091, +0.195] | −0.038 [−0.096, +0.021] |
-| SWE-bench Verified | weak→strong | 100 | 0.614 | **+0.131** [+0.104, +0.162] | −0.080 [−0.110, −0.047] |
-| SWE-bench Lite | weak→strong | 25 | 0.471 | **+0.161** [+0.110, +0.213] | +0.105 [+0.030, +0.179] |
-| Terminal-Bench 2.0 | weak→strong | 20 | 0.441 | **+0.224** [+0.164, +0.285] | −0.224 [−0.295, −0.156] |
-| Terminal-Bench 4.1 (highest effort) | weak→strong | 40 | 0.726 | **+0.080** [+0.037, +0.123] | −0.079 [−0.117, −0.040] |
-| METR 1.0 | date | 10 | 0.603 | **+0.222** [+0.139, +0.305] | +0.111 [+0.021, +0.206] |
-| METR 1.0 | weak→strong | 20 | 0.427 | **+0.341** [+0.220, +0.460] | −0.157 [−0.282, −0.053] |
-| METR 1.1 | date | 20 | 0.339 | **+0.608** [+0.459, +0.764] | +0.008 [−0.199, +0.214] |
-| Multi-SWE-bench | date | 50 | 0.511 | **+0.124** [+0.026, +0.227] | +0.011 [−0.111, +0.137] |
-| Multi-SWE-bench | weak→strong | 50 | 0.380 | −0.201 [−0.336, −0.059] | −0.197 [−0.336, −0.053] |
+| SWE-bench Verified | date | 25 | 0.697 | **+0.054** [+0.028, +0.082] | +0.027 [+0.006, +0.049] |
+| SWE-bench Verified | weak→strong | 25 | 0.406 | **+0.143** [+0.088, +0.191] | −0.041 [−0.102, +0.014] |
+| SWE-bench Verified | weak→strong | 100 | 0.618 | **+0.131** [+0.101, +0.164] | −0.082 [−0.112, −0.047] |
+| SWE-bench Lite | weak→strong | 25 | 0.472 | **+0.164** [+0.115, +0.215] | +0.104 [+0.028, +0.179] |
+| Terminal-Bench 2.0 | weak→strong | 20 | 0.444 | **+0.227** [+0.168, +0.289] | −0.222 [−0.293, −0.153] |
+| Terminal-Bench 4.1 (highest effort) | weak→strong | 40 | 0.729 | **+0.081** [+0.038, +0.125] | −0.084 [−0.125, −0.046] |
+| METR 1.0 | date | 10 | 0.603 | **+0.223** [+0.143, +0.304] | +0.114 [+0.027, +0.206] |
+| METR 1.0 | weak→strong | 20 | 0.431 | **+0.338** [+0.213, +0.460] | −0.152 [−0.271, −0.051] |
+| METR 1.1 | date | 20 | 0.334 | **+0.614** [+0.457, +0.759] | +0.009 [−0.191, +0.211] |
+| Multi-SWE-bench | date | 50 | 0.512 | **+0.112** [+0.016, +0.216] | +0.021 [−0.100, +0.146] |
+| Multi-SWE-bench | weak→strong | 50 | 0.385 | −0.199 [−0.331, −0.064] | −0.193 [−0.334, −0.044] |
 
 - **X1 (irt_frontier)** keeps the k tasks with the most Fisher information for abilities from the best selection agent up to one prior SD above it.
   - Under a weak→strong shift it beats random on every benchmark except two: Terminal-Bench 4.1 at k = 10 and 20 (a tie), and Multi-SWE-bench, where it loses (−0.15 to −0.26).
   - On the date split it wins or ties everywhere except SWE-bench Lite.
-  - **The Multi-SWE-bench counterexample.** The weak selection agents solve 3.5 % of all tasks; 86 % of a random 50 are solved by none of them. A task no selection agent solves has no usable difficulty estimate, so both IRT methods can only pick tasks the weak agents did solve. For the test agents those are easy: they solve 44 % of X1's 50 tasks (56 % of irt_max_information's) but only 8 % of all tasks. The ranking on easy tasks differs from the ranking on the whole benchmark, and irt_max_information loses just as much (−0.197 at k = 50).
+  - **The Multi-SWE-bench counterexample.** The weak selection agents solve 3.5 % of all tasks; 86 % of a random 50 are solved by none of them. A task no selection agent solves has no usable difficulty estimate, so both IRT methods can only pick tasks the weak agents did solve. For the test agents those are easy: they solve 44 % of X1's 50 tasks (56 % of irt_max_information's) but only 8 % of all tasks. The ranking on easy tasks differs from the ranking on the whole benchmark, and irt_max_information loses just as much (−0.193 at k = 50).
   - **Test of that idea: a larger selection group.** Rerun on weak→strong with other selection fractions (`--selection-fraction`, 20 repeats each). The selection group barely gets stronger (mean solve 2.8 % → 4.1 %), because the whole grid is weak, and X1 never beats random significantly (the two positive cells have intervals crossing 0):
 
     | Selection fraction | Selection / test agents | Selection mean solve | Tasks any selection agent solves | X1 − random, k = 25 / 50 / 100 |
     |---|---|---|---|---|
-    | 0.5 | 18 / 18 | 2.8 % | 16 % | −0.085 / −0.045 / +0.045 (none significant) |
-    | 0.6 | 22 / 14 | 3.2 % | 19 % | −0.175 / −0.125 / −0.110 |
-    | 0.7 (main) | 25 / 11 | 3.5 % | 21 % | −0.150 / −0.201 / −0.255 |
-    | 0.8 | 29 / 7 | 3.9 % | 24 % | −0.023 / −0.096 / −0.122 |
-    | 0.85 | 31 / 5 | 4.1 % | 26 % | +0.041 / −0.116 / −0.091 |
+    | 0.5 | 18 / 18 | 2.8 % | 16 % | −0.095 / −0.049 / +0.056 (none significant) |
+    | 0.6 | 22 / 14 | 3.2 % | 19 % | −0.167 / −0.125 / −0.116 |
+    | 0.7 (main) | 25 / 11 | 3.5 % | 21 % | −0.153 / −0.199 / −0.261 |
+    | 0.8 | 29 / 7 | 3.9 % | 24 % | −0.014 / −0.102 / −0.117 |
+    | 0.85 | 31 / 5 | 4.1 % | 26 % | +0.065 / −0.105 / −0.099 |
 
     So the counterexample holds across splits, but this design cannot vary the selection agents' strength enough to test the cause. Read it as: **when the selection agents solve almost nothing, IRT-based selection has nothing to work with, and plain random is the safer choice.**
-  - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.137 at k = 25). It spends its tasks above the agents being ranked.
-- **irt_max_information**, the best method on random splits (+0.045 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
+  - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.143 at k = 25). It spends its tasks above the agents being ranked.
+- **irt_max_information**, the best method on random splits (+0.041 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
 - The tinyBenchmarks anchor methods and gp-IRT never beat random reliably. Our reproduction matches the paper on its own MMLU data, so this is not a bug.
-- Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.129, graded-only +0.190; SWE-bench one-per-model +0.128.
+- Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.130, graded-only +0.193; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
 
 ## 4. C2: frozen subsets go stale slowly on SWE-bench
 
 A subset frozen at the cutoff vs one re-selected before each later window, scored on the same window's agents (20 repeats).
 
-- **SWE-bench Verified, cutoff 2024-12-31, 3-month windows.** The gap averaged over methods is −0.023, −0.011, −0.037 and −0.054 at 3, 6, 9 and 12 months. Its 95 % band is fully below 0 at 9 months (high −0.003) and 12 months (high −0.012).
-- **Same test window, older subset** (`figures/c2/swe_bench_verified_decay_by_age.png`). The 2025-12 window falls from −0.015 (subset 2 months old) to −0.024, −0.046 and −0.054 (11 months old).
-- **No single (method, size) reaches a shelf life.** No method is behind beyond its band in two windows in a row, on any of the four cutoffs.
-- **The frozen X1 subset does not decay:** gap −0.005, +0.046, −0.004 and −0.002 at 3-12 months. irt_max_information's gap: −0.055, −0.012, −0.019 and −0.057.
+- **SWE-bench Verified, cutoff 2024-12-31, 3-month windows.** The gap averaged over methods is −0.023, −0.011, −0.037 and −0.054 at 3, 6, 9 and 12 months. Its 95 % band is fully below 0 at 9 months (high −0.002) and 12 months (high −0.011).
+- **Same test window, older subset** (`figures/c2/swe_bench_verified_decay_by_age.png`). The 2025-12 window falls from −0.015 (subset 2 months old) to −0.025, −0.046 and −0.054 (11 months old).
+- **No single (method, size) reaches a shelf life on SWE-bench Verified.** No method is behind beyond its band in two windows in a row, on any of the four cutoffs. The only shelf life on any benchmark is SWE-bench Lite, cutoff 2024-06-30: irt_max_information at k = 100, 6 months.
+- **The frozen X1 subset does not decay:** gap −0.007, +0.047, −0.004 and −0.005 at 3-12 months. irt_max_information's gap: −0.055, −0.012, −0.021 and −0.056.
 - One-per-model SWE-bench: −0.079 at 12 months.
 - Lite (6-month windows) and METR 1.0 have too few agents per window for a clear result (bands cross 0).
-- **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.046 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.005 at 2 months), and there are only 2 months of follow-up.
+- **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.046 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.003 at 2 months), and there are only 2 months of follow-up.
 
 ## 5. Why subsets go stale: tasks get used up
 
@@ -101,7 +101,7 @@ The share of a frozen subset's tasks that a later window's agents solve at least
 | | irt_max_information (25) | 0.33 | 0.74 |
 | | X1 irt_frontier (25) | 0.00 | 0.24 |
 | METR 1.0 (cutoff 2024-12) | every task | 0.66 | 0.72 (6 months) |
-| | irt_max_information (10) | 0.74 | 0.95 |
+| | irt_max_information (10) | 0.74 | 0.94 |
 | | X1 irt_frontier (10) | 0.08 | 0.30 |
 
 The subset that is most informative at the cutoff is the one that the next models solve first.
@@ -128,22 +128,38 @@ Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/c
 
 | Benchmark | Every task, 1 trial: cost / tau | Best subset, all trials, same or lower cost | Best subset at any cost |
 |---|---|---|---|
-| Terminal-Bench 2.0 | 0.19 / **0.913** | irt_max_information k=10: 0.13 / 0.864 | irt_max_information k=40: 0.57 / 0.932 |
-| Terminal-Bench 4.1 (highest effort) | 0.20 / **0.898** | irt_max_information k=10: 0.19 / 0.835 | X1 k=40: 0.60 / 0.935 |
-| METR 1.0 | 0.15 / **0.880** | anchor_irt k=20: 0.15 / 0.782 | X1 k=20: 0.44 / 0.878 |
+| Terminal-Bench 2.0 | 0.19 / **0.913** | irt_max_information k=10: 0.13 / 0.867 | irt_max_information k=40: 0.57 / 0.931 |
+| Terminal-Bench 4.1 (highest effort) | 0.20 / **0.898** | irt_max_information k=10: 0.19 / 0.835 | X1 k=40: 0.61 / 0.936 |
+| METR 1.0 | 0.15 / **0.880** | anchor_irt k=20: 0.15 / 0.781 | X1 k=20: 0.43 / 0.893 |
 
 - When a benchmark runs several trials per task, one trial of every task beats every subset at the same cost, by 0.05-0.10 tau. A subset needs about 3× the money to catch up.
-- The frontier tasks X1 picks are long: they cost 1.3-1.8× an average task on SWE-bench and Terminal-Bench, and 3-4× on METR.
+- The frontier tasks X1 picks are long: an X1 subset costs 1.4-1.8× a random subset of the same size on SWE-bench, 1.0-1.5× on Terminal-Bench 2.0 and 4.1, and 3.6-4.2× on METR.
 - On one-trial benchmarks (SWE-bench), a subset is the only way to save.
 
-## 8. Caveats
+## 8. X3: model vs scaffold (Multi-SWE-bench grid)
+
+Multi-SWE-bench runs every one of 12 models under each of 3 scaffolds (MagentLess, MopenHands, MSWE-agent), so the two can be separated. `experiments/run_model_vs_scaffold.py`, 20 repeats.
+
+- **The model sets most of the score, but the scaffold reorders models.** Of the variance in solve rate across the 36 agents, 79 % is the model, 0.1 % the scaffold on average, and 21 % their interaction. These are plain sums of squares, not adjusted for degrees of freedom; on the logit scale they are 78 / 1.5 / 21 %. A scaffold effect near 0 means a scaffold helps some models and hurts others, not that scaffolds do not matter: the 12 models' ranking agrees across scaffold pairs only at Kendall tau 0.43, 0.49 and 0.68.
+- **Transfer:** select k tasks with one scaffold's 12 agents, then rank the 12 models run under another scaffold. Mean tau over the 6 (source, target) pairs; brackets are 95 % bootstrap intervals over repeats:
+
+| k | random | random among tasks a source agent solved | stratified | irt_max_information | X1 irt_frontier | IRT − random-among-solved (max-info / X1) |
+|---|---|---|---|---|---|---|
+| 25 | 0.477 | 0.663 | 0.479 | 0.675 | 0.672 | +0.012 [−0.021, +0.046] / +0.009 [−0.022, +0.040] |
+| 50 | 0.589 | 0.761 | 0.595 | 0.751 | 0.751 | −0.010 [−0.039, +0.019] / −0.010 [−0.031, +0.008] |
+| 100 | 0.655 | 0.841 | 0.704 | 0.853 | 0.828 | +0.012 [−0.004, +0.028] / −0.013 [−0.032, +0.005] |
+
+- Both IRT methods beat plain random by +0.16 to +0.20 here, but **all of that comes from leaving out the 68 % of tasks no agent solves**: random sampling among the tasks some source agent solved does as well. At k = 100 these three reach the target's noise ceiling (2.5 %) for MSWE-agent (0.87) and MopenHands (0.84) targets, but not for MagentLess (0.73-0.77 vs 0.80).
+- The same step that helps here (keep only tasks the selection agents solved) is what hurts on the weak→strong split (§3): it works when the test agents are like the selection agents (the same models under another scaffold) and fails when they are stronger. The targets are not stronger here, so this is not a test of X1's aim.
+
+## 9. Caveats
 
 - **Few test agents.** METR 1.1 has 5 test agents and METR 1.0 about 10. On METR 1.1 the date and weak→strong test groups are the same 5 agents.
 - **Dates.** Terminal-Bench 4.1, METR and Multi-SWE-bench are dated by model release, not by submission. Multi-SWE-bench dates are hand-entered from the labs' announcements.
 - **Weak→strong** splits by the very score being ranked, so it cannot be done in practice. Read it only relative to random.
 - **Costs** come from few agents: mini-SWE-agent only on SWE-bench, and 23 of 31 models on METR 1.0. METR 1.1 and Multi-SWE-bench have no costs.
 
-## 9. Reproduce
+## 10. Reproduce
 
 ```bash
 export UV_PROJECT_ENVIRONMENT=~/.venvs/ai_agent_final
@@ -153,6 +169,7 @@ uv run python experiments/summarize_core_loop.py --benchmarks swe_bench_verified
 uv run python experiments/run_decay.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2/2024-12-31
 uv run python experiments/run_decay.py --benchmark terminal_bench_4_1_highest_effort --cutoff-date 2026-09-01 --window-months 1 --subset-sizes 10 20 40 --output-dir results/c2_tb41/2026-09-01
 uv run python experiments/run_saturation.py --benchmark <name>
+uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100
 uv run python experiments/run_core_loop.py --benchmark multi_swe_bench --subset-sizes 25 50 100 --selection-fraction 0.5 --output-dir results/mswe_selection_fraction_0.5   # also 0.6 0.8 0.85

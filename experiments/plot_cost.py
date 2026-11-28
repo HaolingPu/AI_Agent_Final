@@ -111,9 +111,10 @@ def main() -> None:
             axis.errorbar(
                 curve["cost_share"],
                 curve["kendall_tau"],
+                # note (Haoling Pu): when every repeat gives the same tau, the float mean can sit a hair outside the percentiles; clip that to 0.
                 yerr=[
-                    curve["kendall_tau"] - curve["tau_low"],
-                    curve["tau_high"] - curve["kendall_tau"],
+                    (curve["kendall_tau"] - curve["tau_low"]).clip(lower=0),
+                    (curve["tau_high"] - curve["kendall_tau"]).clip(lower=0),
                 ],
                 fmt=line_style,
                 color=color,
