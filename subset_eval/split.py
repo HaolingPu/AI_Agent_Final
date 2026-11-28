@@ -6,6 +6,8 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 
+from subset_eval.metrics import SCORE_DECIMALS
+
 SplitKind = Literal["random", "date", "weak_to_strong"]
 
 
@@ -58,7 +60,8 @@ def split_weak_to_strong(
     Ties in solve rate are broken by agent id, so the split never depends on row order.
     """
     agent_ids_weakest_first = (
-        full_solve_rate.rename_axis("agent_id")
+        full_solve_rate.round(SCORE_DECIMALS)
+        .rename_axis("agent_id")
         .reset_index(name="solve_rate")
         .sort_values(["solve_rate", "agent_id"])["agent_id"]
         .tolist()

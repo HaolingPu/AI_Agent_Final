@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from subset_eval.irt import IrtParameters, fit_irt
+from subset_eval.metrics import SCORE_DECIMALS
 from subset_eval.select import (
     select_irt_frontier,
     select_irt_max_information,
@@ -154,7 +155,9 @@ def estimate_solve_rates(
     """Estimated full-benchmark solve rate of each test agent, keyed by method name: the weighted subset score, plus gp-IRT for GP_IRT_METHODS."""
     # note (Haoling Pu): rounded so agents with the same weighted score tie exactly; the matrix product's float order otherwise splits them.
     estimated_solve_rate_by_method = {
-        selection_method: (test_outcomes[task_weights.index] @ task_weights).round(12)
+        selection_method: (test_outcomes[task_weights.index] @ task_weights).round(
+            SCORE_DECIMALS
+        )
     }
     if selection_method in GP_IRT_METHODS:
         estimated_solve_rate_by_method[f"{selection_method}_gp_irt"] = (

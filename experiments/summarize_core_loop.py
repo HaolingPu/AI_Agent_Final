@@ -12,12 +12,9 @@ and are not corrected for the many comparisons.
 import argparse
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
-from subset_eval.seeding import purpose_generator
-
-NUM_BOOTSTRAP = 2000
+from subset_eval.intervals import bootstrap_mean_interval
 
 
 def main() -> None:
@@ -40,16 +37,9 @@ def main() -> None:
 
     def _interval(per_repeat_values: pd.Series, purpose: str) -> str:
         # note (Haoling Pu): one random stream per cell, so adding a benchmark or method leaves the other intervals unchanged.
-        bootstrap_means = (
-            purpose_generator(seed=cli_arguments.seed, repeat=0, purpose=purpose)
-            .choice(
-                per_repeat_values.to_numpy(),
-                size=(NUM_BOOTSTRAP, len(per_repeat_values)),
-                replace=True,
-            )
-            .mean(axis=1)
+        low, high = bootstrap_mean_interval(
+            per_repeat_values, seed=cli_arguments.seed, purpose=purpose
         )
-        low, high = np.quantile(bootstrap_means, [0.025, 0.975])
         return f"{per_repeat_values.mean():+.3f} [{low:+.3f}, {high:+.3f}]"
 
     def _markdown(rows: list[dict[str, str]]) -> str:

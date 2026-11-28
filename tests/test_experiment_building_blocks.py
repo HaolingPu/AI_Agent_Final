@@ -122,3 +122,10 @@ def test_separable_pairs_keeps_a_clear_leader_apart_and_ties_together() -> None:
     # note (Haoling Pu): pairs follow triu order: (A, B), (A, C), (B, C).
     assert separable_pairs(bootstrap_solve_rate).tolist() == [True, True, False]
     assert not separable_pairs(bootstrap_solve_rate[::-1]).any()
+
+
+def test_separable_pairs_does_not_separate_a_summation_order_gap() -> None:
+    """Two agents tied on every bootstrap draw stay tied when float summation leaves one of them one ulp ahead on every draw."""
+    tied_rates = np.full((2, 50), 0.4)
+    tied_rates[0] = np.nextafter(0.4, 1.0)
+    assert not separable_pairs(tied_rates).any()

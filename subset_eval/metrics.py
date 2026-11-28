@@ -7,6 +7,8 @@ import pandas as pd
 from scipy.stats import kendalltau
 
 NOISE_CEILING_PERCENTILES = (2.5, 97.5)
+# note (Wilson Zheng): scores equal in exact arithmetic can come out 1e-16 apart depending on summation order (Linux and macOS differ), and a sort, tau-b or a bootstrap gap reads that as an order; plain and weighted means differ by at least 1 / (k x lcm of trial counts), about 1e-7, so rounding to 12 decimals makes ties the same on every machine, and gp-IRT values closer than 1e-12 count as ties.
+SCORE_DECIMALS = 12
 
 
 @dataclass(kw_only=True)
@@ -25,7 +27,10 @@ class NoiseCeiling:
 
 def rank_agreement(full_solve_rate: np.ndarray, subset_solve_rate: np.ndarray) -> float:
     """Kendall tau-b, which handles the ties a small subset produces."""
-    kendall_tau = kendalltau(full_solve_rate, subset_solve_rate).statistic
+    kendall_tau = kendalltau(
+        np.round(full_solve_rate, SCORE_DECIMALS),
+        np.round(subset_solve_rate, SCORE_DECIMALS),
+    ).statistic
     # note (Haoling Pu): a subset that gives every agent the same score carries no ranking information, so it counts as 0 instead of NaN.
     if np.isnan(kendall_tau):
         return 0.0
@@ -44,8 +49,10 @@ def score_subset(
         raise ValueError(f"top_k {top_k} exceeds the {len(test_outcomes)} test agents")
     else:
         pass
-    full_solve_rate = test_outcomes.mean(axis=1)
-    subset_solve_rate = estimated_solve_rate.loc[test_outcomes.index]
+    full_solve_rate = test_outcomes.mean(axis=1).round(SCORE_DECIMALS)
+    subset_solve_rate = estimated_solve_rate.loc[test_outcomes.index].round(
+        SCORE_DECIMALS
+    )
     # note (Haoling Pu): keep="all" keeps every agent tied at the k-th score, so the overlap does not depend on row order.
     top_full_agent_ids = set(full_solve_rate.nlargest(top_k, keep="all").index)
     top_subset_agent_ids = set(subset_solve_rate.nlargest(top_k, keep="all").index)
@@ -94,7 +101,10 @@ def separable_pairs(bootstrap_solve_rate: np.ndarray) -> np.ndarray:
     better_rank, worse_rank = np.triu_indices(len(bootstrap_solve_rate), k=1)
     return (
         np.percentile(
-            bootstrap_solve_rate[better_rank] - bootstrap_solve_rate[worse_rank],
+            np.round(
+                bootstrap_solve_rate[better_rank] - bootstrap_solve_rate[worse_rank],
+                SCORE_DECIMALS,
+            ),
             NOISE_CEILING_PERCENTILES[0],
             axis=1,
         )

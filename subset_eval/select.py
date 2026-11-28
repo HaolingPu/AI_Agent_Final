@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 
 from subset_eval.irt import ABILITY_PRIOR_SD, IrtParameters
+from subset_eval.metrics import SCORE_DECIMALS
 
 # note (Haoling Pu): Ndzomga (arXiv 2603.23749) keeps tasks that 30-70 % of past agents solved.
 PASS_RATE_BAND = (0.3, 0.7)
@@ -31,7 +32,7 @@ def select_stratified(
 
     The subset keeps the full benchmark's mix of easy, medium and hard tasks, which a random subset only does on average.
     """
-    pass_rate = selection_outcomes.mean(axis=0)
+    pass_rate = selection_outcomes.mean(axis=0).round(SCORE_DECIMALS)
     if subset_size > len(pass_rate):
         raise ValueError(
             f"subset_size {subset_size} exceeds the {len(pass_rate)} tasks"
@@ -65,7 +66,7 @@ def select_pass_rate_band(
 
     When the band holds fewer than subset_size tasks, the rest are the tasks closest to the band.
     """
-    pass_rate = selection_outcomes.mean(axis=0)
+    pass_rate = selection_outcomes.mean(axis=0).round(SCORE_DECIMALS)
     if subset_size > len(pass_rate):
         raise ValueError(
             f"subset_size {subset_size} exceeds the {len(pass_rate)} tasks"
@@ -109,7 +110,7 @@ def select_irt_max_information(
     # note (Haoling Pu): tasks with one response pattern share one information value; a random draw breaks those ties instead of task-id order (e.g. language on Multi-SWE-bench), and rounding makes float-noise near-ties real ties.
     ranked_tasks = pd.DataFrame(
         {
-            "fisher_information": fisher_information.round(12),
+            "fisher_information": fisher_information.round(SCORE_DECIMALS),
             "tie_break_draw": random_generator.random(len(fisher_information)),
         }
     ).sort_values(["fisher_information", "tie_break_draw"], ascending=[False, True])
@@ -143,7 +144,7 @@ def select_irt_frontier(
     # note (Haoling Pu): tasks with one response pattern share one information value; a random draw breaks those ties instead of task-id order (e.g. language on Multi-SWE-bench), and rounding makes float-noise near-ties real ties.
     ranked_tasks = pd.DataFrame(
         {
-            "fisher_information": fisher_information.round(12),
+            "fisher_information": fisher_information.round(SCORE_DECIMALS),
             "tie_break_draw": random_generator.random(len(fisher_information)),
         }
     ).sort_values(["fisher_information", "tie_break_draw"], ascending=[False, True])

@@ -6,7 +6,7 @@ import pytest
 
 from subset_eval.data import BenchmarkData, outcome_matrix
 from subset_eval.irt import IrtParameters, fit_irt
-from subset_eval.metrics import noise_ceiling, score_subset
+from subset_eval.metrics import noise_ceiling, rank_agreement, score_subset
 from subset_eval.select import (
     select_irt_max_information,
     select_pass_rate_band,
@@ -115,6 +115,26 @@ def test_score_subset_on_a_known_ranking() -> None:
     # 3 discordant pairs (d against each), 3 pairs tied in the subset: tau-b = -3 / sqrt(6 * 3).
     assert subset_score.kendall_tau == pytest.approx(-3 / np.sqrt(18))
     assert subset_score.top_k_overlap == 0.0
+
+
+def test_score_subset_treats_a_summation_order_gap_as_a_tie() -> None:
+    """Agents a and b tie in exact arithmetic; a 1e-16 gap from summation order must not order them (it did on Linux but not macOS)."""
+    outcomes = pd.DataFrame(
+        {"task_1": [1, 1, 0], "task_2": [0, 0, 0]}, index=["a", "b", "c"]
+    )
+    exact_estimate = pd.Series({"a": 0.3, "b": 0.3, "c": 0.1})
+    noisy_estimate = exact_estimate + pd.Series({"a": 1e-16, "b": 0.0, "c": 0.0})
+    exact_score = score_subset(outcomes, exact_estimate, top_k=1)
+    noisy_score = score_subset(outcomes, noisy_estimate, top_k=1)
+    assert noisy_score.kendall_tau == exact_score.kendall_tau == pytest.approx(1.0)
+    assert noisy_score.top_k_overlap == exact_score.top_k_overlap == 1.0
+
+
+def test_rank_agreement_treats_a_summation_order_gap_as_a_tie() -> None:
+    """The noise ceiling calls rank_agreement directly, so it must round too."""
+    assert rank_agreement(
+        np.array([0.5, 0.5, 0.0]), np.array([0.3 + 1e-16, 0.3, 0.1])
+    ) == pytest.approx(1.0)
 
 
 def test_score_subset_does_not_depend_on_row_order(

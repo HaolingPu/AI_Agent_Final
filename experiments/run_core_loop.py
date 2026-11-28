@@ -16,7 +16,7 @@ from subset_eval.methods import (
     fit_selection_group,
     select_task_weights,
 )
-from subset_eval.metrics import noise_ceiling, score_subset
+from subset_eval.metrics import SCORE_DECIMALS, noise_ceiling, score_subset
 from subset_eval.seeding import purpose_generator
 from subset_eval.select import PASS_RATE_BAND
 from subset_eval.split import (
@@ -122,6 +122,7 @@ def main() -> None:
             # note (Haoling Pu): when k exceeds this count, the band subset is filled with near-band tasks and is no longer Ndzomga's method.
             num_tasks_in_band = int(
                 selection_group_fit.selection_outcomes.mean(axis=0)
+                .round(SCORE_DECIMALS)
                 .between(*PASS_RATE_BAND)
                 .sum()
             )

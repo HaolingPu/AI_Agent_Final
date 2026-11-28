@@ -15,7 +15,7 @@ import pandas as pd
 
 from subset_eval.data import outcome_matrix
 from subset_eval.loaders import BenchmarkName, load_benchmark
-from subset_eval.metrics import noise_ceiling, separable_pairs
+from subset_eval.metrics import SCORE_DECIMALS, noise_ceiling, separable_pairs
 from subset_eval.seeding import purpose_generator
 
 logger = logging.getLogger(__name__)
@@ -77,6 +77,7 @@ def main() -> None:
                 # note (Haoling Pu): exactly k agents; ties at the k-th place go to the lower agent id, so the top-k never depends on row order.
                 top_agent_ids = (
                     full_solve_rate[pool_agent_ids]
+                    .round(SCORE_DECIMALS)
                     .rename_axis("agent_id")
                     .reset_index(name="solve_rate")
                     .sort_values(["solve_rate", "agent_id"], ascending=[False, True])[
