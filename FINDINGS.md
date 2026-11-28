@@ -23,7 +23,7 @@ Status on 2026-11-28. Every number comes from `results/` (gitignored) and can be
 
 ## 2. C1: random splits overstate how well subsets rank new agents
 
-Plain random subsets of k tasks, the same subsets on both splits (paired by repeat), Kendall tau against the full benchmark. Brackets: 95 % bootstrap interval over 20 repeats.
+Plain random subsets of k tasks, the same subsets on both splits (paired by repeat), Kendall tau against the full benchmark. Brackets: 95 % bootstrap interval over 20 repeats. Figure: `figures/c1/c1_random_vs_date.png` (every k).
 
 | Benchmark | k | Random split | Date split | Date − random | Noise ceiling (2.5 %), date − random |
 |---|---|---|---|---|---|
@@ -42,7 +42,7 @@ Plain random subsets of k tasks, the same subsets on both splits (paired by repe
 
 ## 3. X1 and X5: which selection method survives a shift
 
-Each method minus plain random, on the same split and repeat (paired). k = smallest size, then a middle size.
+Each method minus plain random, on the same split and repeat (paired). k = smallest size, then a middle size. Figures, every k: `figures/x1/method_minus_random_weak_to_strong.png` and `figures/x1/method_minus_random_date.png`.
 
 | Benchmark | Split | k | Random tau | X1 irt_frontier − random | irt_max_information − random |
 |---|---|---|---|---|---|
@@ -61,7 +61,18 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 - **X1 (irt_frontier)** keeps the k tasks with the most Fisher information for abilities from the best selection agent up to one prior SD above it.
   - Under a weak→strong shift it beats random on every benchmark except two: Terminal-Bench 4.1 at k = 10 and 20 (a tie), and Multi-SWE-bench, where it loses (−0.15 to −0.26).
   - On the date split it wins or ties everywhere except SWE-bench Lite.
-  - **The Multi-SWE-bench counterexample.** The weak selection agents solve 3.5 % of all tasks; 86 % of a random 50 are solved by none of them. A task no selection agent solves has no usable difficulty estimate, so both IRT methods can only pick tasks the weak agents did solve. For the test agents those are easy: they solve 44 % of X1's 50 tasks (56 % of irt_max_information's) but only 8 % of all tasks. The ranking on easy tasks differs from the ranking on the whole benchmark, and irt_max_information loses just as much (−0.197 at k = 50). One repeat at k = 50; not tested further.
+  - **The Multi-SWE-bench counterexample.** The weak selection agents solve 3.5 % of all tasks; 86 % of a random 50 are solved by none of them. A task no selection agent solves has no usable difficulty estimate, so both IRT methods can only pick tasks the weak agents did solve. For the test agents those are easy: they solve 44 % of X1's 50 tasks (56 % of irt_max_information's) but only 8 % of all tasks. The ranking on easy tasks differs from the ranking on the whole benchmark, and irt_max_information loses just as much (−0.197 at k = 50).
+  - **Test of that idea: a larger selection group.** Rerun on weak→strong with other selection fractions (`--selection-fraction`, 20 repeats each). The selection group barely gets stronger (mean solve 2.8 % → 4.1 %), because the whole grid is weak, and X1 never beats random significantly (the two positive cells have intervals crossing 0):
+
+    | Selection fraction | Selection / test agents | Selection mean solve | Tasks any selection agent solves | X1 − random, k = 25 / 50 / 100 |
+    |---|---|---|---|---|
+    | 0.5 | 18 / 18 | 2.8 % | 16 % | −0.085 / −0.045 / +0.045 (none significant) |
+    | 0.6 | 22 / 14 | 3.2 % | 19 % | −0.175 / −0.125 / −0.110 |
+    | 0.7 (main) | 25 / 11 | 3.5 % | 21 % | −0.150 / −0.201 / −0.255 |
+    | 0.8 | 29 / 7 | 3.9 % | 24 % | −0.023 / −0.096 / −0.122 |
+    | 0.85 | 31 / 5 | 4.1 % | 26 % | +0.041 / −0.116 / −0.091 |
+
+    So the counterexample holds across splits, but this design cannot vary the selection agents' strength enough to test the cause. Read it as: **when the selection agents solve almost nothing, IRT-based selection has nothing to work with, and plain random is the safer choice.**
   - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.137 at k = 25). It spends its tasks above the agents being ranked.
 - **irt_max_information**, the best method on random splits (+0.045 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
 - The tinyBenchmarks anchor methods and gp-IRT never beat random reliably. Our reproduction matches the paper on its own MMLU data, so this is not a bug.
@@ -78,10 +89,11 @@ A subset frozen at the cutoff vs one re-selected before each later window, score
 - **The frozen X1 subset does not decay:** gap −0.005, +0.046, −0.004 and −0.002 at 3-12 months. irt_max_information's gap: −0.055, −0.012, −0.019 and −0.057.
 - One-per-model SWE-bench: −0.079 at 12 months.
 - Lite (6-month windows) and METR 1.0 have too few agents per window for a clear result (bands cross 0).
+- **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.046 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.005 at 2 months), and there are only 2 months of follow-up.
 
 ## 5. Why subsets go stale: tasks get used up
 
-The share of a frozen subset's tasks that a later window's agents solve at least 90 % of the time:
+The share of a frozen subset's tasks that a later window's agents solve at least 90 % of the time (`figures/lifecycle/used_up_share.png`):
 
 | Benchmark | Subset (k) | At the cutoff | Last window |
 |---|---|---|---|
@@ -136,9 +148,12 @@ Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/c
 ```bash
 export UV_PROJECT_ENVIRONMENT=~/.venvs/ai_agent_final
 uv run python experiments/run_core_loop.py --benchmark <name> --subset-sizes 10 20 40      # SWE-bench and Multi-SWE-bench: 25 50 100 200
+uv run python experiments/plot_core_loop.py --benchmarks <names> --labels <titles> --figure c1 --output figures/c1/c1_random_vs_date.png   # --figure methods --split weak_to_strong / date
 uv run python experiments/summarize_core_loop.py --benchmarks swe_bench_verified swe_bench_lite terminal_bench terminal_bench_4_1_highest_effort metr_1_0 metr_1_1 multi_swe_bench
 uv run python experiments/run_decay.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2/2024-12-31
+uv run python experiments/run_decay.py --benchmark terminal_bench_4_1_highest_effort --cutoff-date 2026-09-01 --window-months 1 --subset-sizes 10 20 40 --output-dir results/c2_tb41/2026-09-01
 uv run python experiments/run_saturation.py --benchmark <name>
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100
+uv run python experiments/run_core_loop.py --benchmark multi_swe_bench --subset-sizes 25 50 100 --selection-fraction 0.5 --output-dir results/mswe_selection_fraction_0.5   # also 0.6 0.8 0.85
 ```
