@@ -87,7 +87,10 @@ def select_pass_rate_band(
 
 
 def select_irt_max_information(
-    irt_parameters: IrtParameters, *, subset_size: int
+    irt_parameters: IrtParameters,
+    *,
+    subset_size: int,
+    random_generator: np.random.Generator,
 ) -> list[str]:
     """Keep the tasks with the highest Fisher information over the selection agents' abilities.
 
@@ -103,11 +106,21 @@ def select_irt_max_information(
         )
     else:
         pass
-    return fisher_information.nlargest(subset_size).index.tolist()
+    # note (Haoling Pu): tasks with one response pattern share one information value; a random draw breaks those ties instead of task-id order (e.g. language on Multi-SWE-bench), and rounding makes float-noise near-ties real ties.
+    ranked_tasks = pd.DataFrame(
+        {
+            "fisher_information": fisher_information.round(12),
+            "tie_break_draw": random_generator.random(len(fisher_information)),
+        }
+    ).sort_values(["fisher_information", "tie_break_draw"], ascending=[False, True])
+    return ranked_tasks.index[:subset_size].tolist()
 
 
 def select_irt_frontier(
-    irt_parameters: IrtParameters, *, subset_size: int
+    irt_parameters: IrtParameters,
+    *,
+    subset_size: int,
+    random_generator: np.random.Generator,
 ) -> list[str]:
     """X1: keep the tasks with the highest Fisher information over abilities from the best selection agent to one prior SD beyond it.
 
@@ -127,4 +140,11 @@ def select_irt_frontier(
         )
     else:
         pass
-    return fisher_information.nlargest(subset_size).index.tolist()
+    # note (Haoling Pu): tasks with one response pattern share one information value; a random draw breaks those ties instead of task-id order (e.g. language on Multi-SWE-bench), and rounding makes float-noise near-ties real ties.
+    ranked_tasks = pd.DataFrame(
+        {
+            "fisher_information": fisher_information.round(12),
+            "tie_break_draw": random_generator.random(len(fisher_information)),
+        }
+    ).sort_values(["fisher_information", "tie_break_draw"], ascending=[False, True])
+    return ranked_tasks.index[:subset_size].tolist()

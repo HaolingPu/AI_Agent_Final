@@ -108,14 +108,18 @@ def select_task_weights(
         task_weights = pd.Series(
             1.0 / subset_size,
             index=select_irt_max_information(
-                selection_group_fit.irt_parameters, subset_size=subset_size
+                selection_group_fit.irt_parameters,
+                subset_size=subset_size,
+                random_generator=random_generator,
             ),
         )
     elif selection_method == "irt_frontier":
         task_weights = pd.Series(
             1.0 / subset_size,
             index=select_irt_frontier(
-                selection_group_fit.irt_parameters, subset_size=subset_size
+                selection_group_fit.irt_parameters,
+                subset_size=subset_size,
+                random_generator=random_generator,
             ),
         )
     elif selection_method == "anchor_correctness":
@@ -148,8 +152,9 @@ def estimate_solve_rates(
     subset_size: int,
 ) -> dict[str, pd.Series]:
     """Estimated full-benchmark solve rate of each test agent, keyed by method name: the weighted subset score, plus gp-IRT for GP_IRT_METHODS."""
+    # note (Haoling Pu): rounded so agents with the same weighted score tie exactly; the matrix product's float order otherwise splits them.
     estimated_solve_rate_by_method = {
-        selection_method: test_outcomes[task_weights.index] @ task_weights
+        selection_method: (test_outcomes[task_weights.index] @ task_weights).round(12)
     }
     if selection_method in GP_IRT_METHODS:
         estimated_solve_rate_by_method[f"{selection_method}_gp_irt"] = (

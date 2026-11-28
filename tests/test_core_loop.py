@@ -245,7 +245,31 @@ def test_irt_max_information_averages_over_all_selection_abilities() -> None:
         difficulty=pd.Series({"gentle_middle": 0.0, "steep_high": 2.0}),
         discrimination=pd.Series({"gentle_middle": 1.5, "steep_high": 3.0}),
     )
-    assert select_irt_max_information(irt_parameters, subset_size=1) == ["steep_high"]
+    assert select_irt_max_information(
+        irt_parameters, subset_size=1, random_generator=np.random.default_rng(0)
+    ) == ["steep_high"]
+
+
+def test_irt_selection_breaks_information_ties_at_random() -> None:
+    """Twenty identical tasks tie on information; different seeds must pick different ones, not the first by task id."""
+    irt_parameters = IrtParameters(
+        ability=pd.Series([-1.0, 0.0, 1.0]),
+        difficulty=pd.Series({f"task-{index:02d}": 0.0 for index in range(20)}),
+        discrimination=pd.Series({f"task-{index:02d}": 1.0 for index in range(20)}),
+    )
+    picked_task_sets = {
+        tuple(
+            sorted(
+                select_irt_max_information(
+                    irt_parameters,
+                    subset_size=3,
+                    random_generator=np.random.default_rng(seed),
+                )
+            )
+        )
+        for seed in range(10)
+    }
+    assert len(picked_task_sets) > 1
 
 
 def test_fisher_information_integrates_to_the_discrimination() -> None:
