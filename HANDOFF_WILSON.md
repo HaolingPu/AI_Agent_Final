@@ -2,6 +2,8 @@
 
 For Wilson and his coding agent. Read this file first, then [FINDINGS.md](FINDINGS.md) (all results so far), [ROADMAP.md](ROADMAP.md) (plan, data, code layout) and [BACKGROUND.md](BACKGROUND.md) (terms).
 
+> **Update 2026-11-28: pull `main` first.** Commit `7743097` fixed tie-breaking in IRT selection and in subset scores, so every selection result changed slightly. Haoling is rerunning everything on the fixed code and will update FINDINGS.md; compare your T1 numbers with FINDINGS **after** that update (its header will say "after the tie-break fix"). Haoling is also doing T2-T4 in parallel, so we can compare both sets of results: keep your outputs under your own names (e.g. `results/wilson/`, `figures/wilson/`) rather than overwriting ours.
+
 **Due 12/03: report + presentation + code.** Haoling writes the report and slides from your outputs; you produce the numbers and figures below.
 
 ## 0. Setup (about 30 min, most of it downloads)
