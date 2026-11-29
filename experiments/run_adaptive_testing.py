@@ -5,10 +5,11 @@ from a 2PL fit on the selection agents, and is ranked by its MAP ability estimat
 mean fitted ability (as in Fluid Benchmarking), and at the strongest selection agent's ability (expecting new agents at the frontier).
 One adaptive run per split and prior gives every k as a prefix of the same test, so results across k are paired.
 Adaptive testing changes two things at once, the tasks (per agent) and the score (MAP ability instead of a plain mean), so the fixed
-subsets are also scored by MAP ability with the selection-mean prior (`random_map`, `irt_frontier_map`): adaptive against
-irt_frontier_map isolates the adaptive choice of tasks, and irt_frontier_map against irt_frontier the scoring.
-Splits, selection-agent bootstrap, IRT fit and random streams are run_core_loop.py's, so the random and irt_frontier rows reproduce
-its rows, and every method is read against plain random on the same split and repeat.
+subsets are also scored by MAP ability with the selection-mean prior (`random_map`, `irt_max_information_map`,
+`irt_frontier_map`): adaptive against irt_frontier_map isolates the adaptive choice of tasks, and irt_frontier_map against
+irt_frontier the scoring. irt_max_information, the fixed subset aimed at the selection agents, is there too.
+Splits, selection-agent bootstrap, IRT fit and random streams are run_core_loop.py's, so the random, irt_max_information and
+irt_frontier rows reproduce its rows, and every method is read against plain random on the same split and repeat.
 """
 
 import argparse
@@ -26,7 +27,11 @@ from subset_eval.irt import fit_irt
 from subset_eval.loaders import BenchmarkName, load_benchmark
 from subset_eval.metrics import score_subset
 from subset_eval.seeding import purpose_generator
-from subset_eval.select import select_irt_frontier, select_random
+from subset_eval.select import (
+    select_irt_frontier,
+    select_irt_max_information,
+    select_random,
+)
 from subset_eval.split import (
     AgentSplit,
     split_by_date,
@@ -132,6 +137,13 @@ def main() -> None:
                         subset_size=subset_size,
                         random_generator=_purpose_generator(
                             f"random_subsets/{subset_size}"
+                        ),
+                    ),
+                    "irt_max_information": select_irt_max_information(
+                        irt_parameters,
+                        subset_size=subset_size,
+                        random_generator=_purpose_generator(
+                            f"selection/{split_kind}/irt_max_information/{subset_size}"
                         ),
                     ),
                     "irt_frontier": select_irt_frontier(

@@ -14,8 +14,6 @@ from scipy.special import expit
 from subset_eval.irt import ABILITY_PRIOR_SD, IrtParameters
 from subset_eval.metrics import SCORE_DECIMALS
 
-# note (Haoling Pu): damped Newton on the ability posterior; one prior SD per step keeps a run of all-solved tasks from overshooting.
-NEWTON_MAX_STEP = ABILITY_PRIOR_SD
 NEWTON_TOLERANCE = 1e-10
 NEWTON_MAX_ITERATIONS = 200
 
@@ -113,8 +111,23 @@ def map_ability(
     prior_mean: float,
     start_ability: np.ndarray,
 ) -> np.ndarray:
-    """MAP ability of every agent from its administered tasks only, task parameters fixed; the log posterior is concave in ability."""
-    ability = start_ability.copy()
+    """MAP ability of every agent from its administered tasks only, task parameters fixed; the log posterior is concave in ability.
+
+    Safeguarded Newton (rtsafe in Numerical Recipes): the gradient falls as ability rises, so its sign says which side of the current
+    ability the maximum is on, and a bracket that always holds the maximum shrinks every step. A Newton step is replaced by the
+    bracket's midpoint when it leaves the bracket or is more than half the step before last, so the steps at least halve every two
+    iterations and cannot cycle. Plain Newton, even with a capped step, can jump between two abilities forever when a few tasks are very
+    discriminating (MMLU's max-information subsets, discrimination up to 8), and so can Newton that only stays inside the bracket.
+    """
+    # note (Haoling Pu): the likelihood's gradient is at most the sum of the discriminations in size, so the maximum is within prior SD^2 times that of the prior mean.
+    bracket_half_width = ABILITY_PRIOR_SD**2 * np.where(
+        is_administered, discrimination[None, :], 0.0
+    ).sum(axis=1)
+    lower = prior_mean - bracket_half_width
+    upper = prior_mean + bracket_half_width
+    ability = np.clip(start_ability, lower, upper)
+    last_step = upper - lower
+    step_before_last = upper - lower
     for _ in range(NEWTON_MAX_ITERATIONS):
         solve_probability = expit(
             discrimination[None, :] * (ability[:, None] - difficulty[None, :])
@@ -137,12 +150,26 @@ def map_ability(
             ).sum(axis=1)
             + 1.0 / ABILITY_PRIOR_SD**2
         )
-        step = np.clip(gradient / curvature, -NEWTON_MAX_STEP, NEWTON_MAX_STEP)
-        ability = ability + step
-        if np.abs(step).max() <= NEWTON_TOLERANCE:
-            return ability
+        newton_step = gradient / curvature
+        if np.abs(newton_step).max() <= NEWTON_TOLERANCE:
+            return ability + newton_step
         else:
-            pass
+            is_maximum_above = gradient > 0
+            lower = np.where(is_maximum_above, ability, lower)
+            upper = np.where(is_maximum_above, upper, ability)
+            newton_ability = ability + newton_step
+            # note (Haoling Pu): a row already within tolerance keeps its step; its last steps can be exactly 0, which would otherwise send it to the midpoint while other rows still move.
+            is_newton_step_kept = (np.abs(newton_step) <= NEWTON_TOLERANCE) | (
+                (newton_ability >= lower)
+                & (newton_ability <= upper)
+                & (np.abs(newton_step) <= 0.5 * np.abs(step_before_last))
+            )
+            next_ability = np.where(
+                is_newton_step_kept, newton_ability, 0.5 * (lower + upper)
+            )
+            step_before_last = last_step
+            last_step = next_ability - ability
+            ability = next_ability
     raise RuntimeError(
         f"ability estimate did not converge in {NEWTON_MAX_ITERATIONS} Newton steps"
     )

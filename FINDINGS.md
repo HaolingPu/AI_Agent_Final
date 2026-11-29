@@ -114,15 +114,16 @@ Each method minus plain random, on the same split and repeat (paired). k = small
     | random split | +0.011 | −0.010 | −0.028 | −0.059 | −0.091 |
 
     The result does not hinge on the default: under weak→strong any headroom from 1 to 2 does about as well, and the sign of X1 − random matches the default's in 90-95 % of (benchmark, k) cells. Aiming exactly at the best selection agent (0) is clearly worse under the shift. More headroom buys more under weak→strong and costs more on a random split, so one SD is a middle point. Under weak→strong, Multi-SWE-bench loses at every headroom and k (−0.11 to −0.28); Terminal-Bench 4.1 is the one benchmark that wants more headroom (−0.130 at 0 to +0.037 at 2, k = 20).
-- **Against adaptive testing** (`experiments/run_adaptive_testing.py`, `subset_eval/adaptive.py`; the approach of Fluid Benchmarking and Agent Psychometrics). Each test agent gets its own k tasks, one at a time, the most informative one at its current ability estimate, with task parameters from the selection agents' 2PL fit; it is ranked by its MAP ability. Same splits, bootstrap and random subsets as the core loop (its random and X1 rows are reproduced exactly); one adaptive run per split gives every k as a prefix. Adaptive testing also changes the score (MAP ability instead of a plain mean), so X1's own subset is scored by MAP ability too (`irt_frontier_map`); comparing with that row isolates the adaptive choice of tasks. Mean minus random over the 7 benchmarks × 3-4 subset sizes:
+- **Against adaptive testing** (`experiments/run_adaptive_testing.py`, `subset_eval/adaptive.py`; the approach of Fluid Benchmarking and Agent Psychometrics). Each test agent gets its own k tasks, one at a time, the most informative one at its current ability estimate, with task parameters from the selection agents' 2PL fit; it is ranked by its MAP ability. Same splits, bootstrap and random subsets as the core loop (its random, irt_max_information and X1 rows are reproduced exactly); one adaptive run per split gives every k as a prefix. Adaptive testing also changes the score (MAP ability instead of a plain mean), so X1's own subset is scored by MAP ability too (`irt_frontier_map`); comparing with that row isolates the adaptive choice of tasks. Mean minus random over the 7 benchmarks × 3-4 subset sizes:
 
-    | Split | X1 (subset mean) | X1, MAP score | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP: cells significantly better / worse |
-    |---|---|---|---|---|---|
-    | random | −0.025 | −0.034 | **+0.092** | +0.087 | 23 / 0 of 24 |
-    | date | +0.090 | +0.080 | +0.091 | +0.094 | 12 / 7 of 24 |
-    | weak→strong | **+0.121** | +0.091 | +0.036 | +0.072 | 0 / 12 of 24 |
+    | Split | X1 (subset mean) | X1, MAP score | irt_max_information (subset mean / MAP score) | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP: cells significantly better / worse | Adaptive vs irt_max_information MAP |
+    |---|---|---|---|---|---|---|---|
+    | random | −0.025 | −0.034 | +0.075 / +0.068 | **+0.092** | +0.087 | 23 / 0 of 24 | 17 / 0 of 24 |
+    | date | +0.090 | +0.080 | −0.005 / −0.019 | +0.091 | +0.094 | 12 / 6 of 24 | 19 / 1 of 24 |
+    | weak→strong | **+0.121** | +0.091 | −0.121 / −0.151 | +0.036 | +0.072 | 0 / 12 of 24 | 17 / 0 of 24 |
 
   - Each fits a different setting: adaptive testing is clearly best when new agents look like the old ones, the two tie under the date split, and under weak→strong a fixed subset aimed above the best selection agent wins, even with the scoring held equal.
+  - Adaptive testing also beats the best fixed subset of a random split, irt_max_information (17 of 24 cells, none worse): choosing each agent's own tasks adds to choosing one informative subset. Both aim at abilities the selection agents calibrate, but only adaptive testing moves with the agent, so under weak→strong it stays above random (+0.036) while irt_max_information falls far below (−0.121).
   - Why adaptive testing falls behind under the shift: the test agents solve 65 % of the tasks it gives them (it aims for 50 %). It can only use tasks the selection agents' data calibrate, and the ones above their level are poorly calibrated, so it runs out of hard enough tasks (it uses only 1.1-2.1× k distinct tasks over all test agents, against 1.3-5.3× k on a random split).
   - Multi-SWE-bench: adaptive testing also loses under weak→strong (−0.195 to −0.289), so the counterexample is not specific to X1.
   - Scoring a fixed subset by MAP ability instead of its plain mean costs a little on its own (random subsets −0.011 to −0.026 on average).
@@ -277,6 +278,7 @@ uv run python experiments/run_selection_strength.py --benchmark <name> --output-
 uv run python experiments/plot_selection_strength.py --benchmarks <names> --labels <titles> --output figures/x1/selection_strength.png
 uv run python experiments/run_frontier_headroom.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/frontier_headroom   # SWE-bench and Multi-SWE-bench: 25 50 100
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
+uv run python experiments/summarize_adaptive_testing.py      # the §3 adaptive-testing table from the 7 runs above
 uv run python experiments/run_noise_split.py --benchmark <name> --run-counts 1 2 3 4 5 --output-dir results/noise_split   # Terminal-Bench and METR only; METR 1.0: 1-8
 uv run python experiments/run_scaffold_skew.py --output-dir results/scaffold_skew
 ```

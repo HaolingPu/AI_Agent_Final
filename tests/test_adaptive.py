@@ -9,22 +9,46 @@ from subset_eval.irt import ABILITY_PRIOR_SD, fit_irt
 from subset_eval.toy import make_toy_benchmark
 
 
-def test_map_ability_matches_a_direct_optimizer() -> None:
+@pytest.mark.parametrize(
+    "case",
+    [
+        "mixed_tasks",
+        "steep_tasks_at_one_difficulty",
+        "steep_tasks_all_failed_below_the_prior",
+    ],
+)
+def test_map_ability_matches_a_direct_optimizer(case: str) -> None:
     random_generator = np.random.default_rng(0)
-    difficulty = random_generator.normal(0.0, 1.5, size=30)
-    discrimination = random_generator.lognormal(0.0, 0.4, size=30)
-    solve_rate = random_generator.random((4, 30)).round(1)
-    is_administered = random_generator.random((4, 30)) < 0.5
-    prior_mean = 0.5
+    if case == "mixed_tasks":
+        difficulty = random_generator.normal(0.0, 1.5, size=30)
+        discrimination = random_generator.lognormal(0.0, 0.4, size=30)
+        solve_rate = random_generator.random((4, 30)).round(1)
+        is_administered = random_generator.random((4, 30)) < 0.5
+        prior_mean = 0.5
+    elif case == "steep_tasks_at_one_difficulty":
+        # note (Haoling Pu): very discriminating tasks at one difficulty, like MMLU's max-information subsets; Newton with a step capped at one prior SD jumps between two abilities forever here.
+        difficulty = random_generator.normal(0.5, 0.05, size=25)
+        discrimination = random_generator.uniform(6.0, 8.0, size=25)
+        solve_rate = (random_generator.random((6, 25)) < 0.7).astype(float)
+        is_administered = np.ones(solve_rate.shape, dtype=bool)
+        prior_mean = 0.0
+    else:
+        # note (Haoling Pu): an MMLU test model that failed every task of a steep max-information subset; Newton that only stays inside the bracket jumps from the prior mean to where the likelihood is flat, then exactly back.
+        difficulty = np.full(25, -0.8)
+        discrimination = np.full(25, 7.0)
+        solve_rate = np.zeros((1, 25))
+        is_administered = np.ones(solve_rate.shape, dtype=bool)
+        prior_mean = -0.16
+    num_agents = solve_rate.shape[0]
     ability = map_ability(
         difficulty=difficulty,
         discrimination=discrimination,
         solve_rate=solve_rate,
         is_administered=is_administered,
         prior_mean=prior_mean,
-        start_ability=np.zeros(4),
+        start_ability=np.full(num_agents, prior_mean),
     )
-    for row in range(4):
+    for row in range(num_agents):
         administered = is_administered[row]
 
         def _negative_log_posterior(candidate_ability: float) -> float:
