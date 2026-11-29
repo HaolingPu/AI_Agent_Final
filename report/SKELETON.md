@@ -10,8 +10,10 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Running a full agent benchmark is expensive, so subset methods pick a few informative tasks; they are validated on random agent splits.
 - In practice a subset is chosen with today's agents and used on tomorrow's stronger ones; we test that setting on 7 agent benchmarks with date and weak→strong splits against a noise ceiling.
 - Random splits overstate how well subsets rank new agents (5 of 7 benchmarks); the usual IRT selection falls below random under shift.
-- Aiming above the strongest selection agent (X1) beats random on most benchmarks, when the selection agents reach about 70-80 % of the new agents' level; Multi-SWE-bench is a counterexample.
-- Subsets go stale slowly because their most informative tasks are solved first; on multi-trial benchmarks, cutting trials beats cutting tasks.
+- Aiming above the strongest selection agent (X1) beats random on most benchmarks, when the selection agents reach about 70-80 % of the new agents' level; Multi-SWE-bench is a counterexample, largely because its scaffolds move groups of agents together.
+- Adaptive testing is best when new agents look like the old ones, but under weak→strong shift a fixed subset aimed above the selection agents wins.
+- Subsets go stale slowly (about 5-8 months to fall 0.05 tau behind for the methods that do) because their most informative tasks are solved first; a per-task expiry alarm that swaps dead tasks recovers two thirds to three quarters of a full refresh without rerunning the full benchmark.
+- On multi-trial benchmarks, cutting trials beats cutting tasks.
 
 ## 1. Introduction (~0.75 page)
 
@@ -22,11 +24,12 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
   1. An evaluation protocol: date and weak→strong splits, paired comparison with random subsets, and a bootstrap noise ceiling, on 7 public benchmarks.
   2. Random splits overstate subset agreement for new agents (C1).
   3. X1, a selection rule that aims above the selection agents, beats random under shift where IRT max-information fails; it needs selection agents near the new agents' level, and we report where it fails (Multi-SWE-bench).
-  4. Over time: subsets go stale slowly because their informative tasks get used up; the full benchmark itself stops separating the top 10; and on multi-trial benchmarks, fewer trials beat fewer tasks.
+  4. Against adaptive testing: it wins when new agents look like the old ones and loses under weak→strong shift, even with the scoring held equal.
+  5. Over time: subsets go stale slowly because their informative tasks get used up; a per-task expiry alarm repairs most of the damage; the full benchmark itself stops separating the top 10, partly from run-to-run luck; and on multi-trial benchmarks, fewer trials beat fewer tasks.
 
 ## 2. Related work (~0.5 page)
 
-- Efficient evaluation with IRT: tinyBenchmarks (anchor points, gp-IRT), Agent Psychometrics (adaptive testing), PTA-IRT; all validated on random or leave-one-out splits.
+- Efficient evaluation with IRT: tinyBenchmarks (anchor points, gp-IRT), Fluid Benchmarking and Agent Psychometrics (adaptive testing), PTA-IRT; all validated on random or leave-one-out splits. We reimplement adaptive testing as a baseline (§4.3).
 - Pass-rate filtering on agent benchmarks (Ndzomga, by date on Terminal-Bench only) and prediction from cheap items (PACE).
 - Benchmark saturation and dated leaderboards (SWE-bench, METR time horizon); observational scaling laws as prediction from weaker models.
 - Gap we fill: shifted splits across several agent benchmarks, with a noise ceiling to say what "good enough" means.
@@ -68,28 +71,39 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Max-information is the best method on random splits but drops below random under shift: it aims at the selection agents' level, which the new agents have passed (test agents solve 97 % of its SWE tasks vs 76 % of random).
 - Anchor points and gp-IRT never beat random reliably.
 - X1's cost: on a random split it loses (−0.143, SWE-bench Verified k=25), since it spends tasks above the agents being ranked.
+- Outside agents (pending the MMLU run): tinyBenchmarks' MMLU leaderboard data, 395 models × 14,042 questions, date split by leaderboard order; one paragraph on whether the X1 vs max-information pattern holds there.
 
-### 4.3 When does X1 work? Selection-agent strength (~1 page)
+### 4.3 Against adaptive testing (~0.5 page)
+
+- **Table** (FINDINGS §3): mean minus random over 7 benchmarks × 3-4 k, per split: X1 (subset mean), X1 scored by MAP ability, adaptive with prior at the selection mean, adaptive with prior at the best selection agent.
+- Random split: adaptive testing wins clearly (+0.092; better than X1-MAP in 23 of 24 cells). Date split: a tie. Weak→strong: X1 wins (+0.121 vs +0.036-0.072; adaptive worse in 12 of 24 cells, better in none), even with the scoring held equal.
+- Why: adaptive testing can only use tasks the selection agents calibrate; above their level it runs out of hard enough tasks (test agents solve 65 % of what it gives them, aiming at 50 %).
+
+### 4.4 When does X1 work? Selection-agent strength (~1 page)
 
 - **Fig 3** `figures/x1/selection_strength.png`: X1 minus random against relative strength (strongest selection agent / test agents' mean solve rate).
 - Design: fix the weak→strong test agents, let equal bands of weaker agents select in turn, so only selection strength changes.
 - SWE-bench Verified: from the weakest to the strongest band, X1 − random goes from −0.330 to +0.139, and the test agents' solve rate on X1's tasks from 91 % to 59 % (random: 72 %); weak selectors push X1 onto tasks everyone solves.
 - **Table 3** (relative strength bins, 4 benchmarks, 84 cells): < 0.7 X1 ahead in 19 %; 0.7-0.8 in 93 %; ≥ 0.9 in 100 %; all main weak→strong points sit at 0.84-0.97.
-- Exceptions stated plainly: Terminal-Bench 4.1 shows no trend; inside Multi-SWE-bench the trend is reversed (weak bands beat random, the main split loses), so its failure is not explained by selector weakness and stays open.
+- Exceptions stated plainly: Terminal-Bench 4.1 shows no trend; inside Multi-SWE-bench the trend is reversed (weak bands beat random, the main split loses), so its failure is not explained by selector weakness.
+- What does explain much of the Multi-SWE-bench failure: its 3 scaffolds move groups of agents together, and a one-ability IRT cannot see that. Removing each scaffold's offset closes 35-100 % of X1's gap to random (random groups of the same sizes do not); short table in the appendix. Practical reading: on such a grid with very weak selectors, random among the tasks they solved is safest.
 - Headroom: one sentence (any headroom from 1 to 2 prior SDs gives about the same gain; 0 is worse); full table in the appendix.
 
-### 4.4 Over time: subsets go stale slowly, as their tasks get used up (~0.6 page)
+### 4.5 Over time: subsets go stale slowly, as their tasks get used up (~0.9 page)
 
 - C2 in text: a frozen SWE-bench Verified subset falls behind a refreshed one by −0.023 at 3 months to −0.054 at 12, beyond noise only at 9-12 months; the frozen X1 subset does not decay.
 - **Fig 4** `figures/lifecycle/used_up_share.png`: share of a frozen subset's tasks later agents solve ≥ 90 % of the time.
 - Max-information's tasks are used up fastest (SWE 0.33 → 0.74; METR 0.74 → 0.94); X1's start near 0 and stay low: the most informative subset at the cutoff is the one the next models solve first.
+- Shelf life as a trend (9 decay runs, 20 windows): on SWE-bench Verified a frozen subset is 0.05 behind a refreshed one after about 5 months (pass_rate_band), 7 (anchor_irt) and 8 (max-information, least certain); X1 and stratified never. Measuring time by how far the best agent has moved instead of months does not reliably do better with 4 benchmark families.
+- **Expiry alarm** (small table): flag subset tasks the new agents solve ≥ 90 % of the time or never, reading only their results on the subset; swap each for a random outside task. Recovers 3/4 (max-information) and 2/3 (pass_rate_band) of a full refresh's gain; beats a sham swap of as many random subset tasks for every method in 8-9 of 9 runs; dropping dead tasks without replacing them hurts. Open: whether the dead share says when to refresh.
 
-### 4.5 C3: the full benchmark stops separating the top 10 (~0.4 page)
+### 4.6 C3: the full benchmark stops separating the top 10 (~0.5 page)
 
 - **Table 4** (FINDINGS §6): separable top-10 pairs, first vs last month (SWE-bench Verified 39 → 2).
 - Part of the drop is a growing pool packing its top 10 tighter (a recent-only pool separates more); the rest is saturation.
+- Run-to-run luck is a large part of the remaining noise: 58-67 % of a top-10 pair's gap variance with one run per task (SWE-bench's setting), 22-28 % at 4-8 runs; one run per task confirms about half as many pairs as five.
 
-### 4.6 Cost: cut trials, not tasks (~0.5 page)
+### 4.7 Cost: cut trials, not tasks (~0.5 page)
 
 - **Fig 5** `figures/cost/cost_vs_tau_date.png`: share of full-evaluation dollars vs tau, date split.
 - On multi-trial benchmarks one trial of every task beats every subset at the same cost by 0.05-0.10 tau; a subset needs about 3× the money to catch up.
@@ -99,14 +113,16 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 
 - Several trials per task: run every task once before cutting tasks.
 - One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random.
-- Refresh a frozen subset after about 6-9 months; always report the noise ceiling next to tau.
+- A frozen max-information or pass-rate-band subset: re-select it after about 5-8 months, or run the expiry alarm on each new batch of agents and swap its dead tasks; an X1 subset needs neither. Always report the noise ceiling next to tau.
+- Adaptive testing when new agents resemble the calibration agents; a fixed subset aimed above them when they are clearly stronger.
 
 ## 6. Limitations (~0.3 page)
 
 - Few test agents on METR (5 on 1.1, ~10 on 1.0); tau is coarse there.
 - Terminal-Bench 4.1, METR and Multi-SWE-bench are dated by model release, not submission.
 - Weak→strong splits by the ranked score itself; it is a stress test, not a deployable split.
-- Costs come from few agents; no correction for multiple comparisons; the Multi-SWE-bench failure is unexplained.
+- Costs come from few agents; no correction for multiple comparisons; the Multi-SWE-bench failure is explained only in part (scaffold shift).
+- Shelf-life trends rest mostly on SWE-bench Verified (14 of 20 windows); the backtests vary only the selection bootstrap, so their intervals are too narrow.
 
 ## 7. Conclusion (~0.2 page)
 
@@ -118,5 +134,6 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - B. Date-split methods figure `figures/x1/method_minus_random_date.png`.
 - C. Multi-SWE-bench: selection-fraction table; headroom ablation table.
 - D. C2 details: per-cutoff gaps, `figures/c2/swe_bench_verified_decay_by_age.png`, shelf-life cells, Terminal-Bench 4.1.
-- E. X3: model vs scaffold on the Multi-SWE-bench grid (variance split 79 / 0.1 / 21 %; IRT gain = dropping unsolved tasks).
+- E. X3: model vs scaffold on the Multi-SWE-bench grid (variance split 79 / 0.1 / 21 %; IRT gain = dropping unsolved tasks), and the scaffold-skew diagnostics behind §4.4.
+- G. Adaptive testing details (MAP solver, distinct tasks used per split); MMLU details.
 - F. tinyBenchmarks reproduction details; reproduce commands.
