@@ -161,6 +161,16 @@ The number of top-10 pairs (of 45) whose score gap is beyond task-resampling noi
 
 - A pool of only recent agents separates more pairs (SWE-bench Verified, last 6 months: 24 in 2026-05; Terminal-Bench 4.1, last 2 months: 18 in 2026-11).
 - So part of the drop comes from a growing pool packing its top 10 tighter. The rest is saturation: SWE-bench Verified still ends far lower than its 2024 level.
+- **Run-to-run luck is a large part of it** (`experiments/run_noise_split.py`, the four benchmarks with several runs per task). Per pair of agents, the variance of their score gap splits without bias into task sampling and run luck (each cell's variance over its runs). Run luck's share, median over the top-10 pairs: 22-28 % at the runs these leaderboards use (4-8 per task), and 58-67 % with one run per task, the setting of SWE-bench. Keeping only r runs per task (20 draws, nested across r; the last row keeps every run and matches the saturation count):
+
+    | Benchmark | 1 run | 2 runs | 3 runs | 5 runs | every run |
+    |---|---|---|---|---|---|
+    | METR 1.0 | 6.8 | 10.8 | 14.3 | 17.9 | 19.4 |
+    | METR 1.1 | 24.6 | 28.4 | 29.7 | 30.4 | 30.8 |
+    | Terminal-Bench 2.0 | 3.4 | 4.2 | 4.2 | 6.0 | 6.3 |
+    | Terminal-Bench 4.1 (highest effort) | 3.0 | 3.8 | 4.8 | 5.7 | 5.7 |
+
+    Separable top-10 pairs of 45 (pairs of the full data's top 10 that r runs confirm). One run per task confirms about half as many pairs as five; the gain flattens after about 5 runs. With the task set fixed, more runs is the remaining way to separate the top agents; under a fixed budget, covering every task comes first (§7). Three Terminal-Bench 2.0 agents with one run on every task are left out of the variance split.
 
 ## 7. Cost: cut trials, not tasks
 
@@ -217,4 +227,5 @@ uv run python experiments/run_selection_strength.py --benchmark <name> --output-
 uv run python experiments/plot_selection_strength.py --benchmarks <names> --labels <titles> --output figures/x1/selection_strength.png
 uv run python experiments/run_frontier_headroom.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/frontier_headroom   # SWE-bench and Multi-SWE-bench: 25 50 100
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
+uv run python experiments/run_noise_split.py --benchmark <name> --run-counts 1 2 3 4 5 --output-dir results/noise_split   # Terminal-Bench and METR only; METR 1.0: 1-8
 ```
