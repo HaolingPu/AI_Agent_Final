@@ -1,6 +1,6 @@
 # Findings
 
-Status on 2026-11-28, after the tie-break fix (commit 7743097; every selection result rerun, changes ≤ 0.023 tau). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
+Status on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Benchmarks
 
@@ -30,8 +30,8 @@ Plain random subsets of k tasks, the same subsets on both splits (paired by repe
 | SWE-bench Verified | 25 | 0.804 | 0.697 | −0.107 [−0.135, −0.081] | −0.05 |
 | SWE-bench Verified | 100 | 0.905 | 0.836 | −0.069 [−0.079, −0.058] | −0.05 |
 | SWE-bench Lite | 25 | 0.737 | 0.676 | −0.062 [−0.104, −0.018] | −0.03 |
-| Terminal-Bench 2.0 | 10 | 0.765 | 0.793 | +0.028 [−0.006, +0.061] | +0.02 |
-| Terminal-Bench 4.1 (highest effort) | 10 | 0.842 | 0.806 | −0.036 [−0.060, −0.013] | −0.05 |
+| Terminal-Bench 2.0 | 10 | 0.766 | 0.795 | +0.028 [−0.007, +0.060] | +0.02 |
+| Terminal-Bench 4.1 (highest effort) | 10 | 0.843 | 0.806 | −0.037 [−0.060, −0.014] | −0.06 |
 | METR 1.0 | 10 | 0.766 | 0.603 | −0.162 [−0.239, −0.091] | −0.08 |
 | METR 1.1 | 20 | 0.848 | 0.334 | −0.515 [−0.630, −0.393] | −0.41 |
 | Multi-SWE-bench | 50 | 0.527 | 0.512 | −0.015 [−0.133, +0.104] | +0.02 |
@@ -50,7 +50,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 | SWE-bench Verified | weak→strong | 25 | 0.406 | **+0.143** [+0.088, +0.191] | −0.041 [−0.102, +0.014] |
 | SWE-bench Verified | weak→strong | 100 | 0.618 | **+0.131** [+0.101, +0.164] | −0.082 [−0.112, −0.047] |
 | SWE-bench Lite | weak→strong | 25 | 0.472 | **+0.164** [+0.115, +0.215] | +0.104 [+0.028, +0.179] |
-| Terminal-Bench 2.0 | weak→strong | 20 | 0.444 | **+0.227** [+0.168, +0.289] | −0.222 [−0.293, −0.153] |
+| Terminal-Bench 2.0 | weak→strong | 20 | 0.449 | **+0.220** [+0.164, +0.278] | −0.243 [−0.316, −0.176] |
 | Terminal-Bench 4.1 (highest effort) | weak→strong | 40 | 0.729 | **+0.081** [+0.038, +0.125] | −0.084 [−0.125, −0.046] |
 | METR 1.0 | date | 10 | 0.603 | **+0.223** [+0.143, +0.304] | +0.114 [+0.027, +0.206] |
 | METR 1.0 | weak→strong | 20 | 0.431 | **+0.338** [+0.213, +0.460] | −0.152 [−0.271, −0.051] |
@@ -76,7 +76,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
   - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.143 at k = 25). It spends its tasks above the agents being ranked.
 - **irt_max_information**, the best method on random splits (+0.041 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
 - The tinyBenchmarks anchor methods and gp-IRT never beat random reliably. Our reproduction matches the paper on its own MMLU data, so this is not a bug.
-- Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.130, graded-only +0.193; SWE-bench one-per-model +0.124.
+- Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
 
 ## 4. C2: frozen subsets go stale slowly on SWE-bench
@@ -85,11 +85,11 @@ A subset frozen at the cutoff vs one re-selected before each later window, score
 
 - **SWE-bench Verified, cutoff 2024-12-31, 3-month windows.** The gap averaged over methods is −0.023, −0.011, −0.037 and −0.054 at 3, 6, 9 and 12 months. Its 95 % band is fully below 0 at 9 months (high −0.002) and 12 months (high −0.011).
 - **Same test window, older subset** (`figures/c2/swe_bench_verified_decay_by_age.png`). The 2025-12 window falls from −0.015 (subset 2 months old) to −0.025, −0.046 and −0.054 (11 months old).
-- **No single (method, size) reaches a shelf life on SWE-bench Verified.** No method is behind beyond its band in two windows in a row, on any of the four cutoffs. The only shelf life on any benchmark is SWE-bench Lite, cutoff 2024-06-30: irt_max_information at k = 100, 6 months.
+- **Almost no single (method, size) reaches a shelf life.** On SWE-bench Verified only pass_rate_band at k = 200, cutoff 2024-12-31, is behind beyond its band in two windows in a row (shelf life 3 months); every other method and size on all four cutoffs is not. On SWE-bench Lite, cutoff 2024-06-30, irt_max_information at k = 100 has a shelf life of 6 months. Both are single cells among many, with no correction for multiple comparisons.
 - **The frozen X1 subset does not decay:** gap −0.007, +0.047, −0.004 and −0.005 at 3-12 months. irt_max_information's gap: −0.055, −0.012, −0.021 and −0.056.
 - One-per-model SWE-bench: −0.079 at 12 months.
 - Lite (6-month windows) and METR 1.0 have too few agents per window for a clear result (bands cross 0).
-- **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.046 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.003 at 2 months), and there are only 2 months of follow-up.
+- **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.047 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.009 at 2 months), and there are only 2 months of follow-up.
 
 ## 5. Why subsets go stale: tasks get used up
 
@@ -119,7 +119,7 @@ The number of top-10 pairs (of 45) whose score gap is beyond task-resampling noi
 | Terminal-Bench 4.1, highest effort | 32 (2026-07) | 6 (2026-11) |
 | METR 1.0 | 32 (2024-09) | 19 (2025-11) |
 
-- A pool of only the last 6 months separates more pairs (SWE-bench Verified 24 in 2026-05; Terminal-Bench 4.1 18 in 2026-11).
+- A pool of only recent agents separates more pairs (SWE-bench Verified, last 6 months: 24 in 2026-05; Terminal-Bench 4.1, last 2 months: 18 in 2026-11).
 - So part of the drop comes from a growing pool packing its top 10 tighter. The rest is saturation: SWE-bench Verified still ends far lower than its 2024 level.
 
 ## 7. Cost: cut trials, not tasks
@@ -128,9 +128,9 @@ Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/c
 
 | Benchmark | Every task, 1 trial: cost / tau | Best subset, all trials, same or lower cost | Best subset at any cost |
 |---|---|---|---|
-| Terminal-Bench 2.0 | 0.19 / **0.913** | irt_max_information k=10: 0.13 / 0.867 | irt_max_information k=40: 0.57 / 0.931 |
+| Terminal-Bench 2.0 | 0.19 / **0.914** | irt_max_information k=10: 0.13 / 0.865 | irt_max_information k=40: 0.57 / 0.932 |
 | Terminal-Bench 4.1 (highest effort) | 0.20 / **0.898** | irt_max_information k=10: 0.19 / 0.835 | X1 k=40: 0.61 / 0.936 |
-| METR 1.0 | 0.15 / **0.880** | anchor_irt k=20: 0.15 / 0.781 | X1 k=20: 0.43 / 0.893 |
+| METR 1.0 | 0.15 / **0.880** | anchor_irt k=20: 0.15 / 0.781 (0.0003 above; strictly cheaper: stratified k=20, 0.12 / 0.755) | X1 k=20: 0.43 / 0.893 |
 
 - When a benchmark runs several trials per task, one trial of every task beats every subset at the same cost, by 0.05-0.10 tau. A subset needs about 3× the money to catch up.
 - The frontier tasks X1 picks are long: an X1 subset costs 1.4-1.8× a random subset of the same size on SWE-bench, 1.0-1.5× on Terminal-Bench 2.0 and 4.1, and 3.6-4.2× on METR.
@@ -168,7 +168,7 @@ uv run python experiments/plot_core_loop.py --benchmarks <names> --labels <title
 uv run python experiments/summarize_core_loop.py --benchmarks swe_bench_verified swe_bench_lite terminal_bench terminal_bench_4_1_highest_effort metr_1_0 metr_1_1 multi_swe_bench
 uv run python experiments/run_decay.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2/2024-12-31
 uv run python experiments/run_decay.py --benchmark terminal_bench_4_1_highest_effort --cutoff-date 2026-09-01 --window-months 1 --subset-sizes 10 20 40 --output-dir results/c2_tb41/2026-09-01
-uv run python experiments/run_saturation.py --benchmark <name>
+uv run python experiments/run_saturation.py --benchmark <name>      # Terminal-Bench (2.0 and 4.1): --pool-months 2
 uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100

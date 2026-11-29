@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from subset_eval.seeding import purpose_generator
+from subset_eval.intervals import bootstrap_mean_interval
 
 # note (Haoling Pu): same colours and markers as plot_cost.py.
 METHOD_STYLES = {
@@ -30,7 +30,6 @@ SPLIT_STYLES = {"random": ("#2a78d6", "o"), "date": ("#d63a5c", "^")}
 SPLIT_LABELS = {"random": "random", "date": "date", "weak_to_strong": "weak→strong"}
 TEXT_COLOR = "#52514e"
 GRID_COLOR = "#e8e7e3"
-NUM_BOOTSTRAP = 2000
 
 
 def main() -> None:
@@ -139,24 +138,13 @@ def main() -> None:
                     split_tau = kendall_tau_table.loc[
                         (cli_arguments.split, subset_size)
                     ]
-                    per_repeat_gap = (
-                        split_tau[selection_method] - split_tau["random"]
-                    ).to_numpy()
-                    # note (Haoling Pu): same purpose string as summarize_core_loop.py, so the interval is the table's.
-                    bootstrap_means = (
-                        purpose_generator(
-                            seed=cli_arguments.seed,
-                            repeat=0,
-                            purpose=f"{benchmark_name}/{cli_arguments.split}/{subset_size}/{selection_method}",
-                        )
-                        .choice(
-                            per_repeat_gap,
-                            size=(NUM_BOOTSTRAP, len(per_repeat_gap)),
-                            replace=True,
-                        )
-                        .mean(axis=1)
+                    per_repeat_gap = split_tau[selection_method] - split_tau["random"]
+                    # note (Haoling Pu): same function and purpose string as summarize_core_loop.py, so the interval is the table's.
+                    low, high = bootstrap_mean_interval(
+                        per_repeat_gap,
+                        seed=cli_arguments.seed,
+                        purpose=f"{benchmark_name}/{cli_arguments.split}/{subset_size}/{selection_method}",
                     )
-                    low, high = np.quantile(bootstrap_means, [0.025, 0.975])
                     mean_gaps.append(per_repeat_gap.mean())
                     interval_lows.append(low)
                     interval_highs.append(high)
