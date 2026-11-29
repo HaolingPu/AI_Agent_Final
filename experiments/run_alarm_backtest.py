@@ -12,6 +12,12 @@ task as used up, out of reach or informative. These subsets are then scored on t
 - random (from the run): the run's random subset of the same size (every selection date gives the same one).
 A window is left out when fewer than --min-new-agents agents came between the cutoff and its refresh day, since a mean over a few
 agents decides nothing. The anchor methods weigh their tasks unequally, so a swapped task has no weight; they are left out.
+By default the alarm reads every agent since the cutoff, a pool that grows window by window and takes in older, weaker agents, which
+dilutes the dead share as the subset ages. --new-agent-pool-size N reads only the N most recent of them before the refresh day, so
+every window's alarm reads a pool of the same size (not of the same time span: 10 agents can cover two weeks or four months); a
+window still needs --min-new-agents agents, and windows with fewer than N are left out. Same-day agents at the boundary are kept in the
+loader's order. num_new_agents is the number the alarm read (N with the option). experiments/summarize_refresh_trigger.py asks
+whether that dead share says when to refresh.
 """
 
 import argparse
@@ -40,6 +46,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--min-new-agents", type=int, default=5)
+    parser.add_argument(
+        "--new-agent-pool-size",
+        type=int,
+        default=0,
+        help="0: the alarm reads every agent since the cutoff; N > 0: only the N most recent before the window's refresh day",
+    )
     parser.add_argument("--raw-data-dir", type=Path, default=Path("data/raw"))
     parser.add_argument(
         "--output-dir", type=Path, default=Path("results/alarm_backtest")
@@ -66,8 +78,8 @@ def main() -> None:
             submit_date, cutoff_date=cutoff_date, window_months=window_months
         )
         selection_agent_ids = submit_date.index[submit_date < cutoff_date].tolist()
-        # note (Haoling Pu): per later window, the agents the alarm reads (from the cutoff to the refresh day) and the window's agents it is scored on.
-        new_agent_ids_by_window = {}
+        # note (Haoling Pu): per later window, the agents the alarm reads (from the cutoff to the refresh day, or the N latest of them) and the window's agents it is scored on.
+        alarm_agent_ids_by_window = {}
         window_outcomes_by_window = {}
         for start_month in sorted(
             int(start_month)
@@ -75,15 +87,25 @@ def main() -> None:
             if start_month > 0
         ):
             refresh_date = (cutoff_date.to_period("M") + start_month).start_time
-            new_agent_ids = submit_date.index[
-                (submit_date >= cutoff_date) & (submit_date < refresh_date)
-            ]
-            if len(new_agent_ids) < cli_arguments.min_new_agents:
+            # note (Haoling Pu): oldest first, so the last N are the N most recent; a stable sort keeps same-day agents in the loader's order.
+            new_agent_ids = (
+                submit_date[(submit_date >= cutoff_date) & (submit_date < refresh_date)]
+                .sort_values(kind="stable")
+                .index
+            )
+            num_agents_needed = max(
+                cli_arguments.min_new_agents, cli_arguments.new_agent_pool_size
+            )
+            if cli_arguments.new_agent_pool_size > 0:
+                alarm_agent_ids = new_agent_ids[-cli_arguments.new_agent_pool_size :]
+            else:
+                alarm_agent_ids = new_agent_ids
+            if len(new_agent_ids) < num_agents_needed:
                 logger.info(
-                    f"{results_dir}: skip window at month {start_month}, {len(new_agent_ids)} new agents < {cli_arguments.min_new_agents}"
+                    f"{results_dir}: skip window at month {start_month}, {len(new_agent_ids)} new agents < {num_agents_needed}"
                 )
             else:
-                new_agent_ids_by_window[start_month] = new_agent_ids
+                alarm_agent_ids_by_window[start_month] = alarm_agent_ids
                 window_outcomes_by_window[start_month] = outcomes.loc[
                     start_month_by_agent.index[start_month_by_agent == start_month]
                 ]
@@ -123,7 +145,7 @@ def main() -> None:
                 )
                 subset_task_ids = task_weights.index.tolist()
                 for start_month, window_outcomes in window_outcomes_by_window.items():
-                    new_agent_ids = new_agent_ids_by_window[start_month]
+                    alarm_agent_ids = alarm_agent_ids_by_window[start_month]
                     run_tau = decay_tau.loc[
                         (repeat, selection_method, subset_size, start_month)
                     ]
@@ -145,7 +167,7 @@ def main() -> None:
                     else:
                         pass
                     subset_task_status = task_status(
-                        outcomes.loc[new_agent_ids, subset_task_ids]
+                        outcomes.loc[alarm_agent_ids, subset_task_ids]
                     )
                     dead_task_ids = subset_task_status.index[
                         subset_task_status["status"] != "informative"
@@ -197,7 +219,7 @@ def main() -> None:
                         "method": selection_method,
                         "subset_size": subset_size,
                         "window_start_month": start_month,
-                        "num_new_agents": len(new_agent_ids),
+                        "num_new_agents": len(alarm_agent_ids),
                         "num_test_agents": len(window_outcomes),
                         "num_used_up": int(
                             (subset_task_status["status"] == "used_up").sum()

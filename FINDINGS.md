@@ -220,7 +220,18 @@ The subset that is most informative at the cutoff is the one that the next model
 - **Most of a refresh, without the full results.** The repair gets three quarters of a full refresh's gain for irt_max_information (0.034 of 0.045) and two thirds for pass_rate_band (0.040 of 0.062). A refresh needs the new agents' results on every task; the repair needs them only on the subset, and from then on on the swapped-in tasks.
 - **It needs new tasks.** Dropping the dead tasks without a replacement always hurts a little (fewer tasks, more noise).
 - It also lifts a plain random subset by +0.022, which a refresh cannot (a random refresh is the same subset). X1 has few dead tasks and gains almost nothing; frozen, it is still the best of all (mean tau 0.852, against 0.823 for a repaired random subset and 0.804 for a refreshed irt_max_information subset).
-- **Not answered: when to refresh.** The pool of new agents grows with each window, and the dead share moves with the pool's size (with more agents fewer tasks stay unsolved), so how well the dead share tracks the stale gap cannot be read from these runs.
+- **When to refresh: the dead share adds no detectable signal beyond the calendar** (`run_alarm_backtest.py --new-agent-pool-size 10`, `experiments/summarize_refresh_trigger.py`). By default the alarm reads every agent since the cutoff, a growing pool that takes in older, weaker agents and so dilutes the dead share as the subset ages. Reading only the 10 most recent new agents in every window (18 windows of 8 runs; METR 1.0 and one window of SWE-bench Verified one-per-model have fewer) fixes the pool's size. Spearman over the (run, window) points of the 6 runs with at least 2 windows, each centred on its run's mean:
+
+    | Method | Dead share vs refresh gain | Months since the cutoff vs refresh gain | Dead share vs months | Dead share vs refresh gain, months taken out |
+    |---|---|---|---|---|
+    | irt_max_information | 0.20 | **0.65** | 0.39 | 0.17 |
+    | pass_rate_band | 0.32 | **0.70** | 0.36 | 0.07 |
+    | X1 irt_frontier | 0.39 | 0.15 | 0.31 | 0.36 |
+    | stratified | −0.24 | 0.15 | 0.22 | −0.36 |
+
+    - For the two methods that go stale, the dead share tracks the refresh gain less well than the months do (0.20 / 0.32 against 0.65 / 0.70) and shows no detectable added signal once the months are taken out (0.17 / 0.07). This is a lack of evidence, not proof: with 16 points from 6 runs, a moderate added effect cannot be ruled out, and the months-out number moves with the analysis choice (ranks instead of straight-line residuals, standardising per run), so it is not to be read to the second decimal. With 10 agents the dead share jumps with who the latest 10 are (irt_max_information on SWE-bench Verified, cutoff 2024-12-31: 0.42 / 0.54 / 0.24 / 0.65 in four windows, the low one an August 2025 burst of one family's submissions) while the refresh gain grows more steadily. X1 and stratified barely gain from a refresh (±0.05), so their correlations read noise.
+    - Reading: the alarm says which tasks to swap; for when to re-select the whole subset, the calendar is the simpler guide and the dead share has not shown it adds to it (§4: about 5-8 months for irt_max_information and pass_rate_band). A coarse read, not a test: 16 points, mostly SWE-bench Verified, and runs with the same refresh day share the pool, the test agents and the refreshed tau.
+    - With the fixed pool the repair still beats the sham for every method (repaired − sham +0.003 to +0.025; above 0 in 6-8 of 8 runs).
 - Every row weighs the same, so SWE-bench Verified (14 of 20 windows) dominates. Repeats vary only the selection bootstrap, so the run counts, not an interval, are the check.
 - **As a tool** (`experiments/expiry_alarm.py`): the irt_max_information subset of 50 frozen at 2024-12-31 has 13 used-up tasks by 2025-07-01 (45 new agents). The selection agents solved them 47-73 % of the time; the new agents solve them 91-96 %.
 
@@ -307,6 +318,8 @@ uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100   # METR 1.0: --window-months 6 --subset-sizes 10 20 40
 uv run python experiments/run_alarm_backtest.py      # reads the 9 decay runs above; writes results/alarm_backtest/
+uv run python experiments/run_alarm_backtest.py --new-agent-pool-size 10 --output-dir results/alarm_backtest_pool10
+uv run python experiments/summarize_refresh_trigger.py      # reads results/alarm_backtest_pool10/
 uv run python experiments/expiry_alarm.py --benchmark swe_bench_verified --method irt_max_information --subset-size 50 --cutoff-date 2024-12-31 --as-of-date 2025-07-01 --output-path results/alarm/repaired_subset.txt
 uv run python experiments/run_core_loop.py --benchmark multi_swe_bench --subset-sizes 25 50 100 --selection-fraction 0.5 --output-dir results/mswe_selection_fraction_0.5   # also 0.6 0.8 0.85
 uv run python experiments/run_selection_strength.py --benchmark <name> --output-dir results/selection_strength/band_0.1   # Terminal-Bench / METR: --subset-sizes 10 20 40; SWE-bench Verified also --band-fraction 0.05

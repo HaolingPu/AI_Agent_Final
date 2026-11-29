@@ -97,7 +97,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - **Fig 4** `figures/lifecycle/used_up_share.png`: share of a frozen subset's tasks later agents solve ≥ 90 % of the time.
 - Max-information's tasks are used up fastest (SWE 0.33 → 0.74; METR 0.74 → 0.94); X1's start near 0 and stay low: the most informative subset at the cutoff is the one the next models solve first.
 - Shelf life as a trend (9 decay runs, 20 windows): on SWE-bench Verified a frozen subset is 0.05 behind a refreshed one after about 5 months (pass_rate_band), 7 (anchor_irt) and 8 (max-information, least certain); X1 and stratified never. Measuring time by how far the best agent has moved instead of months does not reliably do better with 4 benchmark families.
-- **Expiry alarm** (small table): flag subset tasks the new agents solve ≥ 90 % of the time or never, reading only their results on the subset; swap each for a random outside task. Recovers 3/4 (max-information) and 2/3 (pass_rate_band) of a full refresh's gain; beats a sham swap of as many random subset tasks for every method in 8-9 of 9 runs; dropping dead tasks without replacing them hurts. Open: whether the dead share says when to refresh.
+- **Expiry alarm** (small table): flag subset tasks the new agents solve ≥ 90 % of the time or never, reading only their results on the subset; swap each for a random outside task. Recovers 3/4 (max-information) and 2/3 (pass_rate_band) of a full refresh's gain; beats a sham swap of as many random subset tasks for every method in 8-9 of 9 runs; dropping dead tasks without replacing them hurts. When to refresh: with a fixed pool of the 10 latest agents, the refresh gain follows the calendar (Spearman 0.65-0.70 within runs) and the dead share shows no detectable added signal beyond it; only 16 points, mostly SWE-bench Verified, so a moderate effect cannot be ruled out. The alarm says which tasks; for when, the calendar is the simpler guide.
 
 ### 4.6 C3: the full benchmark stops separating the top 10 (~0.5 page)
 
@@ -115,7 +115,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 
 - Several trials per task: run every task once before cutting tasks.
 - One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random. On multiple-choice data, do not aim high with a 2PL: questions answered below a guess sit at its top, and cutting them out by the selection models' rate removes the strong models' frontier too.
-- A frozen max-information or pass-rate-band subset: re-select it after about 5-8 months, or run the expiry alarm on each new batch of agents and swap its dead tasks; an X1 subset needs neither. Always report the noise ceiling next to tau.
+- A frozen max-information or pass-rate-band subset: re-select it on the calendar, about every 5-8 months (the dead share has not shown it adds to that), and in between run the expiry alarm on each new batch of agents to swap its dead tasks; an X1 subset needs neither. Always report the noise ceiling next to tau.
 - Adaptive testing when new agents resemble the calibration agents; a fixed subset aimed above them when they are clearly stronger.
 
 ## 6. Limitations (~0.3 page)
