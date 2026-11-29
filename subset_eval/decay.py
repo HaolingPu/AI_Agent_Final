@@ -2,6 +2,56 @@
 
 import pandas as pd
 
+from subset_eval.loaders import BenchmarkName
+
+# note (Haoling Pu): (results directory, benchmark, cutoff, window months, family) of each run_decay.py run; runs that share agents share a family.
+DECAY_RUNS: tuple[tuple[str, BenchmarkName, str, int, str], ...] = (
+    (
+        "results/c2/2024-12-31",
+        "swe_bench_verified",
+        "2024-12-31",
+        3,
+        "swe_bench_verified",
+    ),
+    (
+        "results/c2/2025-03-31",
+        "swe_bench_verified",
+        "2025-03-31",
+        3,
+        "swe_bench_verified",
+    ),
+    (
+        "results/c2/2025-06-30",
+        "swe_bench_verified",
+        "2025-06-30",
+        3,
+        "swe_bench_verified",
+    ),
+    (
+        "results/c2/2025-09-30",
+        "swe_bench_verified",
+        "2025-09-30",
+        3,
+        "swe_bench_verified",
+    ),
+    ("results/c2_lite/2024-06-30", "swe_bench_lite", "2024-06-30", 6, "swe_bench_lite"),
+    ("results/c2_lite/2024-09-30", "swe_bench_lite", "2024-09-30", 3, "swe_bench_lite"),
+    ("results/c2_metr_1_0/2024-12-31", "metr_1_0", "2024-12-31", 6, "metr_1_0"),
+    (
+        "results/c2_one_per_model/2024-12-31",
+        "swe_bench_verified_one_per_model",
+        "2024-12-31",
+        3,
+        "swe_bench_verified",
+    ),
+    (
+        "results/c2_tb41/2026-09-01",
+        "terminal_bench_4_1_highest_effort",
+        "2026-09-01",
+        1,
+        "terminal_bench_4_1_highest_effort",
+    ),
+)
 # note (Haoling Pu): with 20 repeats this percentile falls between the two largest gaps; with one repeat it is that repeat's gap.
 SHELF_LIFE_UPPER_QUANTILE = 0.975
 

@@ -14,6 +14,7 @@ from typing import get_args
 
 import pandas as pd
 
+from subset_eval.alarm import USED_UP_SOLVE_SHARE
 from subset_eval.data import outcome_matrix
 from subset_eval.decay import window_start_month
 from subset_eval.loaders import BenchmarkName, load_benchmark
@@ -22,12 +23,10 @@ from subset_eval.methods import (
     fit_selection_group,
     select_task_weights,
 )
+from subset_eval.metrics import SCORE_DECIMALS
 from subset_eval.seeding import purpose_generator
 
 logger = logging.getLogger(__name__)
-
-# note (Haoling Pu): "used up" = a window's mean solve rate on the task is at least this; "out of reach" = it is 0.
-USED_UP_SOLVE_SHARE = 0.9
 
 
 def main() -> None:
@@ -66,10 +65,10 @@ def main() -> None:
             )
         else:
             window_agent_ids[start_month] = agent_ids.tolist()
-    # note (Haoling Pu): one row per task, one column per window: the window's agents' mean solve rate on the task.
+    # note (Haoling Pu): one row per task, one column per window: the window's agents' mean solve rate on the task, rounded as in subset_eval/alarm.py so a mean of exactly 0.9 is not split by float error.
     window_solve_share = pd.DataFrame(
         {
-            start_month: outcomes.loc[agent_ids].mean(axis=0)
+            start_month: outcomes.loc[agent_ids].mean(axis=0).round(SCORE_DECIMALS)
             for start_month, agent_ids in window_agent_ids.items()
         }
     )

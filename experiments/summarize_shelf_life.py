@@ -1,6 +1,6 @@
 """How fast a frozen subset falls behind a refreshed one: per month of age, and against how far the best agent has moved.
 
-Reads the results of every run_decay.py run (DECAY_RUNS). For each later window (window 0's refreshed subset is the frozen one, so
+Reads the results of every run_decay.py run (subset_eval/decay.py's DECAY_RUNS). For each later window (window 0's refreshed subset is the frozen one, so
 its gap is 0 by construction) and method:
 - stale gap: tau(frozen) - tau(refreshed) on the window's agents, averaged over repeats and the run's subset sizes;
 - age: days from the cutoff to the day the window's subset is refreshed, in months of 30.44 days (a cutoff on the last day of a
@@ -25,60 +25,12 @@ import numpy as np
 import pandas as pd
 
 from subset_eval.data import outcome_matrix
-from subset_eval.decay import window_start_month
-from subset_eval.loaders import BenchmarkName, load_benchmark
+from subset_eval.decay import DECAY_RUNS, window_start_month
+from subset_eval.loaders import load_benchmark
 from subset_eval.seeding import purpose_generator
 
 logger = logging.getLogger(__name__)
 
-# note (Haoling Pu): (results directory, benchmark, cutoff, window months, family) of each run_decay.py run; runs that share agents share a family.
-DECAY_RUNS: tuple[tuple[str, BenchmarkName, str, int, str], ...] = (
-    (
-        "results/c2/2024-12-31",
-        "swe_bench_verified",
-        "2024-12-31",
-        3,
-        "swe_bench_verified",
-    ),
-    (
-        "results/c2/2025-03-31",
-        "swe_bench_verified",
-        "2025-03-31",
-        3,
-        "swe_bench_verified",
-    ),
-    (
-        "results/c2/2025-06-30",
-        "swe_bench_verified",
-        "2025-06-30",
-        3,
-        "swe_bench_verified",
-    ),
-    (
-        "results/c2/2025-09-30",
-        "swe_bench_verified",
-        "2025-09-30",
-        3,
-        "swe_bench_verified",
-    ),
-    ("results/c2_lite/2024-06-30", "swe_bench_lite", "2024-06-30", 6, "swe_bench_lite"),
-    ("results/c2_lite/2024-09-30", "swe_bench_lite", "2024-09-30", 3, "swe_bench_lite"),
-    ("results/c2_metr_1_0/2024-12-31", "metr_1_0", "2024-12-31", 6, "metr_1_0"),
-    (
-        "results/c2_one_per_model/2024-12-31",
-        "swe_bench_verified_one_per_model",
-        "2024-12-31",
-        3,
-        "swe_bench_verified",
-    ),
-    (
-        "results/c2_tb41/2026-09-01",
-        "terminal_bench_4_1_highest_effort",
-        "2026-09-01",
-        1,
-        "terminal_bench_4_1_highest_effort",
-    ),
-)
 CLOCKS = ("age_months", "frontier_progress")
 DAYS_PER_MONTH = 365.25 / 12
 NUM_CLUSTER_BOOTSTRAP = 2000
