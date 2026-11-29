@@ -10,7 +10,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Running a full agent benchmark is expensive, so subset methods pick a few informative tasks; they are validated on random agent splits.
 - In practice a subset is chosen with today's agents and used on tomorrow's stronger ones; we test that setting on 7 agent benchmarks with date and weak→strong splits against a noise ceiling.
 - Random splits overstate how well subsets rank new agents (5 of 7 benchmarks); the usual IRT selection falls below random under shift.
-- Aiming above the strongest selection agent (X1) beats random on most benchmarks, when the selection agents reach about 70-80 % of the new agents' level; Multi-SWE-bench is a counterexample, largely because its scaffolds move groups of agents together.
+- Aiming above the strongest selection agent (X1) beats random on most benchmarks, when the selection agents reach about 70-80 % of the new agents' level; Multi-SWE-bench is a counterexample, largely because its scaffolds move groups of agents together, and so is multiple-choice MMLU, whose hardest questions draw models to a wrong option rather than reward ability.
 - Adaptive testing is best when new agents look like the old ones, but under weak→strong shift a fixed subset aimed above the selection agents wins.
 - Subsets go stale slowly (about 5-8 months to fall 0.05 tau behind for the methods that do) because their most informative tasks are solved first; a per-task expiry alarm that swaps dead tasks recovers two thirds to three quarters of a full refresh without rerunning the full benchmark.
 - On multi-trial benchmarks, cutting trials beats cutting tasks.
@@ -23,7 +23,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Contributions:
   1. An evaluation protocol: date and weak→strong splits, paired comparison with random subsets, and a bootstrap noise ceiling, on 7 public benchmarks.
   2. Random splits overstate subset agreement for new agents (C1).
-  3. X1, a selection rule that aims above the selection agents, beats random under shift where IRT max-information fails; it needs selection agents near the new agents' level, and we report where it fails (Multi-SWE-bench).
+  3. X1, a selection rule that aims above the selection agents, beats random under shift where IRT max-information fails; it needs selection agents near the new agents' level, and we report where it fails (Multi-SWE-bench; MMLU, outside agents).
   4. Against adaptive testing: it wins when new agents look like the old ones and loses under weak→strong shift, even with the scoring held equal.
   5. Over time: subsets go stale slowly because their informative tasks get used up; a per-task expiry alarm repairs most of the damage; the full benchmark itself stops separating the top 10, partly from run-to-run luck; and on multi-trial benchmarks, fewer trials beat fewer tasks.
 
@@ -38,7 +38,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 
 ### 3.1 Benchmarks
 
-- **Table 1** (from FINDINGS §1, 7 rows): agents, tasks, trials per task, dating source, span, top / median solve rate.
+- **Table 1** (from FINDINGS §1, 7 rows, plus MMLU as a non-agent check): agents, tasks, trials per task, dating source, span, top / median solve rate.
 - Data cleaning in one sentence each (dropped SWE-bench submissions without per-task results; METR kept-model rule; TB4.1 highest-effort view); tau2-bench and HAL not used, one line why.
 
 ### 3.2 Splits and metric
@@ -71,13 +71,14 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Max-information is the best method on random splits but drops below random under shift: it aims at the selection agents' level, which the new agents have passed (test agents solve 97 % of its SWE tasks vs 76 % of random).
 - Anchor points and gp-IRT never beat random reliably.
 - X1's cost: on a random split it loses (−0.143, SWE-bench Verified k=25), since it spends tasks above the agents being ranked.
-- Outside agents (pending the MMLU run): tinyBenchmarks' MMLU leaderboard data, 395 models × 14,042 questions, date split by leaderboard order; one paragraph on whether the X1 vs max-information pattern holds there.
+- Outside agents, MMLU (tinyBenchmarks' leaderboard data, 395 models × 14,042 questions, date split by leaderboard order): X1 does not carry over (−0.59 / −0.18 / −0.29 minus random on random / date / weak→strong). A second limit, stated plainly: on a 4-choice test the "hardest" questions are ones the models agree on a wrong option for (21 % of MMLU is answered below a guess); the 2PL puts them at the top and X1 aims there (all of its picks on a random split). On agents a task nobody solves is simply hard. Detail in appendix G.
 
 ### 4.3 Against adaptive testing (~0.5 page)
 
 - **Table** (FINDINGS §3): mean minus random over 7 benchmarks × 3-4 k, per split: X1 (subset mean), X1 scored by MAP ability, adaptive with prior at the selection mean, adaptive with prior at the best selection agent.
 - Random split: adaptive testing wins clearly (+0.092; better than X1-MAP in 23 of 24 cells). Date split: a tie. Weak→strong: X1 wins (+0.121 vs +0.036-0.072; adaptive worse in 12 of 24 cells, better in none), even with the scoring held equal.
 - Why: adaptive testing can only use tasks the selection agents calibrate; above their level it runs out of hard enough tasks (test agents solve 65 % of what it gives them, aiming at 50 %).
+- MMLU: adaptive testing is best on the random and date splits there too (+0.146 random, +0.114-0.145 date); under weak→strong every IRT method loses to plain random, since item parameters fit on the weaker models do not carry to the strongest (MAP scoring of a random subset alone costs 0.30).
 
 ### 4.4 When does X1 work? Selection-agent strength (~1 page)
 
@@ -112,7 +113,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 ## 5. Practical guide (~0.3 page)
 
 - Several trials per task: run every task once before cutting tasks.
-- One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random.
+- One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random. On multiple-choice data, first drop questions the selection models answer below a guess (untested).
 - A frozen max-information or pass-rate-band subset: re-select it after about 5-8 months, or run the expiry alarm on each new batch of agents and swap its dead tasks; an X1 subset needs neither. Always report the noise ceiling next to tau.
 - Adaptive testing when new agents resemble the calibration agents; a fixed subset aimed above them when they are clearly stronger.
 
@@ -123,6 +124,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Weak→strong splits by the ranked score itself; it is a stress test, not a deployable split.
 - Costs come from few agents; no correction for multiple comparisons; the Multi-SWE-bench failure is explained only in part (scaffold shift).
 - Shelf-life trends rest mostly on SWE-bench Verified (14 of 20 windows); the backtests vary only the selection bootstrap, so their intervals are too narrow.
+- Only one non-agent benchmark (MMLU), where X1 fails; its dates are leaderboard order only.
 
 ## 7. Conclusion (~0.2 page)
 

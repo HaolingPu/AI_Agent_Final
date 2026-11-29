@@ -1,6 +1,6 @@
 # Findings
 
-Status on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
+Status on 2026-11-29: MMLU added (§1, §3), on the same code. Before that, on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Benchmarks
 
@@ -16,8 +16,10 @@ Status on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decima
 | `metr_1_0` (time horizon 1.0) | 31 | 157 | 7.4 | model release | 2022-03 to 2025-11 | 0.85 / 0.72 |
 | `metr_1_1` (time horizon 1.1) | 17 | 226 | 4.9 | model release | 2023-11 to 2026-02 | 0.84 / 0.71 |
 | `multi_swe_bench` (7 languages, no Python) | 36 | 1,632 | 1 | model release | 2024-09 to 2025-04 | 0.14 / 0.05 |
+| `open_llm_leaderboard_mmlu` (not agents) | 395 | 14,042 | 1 | leaderboard order only | – | 0.79 / 0.58 |
 
 - Multi-SWE-bench is a grid: 3 scaffolds (MagentLess, MopenHands, MSWE-agent) × 12 models, all run by the benchmark's authors.
+- MMLU on the Open LLM Leaderboard, as tinyBenchmarks ships it (`lb.pickle`), checks whether a finding holds outside agents: one 4-choice answer per model and question, no scaffold, no cost. It has no dates, only the order, so it enters only where a date is an order (the 0.7-quantile date split); it is used for the adaptive-testing run of §3, whose random, irt_max_information and X1 rows are the core loop's.
 - **Not used: tau2-bench.** Its public per-task `results.json` for about 14 of the 25 banking_knowledge submissions predates the v1.0.1 regrade, so they disagree with the leaderboard by up to 8.8 points. The regraded trajectory files are 90-230 MB each, and the airline / retail / telecom domains have only 8 submissions.
 - **Not used: HAL.** Its traces are 113 GB of encrypted archives.
 
@@ -127,6 +129,18 @@ Each method minus plain random, on the same split and repeat (paired). k = small
   - Why adaptive testing falls behind under the shift: the test agents solve 65 % of the tasks it gives them (it aims for 50 %). It can only use tasks the selection agents' data calibrate, and the ones above their level are poorly calibrated, so it runs out of hard enough tasks (it uses only 1.1-2.1× k distinct tasks over all test agents, against 1.3-5.3× k on a random split).
   - Multi-SWE-bench: adaptive testing also loses under weak→strong (−0.195 to −0.289), so the counterexample is not specific to X1.
   - Scoring a fixed subset by MAP ability instead of its plain mean costs a little on its own (random subsets −0.011 to −0.026 on average).
+- **Outside agents: MMLU** (`open_llm_leaderboard_mmlu`, 395 models, k = 25 / 50 / 100 / 200, the same adaptive-testing run). X1's advantage does not carry over. Mean minus random, as in the table above:
+
+    | Split | X1 (subset mean) | X1, MAP score | irt_max_information (subset mean / MAP score) | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP | Adaptive vs irt_max_information MAP |
+    |---|---|---|---|---|---|---|---|
+    | random | −0.589 | −0.591 | +0.051 / +0.046 | **+0.146** | +0.143 | 4 / 0 of 4 | 4 / 0 of 4 |
+    | date (leaderboard order) | −0.177 | −0.188 | −0.128 / −0.136 | +0.114 | **+0.145** | 4 / 0 of 4 | 4 / 0 of 4 |
+    | weak→strong | −0.285 | −0.315 | −0.686 / −0.676 | −0.539 | −0.514 | 0 / 4 of 4 | 4 / 0 of 4 |
+
+  - Adaptive testing is best on the random and date splits, as on agents. Under weak→strong plain random beats every IRT method (random tau 0.40-0.69 by k, X1 0.24-0.31).
+  - Why X1 fails here: on a 4-choice test the hardest questions are not the ones only strong models get right. 21 % of MMLU's questions are answered correctly by fewer than a quarter of the 395 models, below what a uniform guess gets (7.6 % by fewer than a tenth): the models agree on a wrong option, as with a lure or a wrong answer key. The 2PL fit, which has no guessing floor, places them at the top of the difficulty scale, and X1 aims there. On a random-split repeat every one of its 25 and of its 100 questions is such a question (median 5-7 % of models correct; the top tenth of models gets 32-41 %; 34-40 % are professional law, 11 % of MMLU). At k = 100 its tau is then 0.72 among the top third of test models and −0.31 among the rest: below the top, a stronger model picks the lure more often. Under weak→strong 38-64 % of X1's questions are below a guess. On the agent benchmarks no task is solved by guessing and a task nobody solves is simply hard, so the top of the difficulty scale does mean "only the strongest agents".
+  - Under weak→strong, the item parameters fit on the weaker 70 % (some near the 25 % guess level) do not carry to the strongest models: scoring a random subset by MAP ability instead of its mean costs 0.296 (agents: 0.011-0.026), and adaptive testing, which relies on those parameters, falls with them. irt_max_information hits the ceiling as on agents (test models answer 99 % of its 100 questions on one repeat).
+  - Practical reading: aiming high needs a difficulty that measures ability. On multiple-choice data, drop the questions that the selection models answer below the guess rate (or fit a guessing floor, 3PL) before aiming high. Not tested.
 - **irt_max_information**, the best method on random splits (+0.041 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
 - The tinyBenchmarks anchor methods and gp-IRT never beat random reliably. Our reproduction matches the paper on its own MMLU data, so this is not a bug.
 - Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
@@ -279,6 +293,8 @@ uv run python experiments/plot_selection_strength.py --benchmarks <names> --labe
 uv run python experiments/run_frontier_headroom.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/frontier_headroom   # SWE-bench and Multi-SWE-bench: 25 50 100
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
 uv run python experiments/summarize_adaptive_testing.py      # the §3 adaptive-testing table from the 7 runs above
+uv run python experiments/run_adaptive_testing.py --benchmark open_llm_leaderboard_mmlu --subset-sizes 25 50 100 200 --output-dir results/adaptive_testing   # ~2 h; needs data/raw/efficbench/lb.pickle (see the loader)
+uv run python experiments/summarize_adaptive_testing.py --benchmarks open_llm_leaderboard_mmlu
 uv run python experiments/run_noise_split.py --benchmark <name> --run-counts 1 2 3 4 5 --output-dir results/noise_split   # Terminal-Bench and METR only; METR 1.0: 1-8
 uv run python experiments/run_scaffold_skew.py --output-dir results/scaffold_skew
 ```

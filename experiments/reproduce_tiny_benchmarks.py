@@ -20,14 +20,13 @@ Known differences, so a small mismatch with the paper is not by itself a bug:
 
 import argparse
 import logging
-import pickle
-from collections.abc import Callable
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
 
+from subset_eval.loaders.open_llm_leaderboard_mmlu import read_mmlu_correctness
 from subset_eval.methods import (
     SELECTION_METHODS,
     estimate_solve_rates,
@@ -38,16 +37,9 @@ from subset_eval.seeding import purpose_generator
 
 logger = logging.getLogger(__name__)
 
-MMLU_SCENARIO_PREFIX = "harness_hendrycksTest_"
 SUBSET_SIZE = 100
 NUM_DATE_TEST_MODELS = 98
 RANDOM_SPLIT_TEST_STRIDE = 4
-# note (Haoling Pu): lb.pickle needs only these two; numpy 2 renamed numpy.core to numpy._core.
-ALLOWED_PICKLE_GLOBALS = {
-    ("numpy", "dtype"),
-    ("numpy.core.numeric", "_frombuffer"),
-    ("numpy._core.numeric", "_frombuffer"),
-}
 # note (Haoling Pu): the paper gives these only as figures. Recomputed from the authors' accs_mmlu_split-*_iterations-5.pickle and results_mmlu_split-*_iterations-5.pickle at 100 questions:
 # error = |estimate - macro-average truth| averaged over seeds and test models; Spearman across test models per seed, averaged over seeds.
 PAPER_MMLU_100 = {
@@ -66,16 +58,6 @@ PAPER_MMLU_100 = {
 }
 
 
-class NumpyArrayUnpickler(pickle.Unpickler):
-    """The pickle comes from the internet: rebuild numpy arrays only, never run other code."""
-
-    def find_class(self, module: str, name: str) -> Callable[..., object]:
-        if (module, name) in ALLOWED_PICKLE_GLOBALS:
-            return super().find_class(module, name)
-        else:
-            raise pickle.UnpicklingError(f"blocked {module}.{name}")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=0)
@@ -87,24 +69,7 @@ def main() -> None:
     cli_arguments = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
 
-    with cli_arguments.pickle_path.open("rb") as pickle_file:
-        leaderboard = NumpyArrayUnpickler(pickle_file).load()
-    # note (Haoling Pu): each scenario stores correctness as (questions, models).
-    outcomes = pd.concat(
-        [
-            pd.DataFrame(
-                scenario["correctness"].T,
-                index=leaderboard["models"],
-                columns=[
-                    f"{scenario_name}/{question}"
-                    for question in range(scenario["correctness"].shape[0])
-                ],
-            )
-            for scenario_name, scenario in leaderboard["data"].items()
-            if scenario_name.startswith(MMLU_SCENARIO_PREFIX)
-        ],
-        axis=1,
-    )
+    outcomes = read_mmlu_correctness(cli_arguments.pickle_path)
     subject_by_question = pd.Series(
         outcomes.columns.str.split("/").str[0], index=outcomes.columns
     )
