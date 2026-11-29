@@ -122,8 +122,9 @@ def select_irt_frontier(
     *,
     subset_size: int,
     random_generator: np.random.Generator,
+    headroom: float = FRONTIER_HEADROOM,
 ) -> list[str]:
-    """X1: keep the tasks with the highest Fisher information over abilities from the best selection agent to one prior SD beyond it.
+    """X1: keep the tasks with the highest Fisher information over abilities from the best selection agent to `headroom` beyond it (default one prior SD).
 
     Later agents are stronger, so the subset is aimed slightly above the current best rather than at the selection agents' average,
     which is where select_irt_max_information aims and why it fails on stronger agents (X5).
@@ -131,7 +132,7 @@ def select_irt_frontier(
     """
     target_ability = np.linspace(
         irt_parameters.ability.max(),
-        irt_parameters.ability.max() + FRONTIER_HEADROOM,
+        irt_parameters.ability.max() + headroom,
         FRONTIER_GRID_POINTS,
     )
     fisher_information = irt_parameters.fisher_information(target_ability)
