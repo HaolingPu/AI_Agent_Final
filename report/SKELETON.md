@@ -71,7 +71,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - Max-information is the best method on random splits but drops below random under shift: it aims at the selection agents' level, which the new agents have passed (test agents solve 97 % of its SWE tasks vs 76 % of random).
 - Anchor points and gp-IRT never beat random reliably.
 - X1's cost: on a random split it loses (−0.143, SWE-bench Verified k=25), since it spends tasks above the agents being ranked.
-- Outside agents, MMLU (tinyBenchmarks' leaderboard data, 395 models × 14,042 questions, date split by leaderboard order): X1 does not carry over (−0.59 / −0.18 / −0.29 minus random on random / date / weak→strong). A second limit, stated plainly: on a 4-choice test the "hardest" questions are ones the models agree on a wrong option for (21 % of MMLU is answered below a guess); the 2PL puts them at the top and X1 aims there (all of its picks on a random split). On agents a task nobody solves is simply hard. Detail in appendix G.
+- Outside agents, MMLU (tinyBenchmarks' leaderboard data, 395 models × 14,042 questions, date split by leaderboard order): X1 does not carry over (−0.59 / −0.18 / −0.29 minus random on random / date / weak→strong). A second limit, stated plainly: on a 4-choice test the "hardest" questions are ones the models agree on a wrong option for (21 % of MMLU is answered below a guess); the 2PL puts them at the top and X1 aims there (all of its picks on a random split). On agents a task nobody solves is simply hard. Dropping questions the selection models answer below a guess helps without a shift (date split: X1 −0.18 → +0.02, beats random at k = 25) but backfires under weak→strong (−0.29 → −0.60): to weak selectors, the strong models' frontier also looks below a guess. Detail in appendix G.
 
 ### 4.3 Against adaptive testing (~0.5 page)
 
@@ -113,7 +113,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 ## 5. Practical guide (~0.3 page)
 
 - Several trials per task: run every task once before cutting tasks.
-- One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random. On multiple-choice data, first drop questions the selection models answer below a guess (untested).
+- One trial per task: if the strongest available selection agent reaches about 70-80 % of the target agents' level (a pilot of a few new agents), use X1; well below that, use random. On multiple-choice data, do not aim high with a 2PL: questions answered below a guess sit at its top, and cutting them out by the selection models' rate removes the strong models' frontier too.
 - A frozen max-information or pass-rate-band subset: re-select it after about 5-8 months, or run the expiry alarm on each new batch of agents and swap its dead tasks; an X1 subset needs neither. Always report the noise ceiling next to tau.
 - Adaptive testing when new agents resemble the calibration agents; a fixed subset aimed above them when they are clearly stronger.
 
