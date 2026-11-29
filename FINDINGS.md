@@ -73,6 +73,25 @@ Each method minus plain random, on the same split and repeat (paired). k = small
     | 0.85 | 31 / 5 | 4.1 % | 26 % | +0.065 / −0.105 / −0.099 |
 
     So the counterexample holds across splits, but this design cannot vary the selection agents' strength enough to test the cause. Read it as: **when the selection agents solve almost nothing, IRT-based selection has nothing to work with, and plain random is the safer choice.**
+  - **Does selection-agent strength explain it? On four benchmarks yes, on Multi-SWE-bench itself no** (`experiments/run_selection_strength.py`, figure `figures/x1/selection_strength.png`). Keep the test agents fixed (the weak→strong test group), cut the other agents into equal bands of 10 % of all agents from the strong end down, and let each band select in turn (20 bootstrap repeats, paired with the same random subsets). Only the selection agents' strength changes. SWE-bench Verified, k = 50, bands of 5 % (9 agents):
+
+    | Selection band mean solve | 15 % | 34 % | 45 % | 55 % | 61 % | 66 % |
+    |---|---|---|---|---|---|---|
+    | X1 − random | −0.330 | −0.058 | +0.023 | +0.066 | +0.116 | +0.139 |
+    | Test agents' solve rate on X1's tasks (random: 72 %) | 91 % | 87 % | 81 % | 75 % | 63 % | 59 % |
+
+    With weak bands, SWE-bench Verified shows the failure seen on Multi-SWE-bench: X1 aims just above the selection agents, so its tasks are ones the test agents nearly all solve, and they cannot rank them. The predictor is *relative strength* = the strongest selection agent's solve rate / the test agents' mean solve rate. Within a benchmark X1 − random rises with it on SWE-bench Verified, Lite, Terminal-Bench 2.0 and METR 1.0 (Spearman 0.91, 0.83, 0.78, 0.78). Their band points (84 (band, k) cells):
+
+    | Relative strength | Cells | Mean X1 − random | X1 ahead | Interval above 0 / below 0 |
+    |---|---|---|---|---|
+    | < 0.7 | 36 | −0.06 | 19 % | 6 % / 47 % |
+    | 0.7-0.8 | 15 | +0.10 | 93 % | 60 % / 0 % |
+    | 0.8-0.9 | 21 | +0.11 | 86 % | 67 % / 5 % |
+    | ≥ 0.9 | 12 | +0.21 | 100 % | 92 % / 0 % |
+
+    The main weak→strong results of these four (relative strength 0.84-0.97) and of METR 1.1 (0.97) all sit in the winning range.
+  - **Two exceptions, including the counterexample itself.** Terminal-Bench 4.1 shows no trend (Spearman −0.31; every band within about ±0.05 of random). Inside Multi-SWE-bench the trend is reversed (Spearman −0.67): bands of 3-4 agents at relative strength 0.30-0.52 *beat* random (+0.06 to +0.20), while the strongest band (0.71, the same as the main split's 25-agent group) is near 0 and the main split loses (−0.15 to −0.26). So on Multi-SWE-bench the loss is not explained by the selection agents being too weak; the cause stays open (11 test agents, very small bands).
+  - **Practical reading, with that limit.** On the four benchmarks where the pattern holds, use X1 when the strongest agent you can select with reaches about 70-80 % of the level of the agents you will rank; well below that, plain random is as good or better. The test agents' level is not known in advance, so this is a guide (e.g. from a pilot run of a few new agents), not a test. Cells are not independent (bands share subsets across k), and there is no correction for multiple comparisons.
   - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.143 at k = 25). It spends its tasks above the agents being ranked.
 - **irt_max_information**, the best method on random splits (+0.041 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. On one weak→strong repeat, SWE-bench Verified's test agents solve 97 % of its 50 tasks (random 50: 76 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %).
 - The tinyBenchmarks anchor methods and gp-IRT never beat random reliably. Our reproduction matches the paper on its own MMLU data, so this is not a bug.
@@ -173,4 +192,6 @@ uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100
 uv run python experiments/run_core_loop.py --benchmark multi_swe_bench --subset-sizes 25 50 100 --selection-fraction 0.5 --output-dir results/mswe_selection_fraction_0.5   # also 0.6 0.8 0.85
+uv run python experiments/run_selection_strength.py --benchmark <name> --output-dir results/selection_strength/band_0.1   # Terminal-Bench / METR: --subset-sizes 10 20 40; SWE-bench Verified also --band-fraction 0.05
+uv run python experiments/plot_selection_strength.py --benchmarks <names> --labels <titles> --output figures/x1/selection_strength.png
 ```
