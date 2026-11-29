@@ -91,6 +91,18 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 
     The main weak→strong results of these four (relative strength 0.84-0.97) and of METR 1.1 (0.97) all sit in the winning range.
   - **Two exceptions, including the counterexample itself.** Terminal-Bench 4.1 shows no trend (Spearman −0.31; every band within about ±0.05 of random). Inside Multi-SWE-bench the trend is reversed (Spearman −0.67): bands of 3-4 agents at relative strength 0.30-0.52 *beat* random (+0.06 to +0.20), while the strongest band (0.71, the same as the main split's 25-agent group) is near 0 and the main split loses (−0.15 to −0.26). So on Multi-SWE-bench the loss is not explained by the selection agents being too weak; the cause stays open (11 test agents, very small bands).
+  - **What does explain much of it: the subset moves whole scaffolds against each other** (`experiments/run_scaffold_skew.py`, weak→strong, the core loop's subsets, 20 repeats). Multi-SWE-bench is a 3-scaffold × 12-model grid, and a 2PL IRT has one ability. Diagnostics that read the test agents' full results (so they explain, they are not methods), tau at k = 25 / 50 / 100:
+
+    | Subset | tau | Scaffold shift removed (additive) | Same with random groups of the scaffolds' sizes | Scaffold scale removed (ratio) | Within one scaffold (15 pairs) |
+    |---|---|---|---|---|---|
+    | X1 irt_frontier | 0.16 / 0.19 / 0.28 | 0.34 / 0.42 / 0.41 | 0.19 / 0.21 / 0.29 | 0.44 / 0.57 / 0.63 | 0.38 / 0.44 / 0.51 |
+    | irt_max_information | 0.07 / 0.19 / 0.30 | 0.40 / 0.44 / 0.47 | 0.11 / 0.20 / 0.31 | 0.56 / 0.63 / 0.68 | 0.49 / 0.58 / 0.66 |
+    | plain random | 0.31 / 0.39 / 0.54 | 0.33 / 0.49 / 0.57 | 0.35 / 0.43 / 0.57 | 0.32 / 0.47 / 0.57 | 0.30 / 0.43 / 0.58 |
+    | random among tasks a selection agent solved | 0.49 / 0.56 / 0.60 | 0.44 / 0.49 / 0.54 | 0.46 / 0.51 / 0.52 | 0.56 / 0.64 / 0.71 | 0.55 / 0.62 / 0.71 |
+
+    - Taking out each scaffold's offset helps the IRT subsets a lot, and random groups of the same sizes do not, so the loss is largely a per-scaffold shift. How much of it depends on the form: the additive form closes 35-100 % of X1's gap to random, the ratio form puts both IRT methods above random. Within one scaffold, X1 still ranks below random among solved tasks (coarse: 15 pairs, the same 11 agents every repeat); irt_max_information comes close.
+    - The lean on the selection side is partly ability: on X1's 25 tasks MagentLess's selection agents have 46 % of the solves (36 % over all tasks), MopenHands 12 % (25 %). A scaffold-free 2PL already predicts 40 % and 19 %, because MagentLess has the strongest selection agents; the scaffold-specific part is about +0.06 and −0.07.
+    - Practical reading: when the selection agents solve very few tasks, plain random among the tasks they solved is the safest choice here (0.49-0.60 vs 0.16-0.28 for X1); IRT selection should not be trusted on a grid where one factor (here the scaffold) moves groups of agents together.
   - **Practical reading, with that limit.** On the four benchmarks where the pattern holds, use X1 when the strongest agent you can select with reaches about 70-80 % of the level of the agents you will rank; well below that, plain random is as good or better. The test agents' level is not known in advance, so this is a guide (e.g. from a pilot run of a few new agents), not a test. Cells are not independent (bands share subsets across k), and there is no correction for multiple comparisons.
   - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.143 at k = 25). It spends its tasks above the agents being ranked.
   - **How far above the best selection agent to aim** (`experiments/run_frontier_headroom.py`; X1's headroom, set a priori to one prior SD). Same splits and random streams as the core loop (headroom 1 reproduces its rows exactly). Mean X1 − random over the 7 benchmarks × 3 subset sizes:
@@ -228,4 +240,5 @@ uv run python experiments/plot_selection_strength.py --benchmarks <names> --labe
 uv run python experiments/run_frontier_headroom.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/frontier_headroom   # SWE-bench and Multi-SWE-bench: 25 50 100
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
 uv run python experiments/run_noise_split.py --benchmark <name> --run-counts 1 2 3 4 5 --output-dir results/noise_split   # Terminal-Bench and METR only; METR 1.0: 1-8
+uv run python experiments/run_scaffold_skew.py --output-dir results/scaffold_skew
 ```
