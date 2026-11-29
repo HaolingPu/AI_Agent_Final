@@ -1,4 +1,7 @@
-"""The four poster figures, drawn at print size (inches) as SVG, from the same CSVs as FINDINGS.md.
+"""The four poster figures, drawn at print size (inches) as SVG (or PDF), from the same CSVs as FINDINGS.md.
+
+With --figure-format pdf the same figures are written as PDF with embedded TrueType fonts, for the report, where they are
+shrunk to 0.6-0.9 of the 6.3-inch text width of the two-column ACL page (text at about 8-9 pt). The file names below end in .pdf then.
 
 1. `random_vs_date.svg` (FINDINGS §2): Kendall tau of plain random subsets on the random and the date split, at the k of the §2
    table, one row per benchmark.
@@ -58,6 +61,7 @@ def main() -> None:
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     parser.add_argument("--output-dir", type=Path, default=Path("poster/figures"))
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--figure-format", choices=["svg", "pdf"], default="svg")
     cli_arguments = parser.parse_args()
     cli_arguments.output_dir.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update(
@@ -65,6 +69,8 @@ def main() -> None:
             "font.family": "Arial",
             "font.size": FONT_SIZE,
             "svg.fonttype": "none",
+            # note (Haoling Pu): TrueType (42), not the default Type 3, so the report PDF embeds real fonts.
+            "pdf.fonttype": 42,
             "text.color": TEXT_COLOR,
             "axes.labelcolor": SECONDARY_TEXT_COLOR,
             "axes.edgecolor": GRID_COLOR,
@@ -173,7 +179,9 @@ def main() -> None:
         columnspacing=1.5,
     )
     figure.tight_layout()
-    figure.savefig(cli_arguments.output_dir / "random_vs_date.svg")
+    figure.savefig(
+        cli_arguments.output_dir / f"random_vs_date.{cli_arguments.figure_format}"
+    )
     plt.close(figure)
 
     # note (Haoling Pu): figure 2, rows sorted by irt_frontier's gain, largest on top.
@@ -254,7 +262,10 @@ def main() -> None:
         columnspacing=1.5,
     )
     figure.tight_layout()
-    figure.savefig(cli_arguments.output_dir / "weak_to_strong_methods.svg")
+    figure.savefig(
+        cli_arguments.output_dir
+        / f"weak_to_strong_methods.{cli_arguments.figure_format}"
+    )
     plt.close(figure)
 
     # note (Haoling Pu): figure 3, the four benchmarks and band widths of the FINDINGS §3 relative-strength table.
@@ -339,7 +350,9 @@ def main() -> None:
     axis.grid(axis="y", color=GRID_COLOR, linewidth=1.5)
     axis.set_axisbelow(True)
     figure.tight_layout()
-    figure.savefig(cli_arguments.output_dir / "selection_strength.svg")
+    figure.savefig(
+        cli_arguments.output_dir / f"selection_strength.{cli_arguments.figure_format}"
+    )
     plt.close(figure)
 
     # note (Haoling Pu): figure 4, the SWE-bench Verified rows of the FINDINGS §5 table (cutoff 2024-12, k = 25): first and last window only, as there; the middle windows differ in size and agents.
@@ -398,7 +411,9 @@ def main() -> None:
     axis.set_ylabel("tasks used up")
     axis.grid(color=GRID_COLOR, linewidth=1.5)
     figure.tight_layout()
-    figure.savefig(cli_arguments.output_dir / "used_up_share.svg")
+    figure.savefig(
+        cli_arguments.output_dir / f"used_up_share.{cli_arguments.figure_format}"
+    )
     plt.close(figure)
 
 
