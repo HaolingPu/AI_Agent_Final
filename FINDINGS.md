@@ -129,6 +129,17 @@ Each method minus plain random, on the same split and repeat (paired). k = small
   - Why adaptive testing falls behind under the shift: the test agents solve 65 % of the tasks it gives them (it aims for 50 %). It can only use tasks the selection agents' data calibrate, and the ones above their level are poorly calibrated, so it runs out of hard enough tasks (it uses only 1.1-2.1× k distinct tasks over all test agents, against 1.3-5.3× k on a random split).
   - Multi-SWE-bench: adaptive testing also loses under weak→strong (−0.195 to −0.289), so the counterexample is not specific to X1.
   - Scoring a fixed subset by MAP ability instead of its plain mean costs a little on its own (random subsets −0.011 to −0.026 on average).
+  - **Aiming higher at every step does not help adaptive testing** (`adaptive_aim_higher`: each task is the one most informative at the current estimate plus X1's headroom, one prior SD, fixed in advance; same run, the earlier rows reproduce exactly). Mean minus random:
+
+    | Split | Adaptive | Adaptive, aiming higher | Prior at the best selection agent | Same, aiming higher | Aiming higher vs standard: cells better / worse | Aiming higher vs X1 MAP |
+    |---|---|---|---|---|---|---|
+    | random | +0.092 | +0.063 | +0.087 | +0.038 | 0 / 12 of 24 | 21 / 0 of 24 |
+    | date | +0.091 | +0.062 | +0.094 | +0.049 | 5 / 15 of 24 | 5 / 5 of 24 |
+    | weak→strong | +0.036 | +0.053 | +0.072 | +0.043 | 8 / 10 of 24 | 5 / 13 of 24 |
+
+    - It does reach harder tasks: under weak→strong the test agents solve 40 % of them (65 % before). It gains on METR 1.0 (+0.073 to +0.227) and both Terminal-Benches, loses on both SWE-benches, and stays well below X1's fixed subset (+0.121).
+    - Likely reason: the harder tasks are the ones the selection agents calibrate worst. Adaptive testing gives each agent different tasks, so only the task parameters put the agents on one scale, and errors in them move the ranking; a fixed subset gives every agent the same tasks, and its plain mean needs no parameters at all.
+    - Adaptive testing with the prior at the best selection agent and no extra aim stays the most even method on the agent benchmarks (+0.087 / +0.094 / +0.072).
 - **Outside agents: MMLU** (`open_llm_leaderboard_mmlu`, 395 models, k = 25 / 50 / 100 / 200, the same adaptive-testing run). X1's advantage does not carry over. Mean minus random, as in the table above:
 
     | Split | X1 (subset mean) | X1, MAP score | irt_max_information (subset mean / MAP score) | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP | Adaptive vs irt_max_information MAP |

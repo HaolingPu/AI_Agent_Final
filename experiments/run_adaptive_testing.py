@@ -1,9 +1,13 @@
 """Adaptive testing (Fluid Benchmarking style) against fixed subsets, on the random, date and weak-to-strong splits.
 
-Every test agent gets k tasks chosen one at a time at its current ability estimate (subset_eval/adaptive.py), with task parameters
+Every test agent gets k tasks chosen one at a time at (or, for `_aim_higher`, above) its current ability estimate
+(subset_eval/adaptive.py), with task parameters
 from a 2PL fit on the selection agents, and is ranked by its MAP ability estimate. Two priors: centred at the selection agents'
 mean fitted ability (as in Fluid Benchmarking), and at the strongest selection agent's ability (expecting new agents at the frontier).
-One adaptive run per split and prior gives every k as a prefix of the same test, so results across k are paired.
+Each prior also runs aiming higher (`_aim_higher`): every task is the one most informative at the current estimate plus
+irt_frontier's headroom (one prior SD), fixed in advance, not tuned. X1 spreads its aim from the best selection agent to one headroom
+above it (centre about half a headroom up); here every task is aimed the full headroom above the agent's own estimate.
+One adaptive run per split, prior and aim gives every k as a prefix of the same test, so results across k are paired.
 Adaptive testing changes two things at once, the tasks (per agent) and the score (MAP ability instead of a plain mean), so the fixed
 subsets are also scored by MAP ability with the selection-mean prior (`random_map`, `irt_max_information_map`,
 `irt_frontier_map`): adaptive against irt_frontier_map isolates the adaptive choice of tasks, and irt_frontier_map against
@@ -28,6 +32,7 @@ from subset_eval.loaders import BenchmarkName, load_benchmark
 from subset_eval.metrics import score_subset
 from subset_eval.seeding import purpose_generator
 from subset_eval.select import (
+    FRONTIER_HEADROOM,
     select_irt_frontier,
     select_irt_max_information,
     select_random,
@@ -104,21 +109,37 @@ def main() -> None:
             test_outcomes = outcomes.loc[agent_split.test_agent_ids]
             irt_parameters = fit_irt(outcomes.loc[selection_agent_ids])
             selection_mean_ability = float(irt_parameters.ability.mean())
-            prior_mean_by_method = {
-                "adaptive": selection_mean_ability,
-                "adaptive_frontier_prior": float(irt_parameters.ability.max()),
+            best_selection_ability = float(irt_parameters.ability.max())
+            # note (Haoling Pu): the _aim_higher pair aims one irt_frontier headroom above the estimate, fixed in advance, not tuned.
+            adaptive_setting_by_method = {
+                "adaptive": {
+                    "prior_mean": selection_mean_ability,
+                    "aim_above_estimate": 0.0,
+                },
+                "adaptive_frontier_prior": {
+                    "prior_mean": best_selection_ability,
+                    "aim_above_estimate": 0.0,
+                },
+                "adaptive_aim_higher": {
+                    "prior_mean": selection_mean_ability,
+                    "aim_above_estimate": FRONTIER_HEADROOM,
+                },
+                "adaptive_frontier_prior_aim_higher": {
+                    "prior_mean": best_selection_ability,
+                    "aim_above_estimate": FRONTIER_HEADROOM,
+                },
             }
             adaptive_result_by_method = {
                 selection_method: run_adaptive_test(
                     irt_parameters,
                     test_outcomes,
                     checkpoints=cli_arguments.subset_sizes,
-                    prior_mean=prior_mean,
                     random_generator=_purpose_generator(
                         f"adaptive/{split_kind}/{selection_method}"
                     ),
+                    **adaptive_setting,
                 )
-                for selection_method, prior_mean in prior_mean_by_method.items()
+                for selection_method, adaptive_setting in adaptive_setting_by_method.items()
             }
             test_difficulty = irt_parameters.difficulty.loc[
                 test_outcomes.columns

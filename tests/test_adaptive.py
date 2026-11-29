@@ -1,4 +1,7 @@
+from dataclasses import replace
+
 import numpy as np
+import pandas as pd
 import pytest
 from scipy.optimize import minimize_scalar
 from scipy.stats import spearmanr
@@ -89,6 +92,71 @@ def test_adaptive_test_on_toy_data_ranks_by_ability_and_aims_at_each_agent() -> 
     )
     for task_ids in result.administered_task_ids.values():
         assert len(set(task_ids)) == 40
+
+
+def test_aiming_higher_starts_above_the_prior_and_gives_harder_tasks() -> None:
+    outcomes = outcome_matrix(make_toy_benchmark(seed=0))
+    irt_parameters = fit_irt(outcomes)
+    aimed_test = run_adaptive_test(
+        irt_parameters,
+        outcomes,
+        checkpoints=[40],
+        prior_mean=0.0,
+        aim_above_estimate=ABILITY_PRIOR_SD,
+        random_generator=np.random.default_rng(0),
+    )
+    standard_test = run_adaptive_test(
+        irt_parameters,
+        outcomes,
+        checkpoints=[40],
+        prior_mean=0.0,
+        random_generator=np.random.default_rng(0),
+    )
+    # note (Haoling Pu): on the toy data's own fit, tasks aimed one SD above the estimate are solved well under half the time.
+    assert (
+        aimed_test.solve_rate_on_administered_by_num_tasks[40].mean()
+        < standard_test.solve_rate_on_administered_by_num_tasks[40].mean() - 0.1
+    )
+    # note (Haoling Pu): the aim moves only which task comes next; the reported ability is still the MAP under the unshifted prior on the tasks given.
+    is_administered = np.array(
+        [
+            outcomes.columns.isin(aimed_test.administered_task_ids[agent_id])
+            for agent_id in outcomes.index
+        ]
+    )
+    expected_ability = map_ability(
+        difficulty=irt_parameters.difficulty.loc[outcomes.columns].to_numpy(),
+        discrimination=irt_parameters.discrimination.loc[outcomes.columns].to_numpy(),
+        solve_rate=outcomes.to_numpy(dtype=float),
+        is_administered=is_administered,
+        prior_mean=0.0,
+        start_ability=np.zeros(len(outcomes)),
+    )
+    assert np.allclose(
+        aimed_test.ability_by_num_tasks[40].to_numpy(), expected_ability, atol=1e-8
+    )
+
+    grid_parameters = replace(
+        irt_parameters,
+        difficulty=pd.Series(
+            np.linspace(-3.0, 3.0, len(irt_parameters.difficulty)),
+            index=irt_parameters.difficulty.index,
+        ),
+        discrimination=pd.Series(1.0, index=irt_parameters.discrimination.index),
+    )
+    first_task_test = run_adaptive_test(
+        grid_parameters,
+        outcomes,
+        checkpoints=[1],
+        prior_mean=0.0,
+        aim_above_estimate=ABILITY_PRIOR_SD,
+        random_generator=np.random.default_rng(0),
+    )
+    # note (Haoling Pu): with equal discrimination the most informative task is the one whose difficulty is nearest the aimed ability.
+    assert (
+        first_task_test.administered_task_ids[outcomes.index[0]][0]
+        == (grid_parameters.difficulty - ABILITY_PRIOR_SD).abs().idxmin()
+    )
 
 
 def test_a_shorter_budget_is_a_prefix_of_the_longer_test() -> None:

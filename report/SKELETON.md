@@ -78,6 +78,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - **Table** (FINDINGS §3): mean minus random over 7 benchmarks × 3-4 k, per split: X1 (subset mean), X1 scored by MAP ability, adaptive with prior at the selection mean, adaptive with prior at the best selection agent.
 - Random split: adaptive testing wins clearly (+0.092; better than X1-MAP in 23 of 24 cells). Date split: a tie. Weak→strong: X1 wins (+0.121 vs +0.036-0.072; adaptive worse in 12 of 24 cells, better in none), even with the scoring held equal.
 - Why: adaptive testing can only use tasks the selection agents calibrate; above their level it runs out of hard enough tasks (test agents solve 65 % of what it gives them, aiming at 50 %).
+- Aiming higher at every step (one prior SD above the current estimate, fixed in advance) does not help: +0.063 / +0.062 / +0.053 (random / date / weak→strong) against +0.092 / +0.091 / +0.036. The harder tasks are the worst calibrated, and only the task parameters put agents with different tasks on one scale; a fixed subset's plain mean needs none. The prior at the best selection agent stays the most even (+0.087 / +0.094 / +0.072).
 - MMLU: adaptive testing is best on the random and date splits there too (+0.146 random, +0.114-0.145 date); under weak→strong every IRT method loses to plain random, since item parameters fit on the weaker models do not carry to the strongest (MAP scoring of a random subset alone costs 0.30).
 
 ### 4.4 When does X1 work? Selection-agent strength (~1 page)

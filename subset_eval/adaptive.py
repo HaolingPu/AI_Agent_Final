@@ -1,8 +1,9 @@
 """Computerized adaptive testing (CAT), the approach of Fluid Benchmarking (arXiv 2509.11106) and Agent Psychometrics (arXiv 2604.00594).
 
 Unlike a fixed subset, every test agent gets its own tasks: one at a time, the unused task with the most Fisher information at the
-agent's current ability estimate, then a new MAP ability estimate from every result so far. The task parameters come from a 2PL fit
-on the selection agents. Agents are ranked by their ability estimate, since their tasks differ and a plain mean would not compare.
+agent's current ability estimate (or a set distance above it, aiming higher as irt_frontier does), then a new MAP ability estimate
+from every result so far. The task parameters come from a 2PL fit on the selection agents. Agents are ranked by their ability
+estimate, since their tasks differ and a plain mean would not compare.
 """
 
 from dataclasses import dataclass
@@ -35,11 +36,14 @@ def run_adaptive_test(
     checkpoints: list[int],
     prior_mean: float,
     random_generator: np.random.Generator,
+    aim_above_estimate: float = 0.0,
 ) -> AdaptiveTestResult:
-    """Give every test agent max(checkpoints) tasks adaptively and record its ability after each checkpoint; the first task is the most informative at prior_mean.
+    """Give every test agent max(checkpoints) tasks adaptively and record its ability after each checkpoint; the first task is the most informative at prior_mean + aim_above_estimate.
 
-    The ability prior is the fit's Gaussian (ABILITY_PRIOR_SD) centred at prior_mean. test_outcomes holds solve rates (fractional
-    with several trials), read only for the tasks an agent is given. Equal information is broken by one random task order shared by every agent.
+    Each next task is the most informative at the agent's current ability estimate plus aim_above_estimate (ability units); 0 is
+    standard adaptive testing. The ability prior is the fit's Gaussian (ABILITY_PRIOR_SD) centred at prior_mean, whatever the aim.
+    test_outcomes holds solve rates (fractional with several trials), read only for the tasks an agent is given. Equal information
+    is broken by one random task order shared by every agent.
     """
     num_steps = max(checkpoints)
     if num_steps > test_outcomes.shape[1]:
@@ -60,8 +64,9 @@ def run_adaptive_test(
     ability_by_num_tasks = {}
     solve_rate_on_administered_by_num_tasks = {}
     for step in range(num_steps):
+        aimed_ability = ability + aim_above_estimate
         solve_probability = expit(
-            discrimination[None, :] * (ability[:, None] - difficulty[None, :])
+            discrimination[None, :] * (aimed_ability[:, None] - difficulty[None, :])
         )
         information = (
             discrimination[None, :] ** 2 * solve_probability * (1.0 - solve_probability)
