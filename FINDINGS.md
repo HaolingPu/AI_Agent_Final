@@ -142,6 +142,18 @@ A subset frozen at the cutoff vs one re-selected before each later window, score
 - One-per-model SWE-bench: −0.079 at 12 months.
 - Lite (6-month windows) and METR 1.0 have too few agents per window for a clear result (bands cross 0).
 - **Terminal-Bench 4.1 (highest effort), cutoff 2026-09-01, 1-month windows** (20 selection agents; 15 / 9 / 10 in Sep / Oct / Nov): the method-averaged gap is −0.029 at 1 month and −0.047 at 2 months. That is the same direction as SWE-bench, but the band crosses 0 (high +0.009 at 2 months), and there are only 2 months of follow-up.
+- **How long until a frozen subset is 0.05 behind, as a trend** (`experiments/summarize_shelf_life.py`, all 9 decay runs, 20 later windows). Each window's gap (frozen − refreshed, averaged over repeats and k) is set against the subset's age in days (a 12-31 cutoff makes "window 3" 2 months old), with one slope through 0 and windows weighted by their test agents. On SWE-bench Verified (4 cutoffs plus the one-per-model run, 14 windows), at the fitted mean rate:
+
+    | Method | Months until 0.05 behind | Range (runs resampled; too narrow, runs share agents) |
+    |---|---|---|
+    | irt_max_information | 8.1 | 5.4-11.4 (10.2 without the one-per-model run, 5.3 with it alone) |
+    | pass_rate_band | 5.0 | 4.7-5.8 |
+    | anchor_irt | 7.1 | 6.4-8.2 |
+    | X1 irt_frontier | never (+0.0013 per month) | |
+    | stratified | never (0.0000 per month) | |
+
+    Pooled over all 9 runs: 6.8, 4.8 and 6.9 months for the first three. This is a mean trend over k = 25-200, so it does not contradict the bullet above, where almost no single (method, k) is clearly behind in two windows in a row. irt_max_information's gaps do not grow steadily (cutoff 2024-12-31: −0.055, −0.012, −0.021, −0.056 at 2, 5, 8 and 11 months), so its 8 months is the least certain.
+- **Months, or how far the best agent has moved?** The same fit against frontier progress (log of the best selection agent's solve rate, refreshed over frozen) instead of age: holding out one benchmark family at a time, progress has the lower error for 8 of 9 methods, but that rests on the 14 SWE-bench Verified windows; without them age wins for 6 of 9. Neither clock reliably beats the other, or a clock-free baseline (a gap of 0 is best for X1 and stratified; the other families' mean gap is best for anchor_correctness). Progress is also coarse: it stays 0 until a new agent beats the old best, while the gap already grows (SWE-bench Verified 2025-09-30, month 3: progress 0, gaps −0.005 to −0.025), and on Terminal-Bench 4.1 all of it is one model release. With 4 independent benchmark families the data cannot choose; months it is, re-measured per benchmark.
 
 ## 5. Why subsets go stale: tasks get used up
 
@@ -229,7 +241,13 @@ uv run python experiments/run_core_loop.py --benchmark <name> --subset-sizes 10 
 uv run python experiments/plot_core_loop.py --benchmarks <names> --labels <titles> --figure c1 --output figures/c1/c1_random_vs_date.png   # --figure methods --split weak_to_strong / date
 uv run python experiments/summarize_core_loop.py --benchmarks swe_bench_verified swe_bench_lite terminal_bench terminal_bench_4_1_highest_effort metr_1_0 metr_1_1 multi_swe_bench
 uv run python experiments/run_decay.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2/2024-12-31
+uv run python experiments/run_decay.py --benchmark swe_bench_verified --cutoff-date 2025-03-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2/2025-03-31   # also 2025-06-30, 2025-09-30
+uv run python experiments/run_decay.py --benchmark swe_bench_verified_one_per_model --cutoff-date 2024-12-31 --window-months 3 --subset-sizes 25 50 100 200 --output-dir results/c2_one_per_model/2024-12-31
+uv run python experiments/run_decay.py --benchmark swe_bench_lite --cutoff-date 2024-06-30 --window-months 6 --subset-sizes 25 50 100 --output-dir results/c2_lite/2024-06-30
+uv run python experiments/run_decay.py --benchmark swe_bench_lite --cutoff-date 2024-09-30 --window-months 3 --subset-sizes 25 50 100 --output-dir results/c2_lite/2024-09-30
+uv run python experiments/run_decay.py --benchmark metr_1_0 --cutoff-date 2024-12-31 --window-months 6 --subset-sizes 10 20 40 --output-dir results/c2_metr_1_0/2024-12-31
 uv run python experiments/run_decay.py --benchmark terminal_bench_4_1_highest_effort --cutoff-date 2026-09-01 --window-months 1 --subset-sizes 10 20 40 --output-dir results/c2_tb41/2026-09-01
+uv run python experiments/summarize_shelf_life.py      # reads the 9 decay runs above; writes results/shelf_life/
 uv run python experiments/run_saturation.py --benchmark <name>      # Terminal-Bench (2.0 and 4.1): --pool-months 2
 uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
