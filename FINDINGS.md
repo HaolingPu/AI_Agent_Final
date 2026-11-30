@@ -1,6 +1,6 @@
 # Findings
 
-Status on 2026-11-29: MMLU added (§1, §3), on the same code. Before that, on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
+Status on 2026-11-30: pilot, then aim and the rehearsal control added (§3); their rules and code were pushed (commit 437fb13) before either ran on a real benchmark. On 2026-11-29: MMLU added (§1, §3), on the same code. Before that, on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Benchmarks
 
@@ -139,7 +139,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 
     - It does reach harder tasks: under weak→strong the test agents solve 40 % of them (65 % before). It gains on METR 1.0 (+0.073 to +0.227) and both Terminal-Benches, loses on both SWE-benches, and stays well below X1's fixed subset (+0.121).
     - Likely reason: the harder tasks are the ones the selection agents calibrate worst. Adaptive testing gives each agent different tasks, so only the task parameters put the agents on one scale, and errors in them move the ranking; a fixed subset gives every agent the same tasks, and its plain mean needs no parameters at all.
-    - Adaptive testing with the prior at the best selection agent and no extra aim stays the most even method on the agent benchmarks (+0.087 / +0.094 / +0.072).
+    - Adaptive testing with the prior at the best selection agent and no extra aim stays the most even method in this table (+0.087 / +0.094 / +0.072). Pilot, then aim (below) ties it by rules set in advance.
 - **Outside agents: MMLU** (`open_llm_leaderboard_mmlu`, 395 models, k = 25 / 50 / 100 / 200, the same adaptive-testing run). X1's advantage does not carry over. Mean minus random, as in the table above:
 
     | Split | X1 (subset mean) | X1, MAP score | irt_max_information (subset mean / MAP score) | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP | Adaptive vs irt_max_information MAP |
@@ -167,6 +167,69 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 - The tinyBenchmarks anchor methods and gp-IRT beat random only on the random split, and never under the date or weak→strong split. Averaged over k, their interval is above 0 on the random split for all four on Multi-SWE-bench (+0.145 to +0.153), three on METR 1.0 (+0.036 to +0.061), anchor_correctness on METR 1.1 (+0.069) and anchor_correctness with gp-IRT on both SWE-benches (+0.006, +0.021). Our reproduction matches the paper on its own MMLU data, so this is not a bug.
 - Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
+
+### Pilot, then aim
+
+irt_max_information assumes the new agents are like the selection agents; X1 assumes they are stronger. Pilot-then-aim measures their level with a few tasks first (`subset_eval/pilot.py`, `experiments/run_pilot_then_aim.py`, judged by `experiments/summarize_pilot_then_aim.py`):
+
+1. **Pilot.** Every new agent runs the same pilot tasks: a quarter of k, rounded up to an even number, taken in turn from irt_max_information's and X1's rankings.
+2. **Level.** All their pilot results together estimate the new agents' ability distribution: normals over a grid of means and SDs, each weighted by how likely it makes the results. The task parameters come from the selection agents only.
+3. **Aim.** The other tasks are the ones with the most information averaged over that distribution. Every new agent runs the same k tasks, the pilot tasks count, and agents are ranked by their plain mean.
+
+Two baselines use no pilot results. `hedged` is the first k tasks of the same alternating ranking. `aim_without_pilot` has the same pilot tasks and the same rule for the others, but every mean and SD on the grid is equally likely. Only the gap to `aim_without_pilot` is what the pilot results add; the gap to `hedged` also includes the change of rule.
+
+**Rules set in advance.** The rules, code and tests were reviewed and pushed (commit 437fb13) before any pilot, hedge or `aim_without_pilot` result on a real benchmark. Every earlier result had been seen by then, and so had an unreviewed first run of the level-known diagnostic below. Gaps are mean tau minus the reference on the same split and repeat, over the core loop's sizes (plus k = 200 on SWE-bench Lite), and every benchmark weighs the same. A rule holds only if it holds both with and without METR 1.1 (5 test agents). The margin is 0.02 tau, about 1 of 100 pairs.
+
+1. Better than random on every split: the mean gap is above 0, with more benchmarks clearly above random than clearly below (95 % interval).
+2. Near the specialist on every split: at most 0.02 behind irt_max_information on the random split and X1 on the other two.
+3. Better than **both** baselines without pilot results: its worst split is at least 0.02 higher, and no split is more than 0.02 lower.
+
+Mean tau minus random, all 7 benchmarks / without METR 1.1:
+
+| Method | Random | Date | Weak→strong | Worst split |
+|---|---|---|---|---|
+| **Pilot, then aim** | +0.079 / +0.065 | +0.112 / +0.045 | +0.119 / +0.061 | **+0.079 / +0.045** |
+| hedged (no pilot) | +0.058 / +0.045 | +0.090 / +0.044 | +0.070 / +0.010 | +0.058 / +0.010 |
+| aim_without_pilot | +0.068 / +0.053 | +0.064 / +0.040 | −0.034 / −0.084 | −0.034 / −0.084 |
+| irt_max_information | +0.073 / +0.063 | −0.005 / +0.005 | −0.128 / −0.134 | −0.128 / −0.134 |
+| X1 irt_frontier | −0.022 / −0.038 | +0.101 / +0.035 | +0.135 / +0.076 | −0.022 / −0.038 |
+| irt_discrimination (reference) | +0.068 / +0.054 | −0.009 / +0.008 | −0.134 / −0.140 | −0.134 / −0.140 |
+| Adaptive, prior at the best selection agent | +0.086 / +0.073 | +0.105 / +0.045 | +0.088 / +0.033 | +0.086 / +0.033 |
+| Adaptive, prior at the selection mean | +0.091 / +0.079 | +0.102 / +0.042 | +0.047 / −0.008 | +0.047 / −0.008 |
+| Level known (diagnostic, reads the test agents' full results) | +0.080 / +0.067 | +0.115 / +0.049 | +0.131 / +0.064 | +0.080 / +0.049 |
+
+- **All three rules hold, but narrowly.** Clear wins / losses against random are 6/0, 6/0 and 5/1 on the random, date and weak→strong splits (5/0, 5/0 and 4/1 without METR 1.1). The closest calls, both with all 7 benchmarks: the worst split is 0.0205 above `hedged` (0.02 needed), and under weak→strong it is 0.0161 behind X1 (0.02 allowed).
+- **Every sensitivity run misses a rule**, so the pass depends on the setting:
+
+    | Setting | Weak→strong minus X1 (rule 2, at least −0.02) | Worst split minus hedged (rule 3, at least +0.02) | Rules missed |
+    |---|---|---|---|
+    | **Main: 1/4 of k, every new agent** | −0.0161 / −0.0146 | +0.0205 / +0.0354 | none |
+    | Pilot of 1/8 of k | −0.0223 / −0.0216 | +0.0213 / +0.0359 | 2 |
+    | Pilot of 1/2 of k | −0.0203 / −0.0189 | +0.0192 / +0.0353 | 2 and 3 |
+    | Pilot run by only 3 new agents | −0.0373 / −0.0375 | +0.0184 / +0.0289 | 2 and 3 |
+
+    (All 7 benchmarks / without METR 1.1.) The first two miss by at most 0.0023, the 3-agent pilot by 0.017. These runs were planned in advance and never replace the main setting.
+- **The pilot results matter most under weak→strong.** Against `aim_without_pilot` they add +0.011 / +0.048 / +0.153 on random / date / weak→strong (+0.012 / +0.005 / +0.146 without METR 1.1).
+- **On the date split, the one that can be run in practice, the edge is small without METR 1.1.** The method is +0.001 ahead of `hedged` and +0.010 ahead of X1 (+0.023 and +0.011 with METR 1.1). What it offers is one fixed-subset method that stays above random on average on all three splits. On the date and weak→strong splits it is not clearly better than X1.
+- **A tie with adaptive testing.** Its worst split minus that of adaptive testing with the prior at the best selection agent, the main opponent set in advance, is −0.007 with all 7 benchmarks and +0.012 without METR 1.1. A win needs at least +0.02 both ways, so we do not claim to beat adaptive testing. It does beat the version with the prior at the selection mean (+0.032 / +0.053).
+- **Knowing the level would add little on average.** The level-known diagnostic is at most 0.004 better on any split without METR 1.1 (at most 0.012 with it). It is not an upper bound.
+- **Multi-SWE-bench still fails under weak→strong** (−0.186; level known −0.205), so a wrong level estimate alone does not explain the failure there (§3's scaffold counterexample).
+
+Mean tau minus random per benchmark (pilot, then aim / hedged / X1):
+
+| Benchmark | Random | Date | Weak→strong |
+|---|---|---|---|
+| SWE-bench Verified | +0.006 / −0.017 / −0.108 | +0.035 / +0.029 / +0.025 | +0.115 / +0.083 / +0.135 |
+| SWE-bench Lite | +0.040 / +0.007 / −0.141 | +0.040 / +0.021 / −0.053 | +0.086 / +0.065 / +0.094 |
+| Terminal-Bench 2.0 | +0.034 / −0.003 / −0.057 | +0.045 / +0.028 / +0.007 | +0.166 / +0.109 / +0.211 |
+| Terminal-Bench 4.1 (highest effort) | +0.018 / +0.010 / −0.015 | +0.012 / +0.015 / +0.017 | +0.019 / −0.081 / +0.020 |
+| METR 1.0 | +0.072 / +0.069 / −0.014 | +0.139 / +0.150 / +0.137 | +0.170 / +0.069 / +0.168 |
+| METR 1.1 (5 test agents) | +0.163 / +0.142 / +0.075 | +0.515 / +0.366 / +0.495 | +0.465 / +0.433 / +0.490 |
+| Multi-SWE-bench | +0.220 / +0.201 / +0.109 | −0.001 / +0.019 / +0.077 | −0.186 / −0.188 / −0.172 |
+
+- **Checks.** All 4,320 random, irt_max_information and X1 taus equal the adaptive-testing run's. In a one-off check before the review fixes (not in the repo; task choice has not changed since), scrambling every result outside the pilot left the chosen tasks unchanged in 864 of 864 cases. The estimated group mean was within two grid steps of a grid limit in 29 of 1,440 runs. On Terminal-Bench 4.1's weak→strong split it was near the top in 35 % of them, so the grid may hold the aim back there; we did not change it after seeing this.
+- **Prior work: choosing one shared set for a group of new subjects is not new.** Rodriguez et al. (ACL 2021, §4.4) fit item parameters on existing annotations, with 80 % of SQuAD's subjects as the training group, and rank the other 20 % as new subjects. They seed with the 25 most discriminative items, estimate each subject's ability on the items selected so far, and choose further items by Fisher information summed over subjects. (We read §4.4 and Appendix D; neither says how the 80/20 split is made or reports a split by date or strength.) Two-stage testing is also an old idea in education. Different here: agent benchmarks, date and weak→strong splits, and a single switch within k. One possibly related paper (ACM 10.1145/3799682.3841162) could not be opened, so we make no novelty claim.
+- **Limits.** The method needs all the new agents at once and two rounds of runs; we did not test agents that arrive later. The intervals vary the selection agents, and on the random split also the test agents, but not which future agents appear. The narrow pass and the sensitivity misses make this promising, not settled. It still needs new agents as a check.
 
 ### How many tasks are enough?
 
@@ -200,10 +263,22 @@ Tasks needed for tau ≥ 0.8. This is hindsight: it reads the test agents.
   - Letting the rehearsal also choose the method does not help: 4 of 7, worst tau 0.61 (always X1: 4 of 7, worst 0.74).
   - Doubling and the half-of-the-tasks rule were added after seeing these results, so they have no held-out check. Doubling is not a safe bound: for tau ≥ 0.9 on the date split X1 gets 2 subsets that are enough and 4 full benchmarks, and Multi-SWE-bench misses (500 tasks, tau 0.899; it needs 650). Under weak→strong, X1's rehearsed size on METR 1.0 is 5× too small for both targets (20 vs 100 for 0.8, 30 vs 150 for 0.9). The rehearsal can also pick far too many tasks (METR 1.1, date, 0.8: 125 vs 15), so treat its size as a first guess, not a bound.
   - Under weak→strong, where the outer split cannot be made in practice, X1's rehearsed size is enough for 0.8 on 6 of 7 (median share 42 %).
+- **Rehearsal control: too few tasks is also common when nothing changes** (`experiments/run_rehearsal_control.py`, judged by `experiments/summarize_rehearsal_control.py`; rules pushed in advance, commit 437fb13). For each benchmark, 20 random worlds use the date split's exact group sizes, for the outer split and for the rehearsal inside it. The groups are random draws from the same agents, so nothing changes between them except chance. X1 at tau ≥ 0.8, 140 worlds:
+
+    | | Too few tasks | Too many | Exactly the needed grid size |
+    |---|---|---|---|
+    | No change (20 worlds × 7 benchmarks) | 59 (42 %) | 54 (39 %) | 27 (19 %) |
+
+    - **Count.** On the date split, X1's rehearsal picks too few on 3 of 7 benchmarks (43 %), about the control's 42 % (without METR 1.1: 3 of 6 and 42.5 %). By the rule set in advance, misses are also common without a change, so their number does not show that the change matters. That rule also said this outcome is likely even if the change does matter.
+    - **Size of the drop.** At the rehearsed size, tau falls from the rehearsal to the test agents. Each benchmark's date drop was placed among its 20 control drops (0.5 = nothing unusual). The mean share is 0.557 (0.575 without METR 1.1), below the 0.7 set in advance: no clear sign that the date drop is unusually large. **This is not evidence that the change has no effect.** With 7 benchmarks the check can miss a small effect, and three date drops are at or below 0 (Terminal-Bench 2.0, METR 1.0 and METR 1.1), which makes 0.7 hard to reach.
+    - The date drops could already be computed when 0.7 was set; the control drops could not. Simulated ranks without a real effect reach 0.7 in 3.4 % of cases if the benchmarks are independent, and in 9.3 % if the benchmarks of a family share one rank.
+    - Reported but not part of the rules (control share with too few tasks, against the date split's count): irt_max_information 24 % against 2 of 7 and random 36 % against 1 of 7 at 0.8; at 0.9, X1 42 % against 3 of 7, irt_max_information 44 % against 3 of 7, and random 42 % against 2 of 7.
+    - X1 aims above the selection agents, and on the random split it needs more tasks for 0.8 than on the date split on 5 of 7 benchmarks. A difference from the control can therefore also come from how well the method fits each split.
+    - **Reading:** a rehearsal on old agents is a noisy first guess even when nothing changes, so its misses cannot be blamed on the shift.
 - **About half of the tasks, aimed higher, reached 0.8 under both shifts (post hoc).** The first grid size ≥ half of the tasks (50-64 %, median 56 %) is enough with X1 on 7 of 7 benchmarks on the date split and 7 of 7 under weak→strong (lowest mean tau 0.86 and 0.81). Random: 7 and 5; irt_max_information: 6 and 2. A single frozen X1 subset of that size reaches 0.8 in 99 % of repeats on average (date) and 91 % (weak→strong; 60 % on Terminal-Bench 4.1). On the random split, X1 is enough on only 6 of 7: SWE-bench Lite gets 0.755 at 150 tasks and needs 200. Random and irt_max_information are enough on 7 of 7.
 - **Multi-SWE-bench is a counterexample only for small subsets.** Under weak→strong, the interval of X1 minus random is below 0 at k = 40-150 (−0.196 to −0.270), crosses 0 at k ≤ 30, 200, 250 and 1,250, and is above 0 at k = 300-1,000 (+0.171 at 300, +0.028 at 1,000). irt_max_information is above 0 from 250 to 1,000. We did not test why.
 - **How other papers choose k.** tinyBenchmarks uses 100 examples per scenario; Ndzomga lets the 30-70 % band decide; Fluid Benchmarking reports fixed sizes and demonstrates, on one model and one benchmark, a stopping rule (stop when the standard error of the ability estimate is below the average ability gap between rank-adjacent models; about 20 to over 80 items). Yauney et al. (ICLR 2026, arXiv 2510.08730) find that consistently ranking model pairs of relatively similar performance often takes as many as 250 examples, at which point random sampling is competitive with existing micro-benchmarking methods. Ndzomga's temporal split re-selects the tasks on all earlier agents before each new agent, so there the number of tasks does come from older agents and is checked on a newer one, but the fixed band sets it, not a target agreement. None of these, as far as we read them, chooses k to reach a target agreement on older agents and then checks that k on newer ones. We read parts of some of them only (of Ndzomga, Sections 1-4 and the start of 5.1), and could not read the full text of three others (arXiv 2605.25773, 2610.00651, 2606.27997), so this is not a claim that nobody has.
-- **Limits.** METR 1.1 ranks 5 test agents and rehearses on 4 (one swapped pair costs 0.33), and its date and weak→strong splits have the same agents. Without it, on the date split at 0.8, X1's rehearsed size is enough on 3 of 6 benchmarks and the doubled size on 6 of 6 (median share 24 %, no full benchmark). The date and weak→strong cells share many test agents, so they are not independent. There is no no-shift control (a rehearsal inside each random-split repeat), so a rehearsal that falls short cannot be blamed on agent shift alone.
+- **Limits.** METR 1.1 ranks 5 test agents and rehearses on 4 (one swapped pair costs 0.33), and its date and weak→strong splits have the same agents. Without it, on the date split at 0.8, X1's rehearsed size is enough on 3 of 6 benchmarks and the doubled size on 6 of 6 (median share 24 %, no full benchmark). The date and weak→strong cells share many test agents, so they are not independent. The rehearsal control above uses random worlds with the date split's group sizes; it covers the date split only, and both of its readings are hints, not proof.
 
 ## 4. C2: frozen subsets go stale slowly on SWE-bench
 
@@ -369,6 +444,10 @@ uv run python experiments/summarize_subset_size.py      # the §3 "How many task
 uv run python experiments/plot_subset_size.py      # writes report/figures/subset_size.pdf
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
 uv run python experiments/summarize_adaptive_testing.py      # the §3 adaptive-testing table from the 7 runs above
+uv run python experiments/run_pilot_then_aim.py --benchmark <name> --subset-sizes 10 20 40   # SWE-bench and Multi-SWE-bench: 25 50 100 200; a few minutes in all; writes results/pilot_then_aim/
+uv run python experiments/summarize_pilot_then_aim.py      # the rules' verdicts; needs the 7 adaptive-testing runs above
+uv run python experiments/run_rehearsal_control.py --benchmark <name>      # all 7 benchmarks, a few minutes in all; writes results/rehearsal_control/
+uv run python experiments/summarize_rehearsal_control.py      # both readings; needs summarize_subset_size.py's chosen_size.csv
 uv run python experiments/run_adaptive_testing.py --benchmark open_llm_leaderboard_mmlu --subset-sizes 25 50 100 200 --output-dir results/adaptive_testing   # ~2 h; needs data/raw/efficbench/lb.pickle (see the loader)
 uv run python experiments/summarize_adaptive_testing.py --benchmarks open_llm_leaderboard_mmlu
 uv run python experiments/run_guess_filter.py --benchmark open_llm_leaderboard_mmlu --guess-rate 0.25 --subset-sizes 25 50 100 200   # ~1 h; writes results/guess_filter/

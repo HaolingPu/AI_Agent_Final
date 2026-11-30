@@ -38,8 +38,9 @@ We test that setting on seven public agent benchmarks, with date and weak-to-str
 Random splits overstate how well even random subsets rank new agents (5 of 7 benchmarks).
 Item response theory (IRT) max-information selection, the best fixed method on random splits, falls below random under a weak-to-strong shift, because its tasks tend to be too easy for the new agents.
 Aiming the same information up to one prior standard deviation above the strongest selection agent beats random on 5 of 7 benchmarks under that shift; on four of them it needs selection agents at about 70--80\% of the new agents' level or more. Multi-SWE-bench (with small subsets) and multiple-choice MMLU are counterexamples, and we analyse both.
-No single subset size fits every benchmark: on the date split, aiming higher needed 6--33\% of the tasks (median 15\%) for a mean $\tau \ge 0.8$, known only in hindsight, and the size its rehearsal on the old agents chose was enough on 4 of 7.
+No single subset size fits every benchmark: on the date split, aiming higher needed 6--33\% of the tasks (median 15\%) for a mean $\tau \ge 0.8$, known only in hindsight, and the size its rehearsal on the old agents chose was enough on 4 of 7; without any shift, such rehearsals fall short about as often.
 Adaptive testing wins when new agents resemble the old ones but loses to the aimed-higher fixed subset under the shift.
+Measuring the new agents' level with a small shared pilot, then aiming there, narrowly met success rules fixed in advance, but every sensitivity run missed one, and it only ties adaptive testing.
 On SWE-bench Verified, frozen subsets go stale slowly, and they go stale because their most informative tasks are the first to be solved; for the two methods that go stale, a per-task expiry alarm recovers two thirds to three quarters of a full refresh.
 On benchmarks with several trials per task, cutting trials is a better saving than cutting tasks.
 \end{abstract}
@@ -63,8 +64,8 @@ Our contributions are:
 \item An evaluation protocol for subsets under shift: date and weak-to-strong splits of agents, every method compared with random subsets on the same split and repeat, and a bootstrap noise ceiling for the full benchmark itself (\S\ref{sec:method}).
 \item Evidence that random splits overstate how well subsets rank new agents, even for random subsets (\S\ref{sec:c1}).
 \item \ours{}, a one-line change to IRT selection that aims up to one prior standard deviation above the strongest selection agent. Under a weak-to-strong shift it beats random on 5 of 7 benchmarks, where standard max-information selection falls below random; on the four benchmarks where its gain tracks the selectors' strength, it needs selection agents at about 70--80\% of the new agents' level or more. We analyse its two failures, small subsets of a scaffold grid and multiple-choice lures (\S\ref{sec:shift}--\ref{sec:strength}).
-\item A test of how many tasks are enough, and of whether the selection agents alone can tell: no size fits every benchmark, and for \ours{} at $\tau \ge 0.8$ on the date split, a rehearsal on the old agents picked too few tasks on 3 of 7 (\S\ref{sec:size}).
-\item A comparison with adaptive testing: adaptive testing wins when new agents resemble the old ones, a fixed subset aimed higher wins under the shift (\S\ref{sec:adaptive}).
+\item A test of how many tasks are enough, and of whether the selection agents alone can tell: no size fits every benchmark, and for \ours{} at $\tau \ge 0.8$ on the date split, a rehearsal on the old agents picked too few tasks on 3 of 7, but a control without shift misses about as often (\S\ref{sec:size}).
+\item A comparison with adaptive testing: adaptive testing wins when new agents resemble the old ones, a fixed subset aimed higher wins under the shift (\S\ref{sec:adaptive}); and a test, by rules fixed in advance, of measuring the new agents' level with a shared pilot (\S\ref{sec:pilot}).
 \item An account of how subsets age on SWE-bench Verified: slowly, and because their informative tasks are used up first; a per-task expiry alarm repairs most of the damage without rerunning the full benchmark (\S\ref{sec:time}). On multi-trial benchmarks, fewer trials beat fewer tasks (\S\ref{sec:cost}).
 \end{enumerate}
 Code and data loaders are public, and every number in this report can be regenerated with them.\footnote{\url{https://github.com/HaolingPu/AI_Agent_Final}}
@@ -75,19 +76,20 @@ Code and data loaders are public, and every number in this report can be regener
 \paragraph{Efficient evaluation with IRT.}
 Item response theory models the chance that a test taker of ability $\theta$ answers an item of difficulty $b$ and discrimination $a$ correctly \citep{birnbaum1968some,lord1980applications}.
 NLP has used it to build evaluation scales and to weigh leaderboard items \citep{lalor2016building,rodriguez2021evaluation}.
+\citet{rodriguez2021evaluation} (their \S4.4) already choose one shared set of items to rank new subjects: after the 25 most discriminative, they add items by Fisher information summed over the subjects' current ability estimates. Our pilot (\S\ref{sec:pilot}) is close to this, but switches only once, and we test it on agents under date and weak-to-strong shifts.
 tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative items per LLM benchmark, building on Anchor Points \citep{vivek2024anchor}; metabench \citep{kipnis2025metabench} compresses six benchmarks into a sparse one.
 Fluid Benchmarking \citep{hofmann2025fluid} gives each model its own items by computerized adaptive testing \citep{vanderlinden2010elements}.
 On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; \citet{ptairt2026} and \citet{johnson2026taskefficient} add the agents' trajectories to IRT to estimate a new agent's score from a few tasks.
 Most of these methods are validated on random or leave-one-out splits of models; tinyBenchmarks also reports a split by date on LLM benchmarks.
 \citet{ndzomga2026} keep tasks that 30--70\% of past agents solve; one of their splits re-selects them on all earlier agents and tests the next agent by date. PACE \citep{pace2026} predicts agentic scores from cheap non-agentic items.
-tinyBenchmarks fixes the size at 100 items per scenario, and the pass-rate band of \citet{ndzomga2026} sets its own from the earlier agents. Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, demonstrates stopping once the standard error of the ability is below the average ability gap between rank-adjacent models.
+For the subset size, tinyBenchmarks uses 100 items per scenario, the band of \citet{ndzomga2026} follows from the earlier agents, and Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, a stopping rule.
 \citet{yauney2026micro} find that consistently ranking model pairs of relatively similar performance often takes as many as 250 examples, at which point random sampling is competitive with existing micro-benchmarking methods.
 In the papers we read in full or in part, we did not find one that chooses the size to reach a target agreement on older models and then checks that size on newer ones (\S\ref{sec:size}).
 We reimplement the max-information, pass-rate-band and tinyBenchmarks selectors and adaptive testing as baselines.
 
 \paragraph{Prediction across model generations.}
 Observational scaling laws \citep{ruan2024observational} predict strong models from weaker public ones; METR's time horizons \citep{kwa2025metr} track how fast agents improve.
-Both motivate our weak-to-strong split: the selection agents are weaker than the agents to be ranked.
+Both motivate our weak-to-strong split.
 
 \paragraph{Benchmark noise and saturation.}
 \citet{madaan2024variance} measure how much benchmark scores vary across seeds and items.
@@ -127,8 +129,7 @@ We need, for every agent, its result on every task and a date.
 \textbf{METR 1.0 and 1.1} \citep{kwa2025metr,metr2026horizon11}: METR's public per-run data, dated by model release.
 \textbf{Multi-SWE-bench} \citep{zan2025multiswebench}: the seven non-Python languages, a grid of 3 scaffolds $\times$ 12 models run by the benchmark's authors, dated by model release.
 \textbf{MMLU} \citep{hendrycks2021mmlu}: 395 models of the Open LLM Leaderboard \citep{beeching2023openllm} as released with tinyBenchmarks; it has no dates, only the leaderboard's order, and serves as a check outside agents.
-Several trials of one task are pooled into a fractional solve rate.
-We did not use $\tau^2$-bench, whose public per-task files predate a regrade for about half of one domain's submissions, or HAL, whose traces are 113\,GB of encrypted archives.
+We did not use $\tau^2$-bench, where about half of one domain's public per-task files predate a regrade, or HAL, whose traces are encrypted archives.
 
 \section{Method}
 \label{sec:method}
@@ -193,6 +194,14 @@ The agent is ranked by its final MAP ability.
 The prior starts at the selection agents' mean ability, or, in a variant, at the best selection agent's.
 Because the score changes too, we also score \ours{}'s fixed subset by MAP ability, which isolates the adaptive choice of tasks.
 
+\paragraph{Pilot, then aim.}
+Instead of assuming the new agents' level, we measure it.
+Every test agent first runs the same pilot tasks: a quarter of $k$, rounded up to an even number, taken in turn from \maxinfo{}'s and \ours{}'s rankings.
+Their results together give the group's ability distribution (normals on a grid of means and SDs, weighted by likelihood), with task parameters from the selection agents.
+The other tasks have the most information averaged over it.
+Every agent runs the same $k$ tasks and is scored by its plain mean.
+Two baselines use no pilot results: \emph{hedged} (the alternating ranking's first $k$ tasks) and \emph{no pilot results} (the same method with every mean and SD equally likely); only the gap to the second is what the pilot results add.
+
 \paragraph{Expiry alarm.}
 To keep a frozen subset fresh without the full benchmark, the alarm reads only the new agents' results on the subset and flags a task as \emph{dead} when they solve it at least 90\% of the time (used up) or never (out of reach).
 The repair swaps each dead task for a random task outside the subset.
@@ -236,14 +245,7 @@ Benchmark & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} \
 \label{tab:methods}
 \end{table*}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.9\textwidth]{weak_to_strong_methods}
-\caption{Weak$\to$strong split: \ours{} (``aim higher'') and \maxinfo{} (``standard IRT'') minus plain random, mean over subset sizes; bars are 95\% bootstrap intervals over 20 repeats. Per-size results are in Appendix~\ref{app:full}.}
-\label{fig:w2s}
-\end{figure*}
-
-Table~\ref{tab:methods} and Figure~\ref{fig:w2s} compare the two IRT selectors with random subsets.
+Table~\ref{tab:methods} compares the two IRT selectors with random subsets (Figure~\ref{fig:w2s} plots the weak$\to$strong columns).
 On the random split, \maxinfo{} is the best fixed method: it beats random on 6 of 7 benchmarks.
 Under the weak-to-strong shift it falls below random on 5 of 7 and, averaged over subset sizes, is above it on none.
 The reason is where it aims.
@@ -332,8 +334,14 @@ No test agent's outcomes are used to choose the size.
 On the real test agents at $\tau \ge 0.8$, \ours{}'s rehearsed size (median 15\%) is enough on only 4 of 7 benchmarks; the other three fall 0.05--0.06 short.
 Rehearsing the method as well does no better (4 of 7).
 Two simple rules, added after we saw this and so not validated on new data, do better at $\tau \ge 0.8$.
-Doubling \ours{}'s rehearsed size is enough on 6 of 7, with a median size of 30\%, and means running the whole benchmark on METR 1.1.
-With no rehearsal, \ours{} on the first grid size of at least half the tasks (50--64\%) is enough on all 7 benchmarks on both the date and the weak-to-strong split; random subsets of that size are enough on 7 and 5, and \maxinfo{} subsets on 6 and 2. These are means over repeats: one frozen \ours{} subset reaches 0.8 in 53\% of repeats on average at its rehearsed date-split size, and at half of the tasks in 99\% (date) and 91\% (weak-to-strong; 60\% on Terminal-Bench 4.1).
+Doubling \ours{}'s rehearsed size is enough on 6 of 7 (median size 30\%; the whole benchmark on METR 1.1).
+With no rehearsal, \ours{} on the first grid size of at least half the tasks (50--64\%) is enough on all 7 on both the date and the weak-to-strong split (random: 7 and 5; \maxinfo{}: 6 and 2). These are means over repeats: one frozen \ours{} subset reaches 0.8 in 53\% of repeats on average at its rehearsed date-split size, and at half of the tasks in 99\% (date) and 91\% (weak-to-strong; 60\% on Terminal-Bench 4.1).
+
+\paragraph{Is the shift to blame?}
+With rules fixed in advance, we repeated the rehearsal in 20 random worlds per benchmark with the date split's group sizes, so nothing but chance differs between the groups.
+\ours{}'s rehearsed size was then too small in 42\% of the 140 worlds, about the date split's 3 of 7, and too large in 39\%.
+Nor is the date split's fall in $\tau$ from rehearsal to test clearly unusual: on average it ranks above 56\% of the control's (we had set 70\% as a sign).
+So we cannot blame the misses on the shift, nor say it has no effect (the same without METR 1.1).
 
 \paragraph{Small subsets can mislead.}
 On Multi-SWE-bench's weak-to-strong split, the interval of \ours{} minus random is below 0 at $k = 40$--$150$, crosses 0 at $k \le 30$, 200 and 250, and is above 0 from 300 to 1{,}000 ($+0.171$ at 300, $+0.028$ at 1{,}000).
@@ -366,7 +374,22 @@ On the date split the two tie.
 Under the weak-to-strong shift the fixed subset wins ($+0.121$ against $+0.036$ to $+0.072$), and adaptive testing is worse than MAP-scored \ours{} in 12 of 24 cells and better in none, so the difference is the choice of tasks, not the score.
 A likely reason: adaptive testing can only use tasks the selection agents calibrate.
 Above their level the parameters are poor and hard enough tasks run out: the test agents solve 65\% of the tasks adaptive testing gives them, though it aims at 50\%.
-Aiming adaptive testing one standard deviation higher at every step reaches harder tasks but does not close the gap ($+0.053$; Appendix~\ref{app:adaptive}): with different tasks for every agent, only the poorly calibrated parameters put agents on one scale, while a fixed subset's plain mean needs none.
+Aiming it one standard deviation higher at every step does not close the gap ($+0.053$; Appendix~\ref{app:adaptive}).
+
+\subsection{Pilot, then aim}
+\label{sec:pilot}
+
+We pushed the rules, code and tests (commit 437fb13) before any pilot-then-aim, baseline or control result on real data, but after seeing every earlier result and a first run of the diagnostic below.
+Success needs three rules, each with and without METR 1.1 (Appendix~\ref{app:pilot}): better than random on every split; at most 0.02 behind each split's specialist (\maxinfo{} or \ours{}); and, against each baseline, a worst split at least 0.02 better and no split more than 0.02 worse.
+
+\textbf{All three hold, but narrowly.}
+Without METR 1.1, it is $+0.065$ / $+0.045$ / $+0.061$ above random on the random / date / weak-to-strong split.
+With all seven, its worst split is 0.0205 above hedged's (0.02 needed), and it is 0.016 behind \ours{} under weak-to-strong (0.02 allowed).
+Each of our three planned sensitivity runs misses a rule: pilots of $1/8$ or $1/2$ of $k$ narrowly, a pilot run by only three agents by more.
+Without METR 1.1, the pilot results help mostly under weak-to-strong ($+0.146$ over no pilot results); on the date split, the deployment setting, they add only $+0.005$, and the method is level with hedged ($+0.001$).
+It ties adaptive testing with the best-agent prior, so we do not claim to beat it.
+A diagnostic that knows the test agents' level is at most 0.004 better without METR 1.1 (0.012 with it), and both fail on Multi-SWE-bench's weak-to-strong split.
+So the gain is evenness across the splits, not the best score on each, and it needs a check on new agents.
 
 \subsection{Over time: subsets go stale slowly on SWE-bench}
 \label{sec:time}
@@ -375,41 +398,15 @@ We freeze a subset at a cutoff and compare it, in each later window, with one re
 On SWE-bench Verified with a 2024-12-31 cutoff, the frozen subset falls behind by $-0.023$, $-0.011$, $-0.037$ and $-0.054$ after 3, 6, 9 and 12 months (method average), beyond noise only at 9--12 months.
 Fitting a trend over the SWE-bench Verified decay runs (5 runs, 14 windows), a frozen subset is 0.05 behind a refreshed one after about 5 months for the pass-rate band, 7 for anchor IRT and 8 for \maxinfo{} (least certain); \ours{} and stratified subsets do not decay.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.62\textwidth]{used_up_share}
-\caption{Share of a SWE-bench Verified subset frozen at the end of 2024 whose tasks the window's agents solve at least 90\% of the time, in the first and the last 3-month window: \maxinfo{} (``standard IRT'', $k=25$), \ours{} (``aim higher'', $k=25$) and every task.}
-\label{fig:used_up}
-\end{figure*}
-
-The mechanism is that a subset's tasks get used up (Figure~\ref{fig:used_up}).
+The mechanism is that a subset's tasks get used up (Figure~\ref{fig:used_up}, Appendix~\ref{app:aging}).
 Of \maxinfo{}'s 25 SWE-bench Verified tasks, 33\% are already solved by at least 90\% of the first window's agents and 74\% a year later, against 28\% $\to$ 49\% for the whole benchmark; on METR 1.0, 74\% $\to$ 94\%.
 The subset that is most informative at the cutoff is the one the next models solve first.
 \ours{}'s tasks start near 0\% used up and reach 24\%.
 
-\begin{table}[t]
-\centering
-\footnotesize
-\setlength\tabcolsep{3pt}
-\begin{tabular}{lrrrr}
-\toprule
-Method & Dead & Repaired & Sham swap & Refresh \\
-\midrule
-\maxinfo{} & 24\% & $+0.034$ & $+0.024$ & $+0.045$ \\
-Pass-rate band & 25\% & $+0.040$ & $+0.033$ & $+0.062$ \\
-Random & 35\% & $+0.022$ & $0.000$ & $0$ \\
-Stratified & 37\% & $+0.022$ & $+0.002$ & $+0.004$ \\
-\ours{} & 9\% & $+0.003$ & $-0.002$ & $-0.018$ \\
-\bottomrule
-\end{tabular}
-\caption{Expiry alarm backtest (9 decay runs, 20 repeats): $\tau$ gain over the frozen subset. Sham: as many random subset tasks swapped for the same replacements. Refresh: full re-selection, which needs every task's results.}
-\label{tab:alarm}
-\end{table}
-
-For the two methods that go stale, the expiry alarm (Table~\ref{tab:alarm}) recovers three quarters of a full refresh's gain for \maxinfo{} (0.034 of 0.045) and two thirds for the pass-rate band, while reading only the subset's results.
+For the two methods that go stale, the expiry alarm (Table~\ref{tab:alarm}, Appendix~\ref{app:aging}) recovers three quarters of a full refresh's gain for \maxinfo{} (0.034 of 0.045) and two thirds for the pass-rate band, while reading only the subset's results.
 Swapping the flagged tasks beats swapping as many random subset tasks for every method in 8--9 of 9 runs; any swap makes a chosen subset more like a random one, and for those two methods a blind swap alone gets about half of a full refresh's gain.
 Dropping dead tasks without replacements always hurts.
-As for when to re-select the whole subset, the calendar is the simpler guide: with a fixed pool of the 10 latest agents, the refresh gain of those two methods follows the months since the cutoff (Spearman 0.65--0.70 within runs), and the dead share adds no detectable signal beyond them (16 points, mostly SWE-bench Verified, so a moderate effect cannot be ruled out).
+For when to re-select the whole subset, the calendar is the simpler guide: we could not detect that the share of dead tasks adds to it (Appendix~\ref{app:aging}).
 
 \subsection{Cost: cut trials, not tasks}
 \label{sec:cost}
@@ -431,9 +428,9 @@ The two failure cases break the assumptions behind ``hard means informative abou
 \paragraph{A practical guide.}
 (1) Validate a subset on a shifted split and report the noise ceiling next to $\tau$; a random split overstates what new agents will get.
 (2) If a benchmark runs several trials per task, run every task once before cutting tasks.
-(3) With one trial per task, use \ours{} when the strongest available selection agent reaches about 70--80\% of the level of the agents to be ranked (estimated, e.g., from a pilot of a few new agents); well below that, plain random is as good or better, and on a scaffold grid whose selectors solve very few tasks, random among the tasks they solved was safest at $k = 25$--$100$.
-(4) Choose $k$ for a target $\tau$, not by habit, and treat a rehearsal on the old agents as a first guess, not a bound: for \ours{} at $\tau \ge 0.8$ on the date split it was too small on 3 of 7 benchmarks, and 8 times what METR 1.1 needed. \ours{} with about half of the tasks (50--64\%) reached a mean $\tau \ge 0.8$ on all 7 under both shifts, a rule we chose after seeing the results.
-(5) Use adaptive testing when new agents resemble the calibration agents.
+(3) With one trial per task, use \ours{} when the strongest available selection agent reaches about 70--80\% of the level of the agents to be ranked (estimated, e.g., from a pilot); well below that, plain random is as good or better, and on a scaffold grid whose selectors solve very few tasks, random among the tasks they solved was safest at $k = 25$--$100$.
+(4) Choose $k$ for a target $\tau$, not by habit, and treat a rehearsal on the old agents as a first guess, not a bound: for \ours{} at $\tau \ge 0.8$ on the date split it was too small on 3 of 7 benchmarks and 8 times what METR 1.1 needed, and it misses about as often without any shift. \ours{} with about half of the tasks (50--64\%) reached a mean $\tau \ge 0.8$ on all 7 under both shifts, a rule we chose after seeing the results.
+(5) Use adaptive testing when new agents resemble the calibration agents. If you cannot tell whether they do and need one fixed subset, pilot-then-aim was the most even one in Table~\ref{tab:pilot}, but only narrowly (\S\ref{sec:pilot}).
 (6) Re-select a frozen \maxinfo{} or pass-rate-band subset every 5--8 months (measured on SWE-bench), and in between run the expiry alarm on each batch of new agents.
 
 \paragraph{The benchmark itself saturates.}
@@ -446,7 +443,7 @@ A subset cannot rank agents the full benchmark cannot separate.
 Subsets of agent benchmarks are chosen with today's agents and used on tomorrow's.
 Under that shift the standard IRT choice falls below random, while aiming up to one standard deviation above the best selection agent beats random on most benchmarks, as long as the selectors are not far behind.
 On SWE-bench Verified subsets age slowly, and a per-task alarm keeps them useful between re-selections.
-Future work: a guessing floor (3PL) and a scaffold dimension in the IRT model (as Agent Psychometrics uses for prediction), which target our two counterexamples; estimating the target agents' level from a small pilot instead of assuming it; testing the subset-size rules on new agents; and running the alarm live on an open leaderboard.
+Future work: a guessing floor (3PL) and a scaffold dimension in the IRT model (as Agent Psychometrics uses for prediction), which target our two counterexamples; testing pilot-then-aim and the subset-size rules on new agents; and running the alarm live on an open leaderboard.
 
 \section*{Limitations}
 
@@ -454,7 +451,8 @@ Several benchmarks have few test agents (METR 1.1 has five, METR 1.0 about ten),
 Terminal-Bench 4.1, METR and Multi-SWE-bench are dated by model release, not submission.
 The weak-to-strong split uses the ranked score itself and cannot be run in practice; it is a stress test, read only relative to random (on METR 1.1 its test agents are the date split's five).
 Repeats on the date and weak-to-strong splits vary only the selection agents, so intervals describe these test agents, and we make no correction for multiple comparisons.
-The doubling and half-of-the-tasks rules for $k$ were chosen after seeing these results, and \S\ref{sec:size} has no control without agent shift, so we cannot say how much of the rehearsal's shortfall comes from the shift. METR 1.1's rehearsal ranks only four agents.
+The doubling and half-of-the-tasks rules for $k$ were chosen after seeing these results. The rehearsal control covers only the date split, and seven benchmarks can hide a small effect. METR 1.1's rehearsal ranks only four agents.
+Pilot-then-aim passed one rule by only 0.0005, depends on the pilot's size and on how many agents run it, and needs all new agents at once, in two rounds.
 The shelf-life estimates rest mostly on SWE-bench Verified (14 of 20 windows).
 Costs come from few agents (mini-SWE-agent on SWE-bench, 23 of 31 models on METR 1.0).
 We explain the Multi-SWE-bench failure only in part, and our one non-agent benchmark, MMLU, is a case where our method fails.
@@ -478,7 +476,14 @@ Cheaper evaluation lowers the compute and energy cost of benchmarking, but a sma
 \section{Full Results}
 \label{app:full}
 
-Figures~\ref{fig:c1_full}--\ref{fig:date_full} give every subset size of \S\ref{sec:method} for the random-versus-date comparison and for stratified, \maxinfo{} and \ours{} minus random under the weak-to-strong and date splits; Figure~\ref{fig:size} gives the denser grid of \S\ref{sec:size}.
+Figure~\ref{fig:w2s} plots the weak$\to$strong columns of Table~\ref{tab:methods}. Figures~\ref{fig:c1_full}--\ref{fig:date_full} give every subset size of \S\ref{sec:method} for the random-versus-date comparison and for stratified, \maxinfo{} and \ours{} minus random under the weak-to-strong and date splits; Figure~\ref{fig:size} gives the denser grid of \S\ref{sec:size}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{weak_to_strong_methods}
+\caption{Weak$\to$strong split: \ours{} (``aim higher'') and \maxinfo{} (``standard IRT'') minus plain random, mean over subset sizes; bars are 95\% bootstrap intervals over 20 repeats. Figure~\ref{fig:w2s_full} has every size.}
+\label{fig:w2s}
+\end{figure*}
 
 \begin{figure*}[t]
 \centering
@@ -571,7 +576,98 @@ Adaptive testing is best on MMLU's random and date splits ($+0.146$; $+0.114$ to
 Each adaptive run gives every $k$ as a prefix and reproduces the core loop's random, \maxinfo{} and \ours{} rows exactly at the sizes they share (it adds $k=200$ on SWE-bench Lite).
 Aiming each step one prior SD above the current estimate gives $+0.063$ / $+0.062$ / $+0.053$ on the random / date / weak$\to$strong split (standard: $+0.092$ / $+0.091$ / $+0.036$); under the shift the test agents then solve 40\% of their tasks (65\% before), and it gains on METR 1.0 and both Terminal-Benches but loses on both SWE-benches.
 Under weak$\to$strong, adaptive testing uses only 1.1--2.1$\times k$ distinct tasks across all test agents, against 1.3--5.3$\times k$ on a random split.
+A likely reason it does not close the gap: with different tasks for every agent, only the poorly calibrated parameters put agents on one scale, while a fixed subset's plain mean needs none.
 Adaptive testing also beats the best fixed subset of a random split, \maxinfo{}, in 17 of 24 cells (none worse).
+
+\section{Pilot, then Aim: Details}
+\label{app:pilot}
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Random & Date & Weak$\to$strong & Worst split \\
+\midrule
+Pilot, then aim & $+0.079$ / $+0.065$ & $+0.112$ / $+0.045$ & $+0.119$ / $+0.061$ & $\mathbf{+0.079}$ / $\mathbf{+0.045}$ \\
+Hedged & $+0.058$ / $+0.045$ & $+0.090$ / $+0.044$ & $+0.070$ / $+0.010$ & $+0.058$ / $+0.010$ \\
+No pilot results & $+0.068$ / $+0.053$ & $+0.064$ / $+0.040$ & $-0.034$ / $-0.084$ & $-0.034$ / $-0.084$ \\
+\maxinfo{} & $+0.073$ / $+0.063$ & $-0.005$ / $+0.005$ & $-0.128$ / $-0.134$ & $-0.128$ / $-0.134$ \\
+\ours{} & $-0.022$ / $-0.038$ & $+0.101$ / $+0.035$ & $+0.135$ / $+0.076$ & $-0.022$ / $-0.038$ \\
+\midrule
+Adaptive, best prior & $+0.086$ / $+0.073$ & $+0.105$ / $+0.045$ & $+0.088$ / $+0.033$ & $+0.086$ / $+0.033$ \\
+Adaptive testing & $+0.091$ / $+0.079$ & $+0.102$ / $+0.042$ & $+0.047$ / $-0.008$ & $+0.047$ / $-0.008$ \\
+Level known (diagnostic) & $+0.080$ / $+0.067$ & $+0.115$ / $+0.049$ & $+0.131$ / $+0.064$ & $+0.080$ / $+0.049$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean $\tau$ minus random, every benchmark weighing the same: all 7 benchmarks / without METR 1.1 (5 test agents). Bold: the best worst split among the five fixed-subset rows at the top. Level known reads the test agents' full results, so it is not a method. The sizes include $k=200$ on SWE-bench Lite, and benchmarks rather than cells weigh the same, so the numbers differ from Table~\ref{tab:adaptive}.}
+\label{tab:pilot}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength\tabcolsep{3pt}
+\begin{tabular}{lrrl}
+\toprule
+Pilot & Rule 2 & Rule 3 & Missed \\
+\midrule
+$1/4$ of $k$ (main) & $-0.0161$ & $+0.0205$ & none \\
+$1/8$ of $k$ & $-0.0223$ & $+0.0213$ & 2 \\
+$1/2$ of $k$ & $-0.0203$ & $+0.0192$ & 2, 3 \\
+3 agents only & $-0.0373$ & $+0.0184$ & 2, 3 \\
+\bottomrule
+\end{tabular}
+\caption{The closest margins, all 7 benchmarks. Rule 2: weak$\to$strong gap to \ours{}, at least $-0.02$. Rule 3: worst split minus hedged's, at least $+0.02$.}
+\label{tab:pilot_sensitivity}
+\end{table}
+
+The rules of \S\ref{sec:pilot} in full, with every benchmark weighing the same:
+(1) on every split, the mean is above random, with more benchmarks clearly above random than clearly below (95\% interval);
+(2) on every split, it is at most 0.02 behind the specialist, \maxinfo{} on the random split and \ours{} on the other two;
+(3) against hedged and against no pilot results, its worst split is at least 0.02 better, and no split is more than 0.02 worse.
+Each must hold with all 7 benchmarks and without METR 1.1.
+Tables~\ref{tab:pilot} and~\ref{tab:pilot_sensitivity} give the numbers.
+Multi-SWE-bench's weak$\to$strong gap to random is $-0.186$ (level known: $-0.205$).
+Against random, pilot-then-aim clearly wins / loses on 6/0, 6/0 and 5/1 benchmarks on the random, date and weak$\to$strong splits (5/0, 5/0 and 4/1 without METR 1.1).
+Its worst split is $-0.007$ against that of adaptive testing with the best-agent prior, the main opponent fixed in advance, and $+0.012$ without METR 1.1: a tie, since a win needs at least $+0.02$ both ways.
+The estimated group mean was within two grid steps of a grid limit in 29 of 1{,}440 runs, mostly on Terminal-Bench 4.1's weak$\to$strong split (35\% of its runs); we did not change the grid after seeing this.
+
+For the rehearsal control (\S\ref{sec:size}), the date drops could already be computed when the 70\% was set, while the control drops could not.
+If the date split were no different, simulated ranks would reach 70\% in 3.4\% of cases with independent benchmarks and in 9.3\% if a family's benchmarks share one rank.
+The other 19\% of the worlds needed exactly the rehearsed size.
+
+\section{How Subsets Age: Details}
+\label{app:aging}
+
+Figure~\ref{fig:used_up} and Table~\ref{tab:alarm} back \S\ref{sec:time}.
+With a fixed pool of the 10 latest agents, the refresh gain of \maxinfo{} and the pass-rate band follows the months since the cutoff (Spearman 0.65--0.70 within runs), and the dead share adds no detectable signal beyond them (16 points, mostly SWE-bench Verified, so a moderate effect cannot be ruled out).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{used_up_share}
+\caption{Share of a SWE-bench Verified subset frozen at the end of 2024 whose tasks the window's agents solve at least 90\% of the time, in the first and the last 3-month window: \maxinfo{} (``standard IRT'', $k=25$), \ours{} (``aim higher'', $k=25$) and every task.}
+\label{fig:used_up}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength\tabcolsep{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Dead & Repaired & Sham swap & Refresh \\
+\midrule
+\maxinfo{} & 24\% & $+0.034$ & $+0.024$ & $+0.045$ \\
+Pass-rate band & 25\% & $+0.040$ & $+0.033$ & $+0.062$ \\
+Random & 35\% & $+0.022$ & $0.000$ & $0$ \\
+Stratified & 37\% & $+0.022$ & $+0.002$ & $+0.004$ \\
+\ours{} & 9\% & $+0.003$ & $-0.002$ & $-0.018$ \\
+\bottomrule
+\end{tabular}
+\caption{Expiry alarm backtest (9 decay runs, 20 repeats): $\tau$ gain over the frozen subset. Sham: as many random subset tasks swapped for the same replacements. Refresh: full re-selection, which needs every task's results.}
+\label{tab:alarm}
+\end{table}
 
 \section{Full Benchmark Saturation}
 \label{app:saturation}
