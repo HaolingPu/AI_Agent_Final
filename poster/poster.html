@@ -8,210 +8,234 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: #ffffff; }
 body { font-family: Arial, Helvetica, sans-serif; color: #2c2c2a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.poster { width: 48in; height: 36in; padding: 0.7in 0.85in 0.65in; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 0.4in; overflow: hidden; }
-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.8in; padding-bottom: 0.35in; border-bottom: 7pt solid #2a78d6; }
-h1 { font-size: 96pt; line-height: 1.04; margin: 0; letter-spacing: -0.5pt; }
-.subtitle { font-size: 40pt; color: #5f5e5a; margin: 0.18in 0 0; }
-.authors { font-size: 34pt; margin: 0.2in 0 0; }
-.authors span { color: #5f5e5a; }
-.qr { display: flex; align-items: center; gap: 0.3in; font-size: 26pt; color: #5f5e5a; line-height: 1.3; }
-.qr img { width: 2.4in; height: 2.4in; }
-.columns { display: grid; grid-template-columns: 13.3fr 18.4fr 13.3fr; gap: 0.6in; min-height: 0; }
-.column { display: flex; flex-direction: column; gap: 0.32in; min-height: 0; }
-.card { background: #f6f5f1; border-radius: 0.18in; padding: 0.3in 0.4in 0.32in; }
-.card.grow { flex: 1 1 auto; display: flex; flex-direction: column; }
-h2 { font-size: 41pt; line-height: 1.12; margin: 0 0 0.14in; }
-h2 .tag { display: inline-block; font-size: 27pt; font-weight: 700; color: #ffffff; background: #2a78d6; border-radius: 0.1in; padding: 0.04in 0.16in; margin-right: 0.18in; vertical-align: 0.08in; }
-h2 .tag.gray { background: #5f5e5a; }
-p, li { font-size: 28pt; line-height: 1.28; margin: 0; }
-p + p { margin-top: 0.1in; }
-ul { margin: 0; padding-left: 0.45in; }
-li + li { margin-top: 0.07in; }
-.muted { color: #5f5e5a; }
-.small { font-size: 24pt; line-height: 1.26; }
-.question { margin-top: 0.18in; background: #e6f1fb; border-left: 0.12in solid #2a78d6; border-radius: 0; padding: 0.16in 0.26in; font-size: 29pt; line-height: 1.28; color: #0c447c; }
-.figure { width: 100%; display: block; margin: 0.04in 0 0.1in; }
-.steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 0.1in; margin: 0.1in 0 0.16in; }
-.step { background: #ffffff; border: 2pt solid #d3d1c7; border-radius: 0.12in; padding: 0.1in 0.14in; font-size: 22pt; line-height: 1.22; text-align: center; display: flex; align-items: center; justify-content: center; }
-.arrow { font-size: 32pt; color: #888780; display: flex; align-items: center; }
-table { border-collapse: collapse; width: 100%; font-size: 23pt; line-height: 1.22; }
-th { text-align: left; font-weight: 700; color: #5f5e5a; border-bottom: 2pt solid #b4b2a9; padding: 0.04in 0.1in 0.06in 0; }
-td { padding: 0.04in 0.1in 0.04in 0; border-bottom: 1pt solid #e3e1da; }
-td.num, th.num { text-align: right; }
-tr:last-child td { border-bottom: none; }
-.formula { font-family: "Times New Roman", Times, serif; font-size: 33pt; text-align: center; background: #ffffff; border-radius: 0.12in; padding: 0.08in 0.2in; margin: 0.08in 0 0.08in; }
-.formula i { font-style: italic; }
-.concept + .concept { margin-top: 0.18in; }
-.concept-name { font-size: 27pt; font-weight: 700; margin: 0; }
-.best { font-weight: 700; color: #0c447c; }
-.guide { background: #e6f1fb; }
-.guide h2, .guide li { color: #0c447c; }
-.guide ol { margin: 0; padding-left: 0.55in; }
-.footer { font-size: 21pt; color: #5f5e5a; line-height: 1.3; margin-top: auto; }
+.poster { width: 48in; height: 36in; padding: 0.6in; display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 0.36in; overflow: hidden; }
+
+header { background: #0b3d6e; color: #ffffff; border-radius: 0.22in; padding: 0.3in 0.6in; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6in; }
+h1 { font-size: 120pt; line-height: 1.02; margin: 0; letter-spacing: -1pt; }
+.authors { font-size: 38pt; margin: 0.14in 0 0; color: #cfe3f7; }
+.qr { background: #ffffff; border-radius: 0.14in; padding: 0.16in; }
+.qr img { width: 2.2in; height: 2.2in; display: block; }
+
+.answer { background: #e6f1fb; border-left: 0.2in solid #2a78d6; border-radius: 0.1in; padding: 0.22in 0.5in; font-size: 57pt; line-height: 1.16; color: #0b3d6e; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.6in; min-height: 0; }
+.column { display: flex; flex-direction: column; justify-content: space-between; gap: 0.3in; min-height: 0; }
+.card { background: #f7f6f2; border-radius: 0.2in; padding: 0.32in 0.45in 0.34in; }
+h2 { font-size: 50pt; line-height: 1.1; margin: 0 0 0.16in; display: flex; align-items: center; gap: 0.24in; }
+h2 .tag { flex: none; font-size: 36pt; color: #ffffff; background: #5f5e5a; border-radius: 0.1in; min-width: 0.78in; height: 0.74in; display: flex; align-items: center; justify-content: center; }
+h2 .tag.finding { background: #2a78d6; }
+p { font-size: 37pt; line-height: 1.24; margin: 0; }
+p + p { margin-top: 0.16in; }
+.note { font-size: 26pt; line-height: 1.25; color: #5f5e5a; }
+svg { display: block; }
+
+.old { color: #8d8b84; }
+.new { color: #1baf7a; }
+svg text { fill: #2c2c2a; font-family: Arial, Helvetica, sans-serif; }
+svg .mid { text-anchor: middle; }
+svg .end { text-anchor: end; }
+svg .bold { font-weight: 700; }
+svg .muted { fill: #5f5e5a; }
+svg .t26 { font-size: 26px; } svg .t28 { font-size: 28px; } svg .t30 { font-size: 30px; } svg .t34 { font-size: 34px; } svg .t36 { font-size: 36px; } svg .t40 { font-size: 40px; }
+.arrow-line { fill: none; stroke: #5f5e5a; stroke-width: 7; }
+.axis-line { fill: none; stroke: #5f5e5a; stroke-width: 4; }
+.arrow-head { fill: #5f5e5a; }
+.math { font-family: "Times New Roman", Times, serif; font-style: italic; }
+svg .math { font-family: "Times New Roman", Times, serif; font-style: italic; }
+
+.aside { margin-left: auto; font-size: 28pt; font-weight: 400; color: #5f5e5a; }
+.legend { display: flex; gap: 0.6in; margin-left: auto; font-size: 32pt; font-weight: 400; }
+.legend span { display: flex; align-items: center; gap: 0.14in; }
+.legend svg { width: 0.5in; height: 0.64in; }
+
+.two { display: grid; grid-template-columns: 8.8in minmax(0, 1fr); gap: 0.7in; align-items: center; }
+.formula { font-family: "Times New Roman", Times, serif; font-size: 50pt; line-height: 1.1; display: flex; align-items: center; gap: 0.16in; }
+.fraction { display: inline-flex; flex-direction: column; text-align: center; }
+.fraction span:first-child { border-bottom: 3pt solid #2c2c2a; padding: 0 0.12in 0.04in; }
+.fraction span:last-child { padding-top: 0.04in; }
+
+.steps { display: grid; grid-template-columns: 1fr 1fr 1.16fr; gap: 0.3in; margin-top: 0.18in; }
+.step { background: #ffffff; border: 2pt solid #dedcd3; border-radius: 0.14in; padding: 0.2in 0.26in; }
+.step p { font-size: 31pt; }
+.step .step-name { font-size: 33pt; font-weight: 700; }
+.step .formula { font-size: 47pt; margin: 0.08in 0 0.1in; }
+.key { display: inline-block; width: 0.34in; height: 0.34in; border-radius: 0.06in; margin-right: 0.1in; vertical-align: -0.03in; }
+
+.finding-row { display: grid; grid-template-columns: 7.9in minmax(0, 1fr); gap: 0.4in; align-items: center; }
+.finding-row img { width: 100%; display: block; }
+.big { font-size: 92pt; font-weight: 700; line-height: 1; margin: 0; color: #0b3d6e; white-space: nowrap; }
+.big-caption { font-size: 30pt; color: #5f5e5a; line-height: 1.22; margin: 0.08in 0 0.26in; }
+.score { display: grid; grid-template-columns: repeat(7, 0.86in); gap: 0.1in; margin: 0.08in 0 0.24in; }
+.score span { height: 0.86in; border-radius: 0.12in; display: flex; align-items: center; justify-content: center; font-size: 44pt; font-weight: 700; color: #5f5e5a; background: #e3e1da; }
+.score .win { background: #2a78d6; color: #ffffff; }
+.score-name { font-size: 34pt; font-weight: 700; margin: 0; }
+
+.todo { background: #0b3d6e; color: #ffffff; }
+.todo ol { margin: 0; padding-left: 0.7in; }
+.todo li { font-size: 37pt; line-height: 1.22; }
+.todo .note { color: #cfe3f7; margin-top: 0.1in; padding-left: 0.7in; }
+.todo li + li { margin-top: 0.12in; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position: absolute">
+  <symbol id="robot" viewBox="0 0 44 56">
+    <g fill="currentColor">
+      <rect x="20.5" y="6" width="3" height="9"/><circle cx="22" cy="5" r="4.6"/>
+      <rect x="0" y="21" width="6" height="12" rx="2.5"/><rect x="38" y="21" width="6" height="12" rx="2.5"/>
+      <rect x="4" y="13" width="36" height="27" rx="8"/><rect x="10" y="43" width="24" height="13" rx="5"/>
+    </g>
+    <circle cx="15" cy="25" r="4.2" fill="#ffffff"/><circle cx="29" cy="25" r="4.2" fill="#ffffff"/>
+    <rect x="15" y="32" width="14" height="3" rx="1.5" fill="#ffffff"/>
+  </symbol>
+</svg>
 <div class="poster">
 
 <header>
   <div>
     <h1>Do Benchmark Subsets Survive Agent Progress?</h1>
-    <p class="subtitle">Few-task subsets picked with today's agents, used to rank tomorrow's: tested on 7 agent benchmarks</p>
-    <p class="authors">Haoling Pu, Wilson Zheng, Yujing Wang <span>· Carnegie Mellon University · 11-768 AI Agents, Fall 2026</span></p>
+    <p class="authors">Haoling Pu, Wilson Zheng, Yujing Wang &nbsp;·&nbsp; Carnegie Mellon University &nbsp;·&nbsp; 11-768 AI Agents, Fall 2026</p>
   </div>
-  <div class="qr">
-    <img src="figures/repo_qr.svg" alt="QR code linking to the project repository">
-    <div>Code, data loaders<br>and findings:<br>github.com/HaolingPu/<br>AI_Agent_Final</div>
-  </div>
+  <div class="qr"><img src="figures/repo_qr.svg" alt="QR code linking to github.com/HaolingPu/AI_Agent_Final"></div>
 </header>
+
+<div class="answer"><b>Not always.</b> The tasks that best separate today's agents tend to be too easy for stronger new ones.<br><b>Aiming just above today's best agent usually ranks the new agents better.</b></div>
 
 <div class="columns">
 
-<!-- column 1: problem, setup, concepts -->
+<!-- left column: how we test it -->
 <div class="column">
   <section class="card">
-    <h2><span class="tag gray">1</span>The problem</h2>
-    <ul>
-      <li>A full agent benchmark is expensive: long trajectories, often 5 trials per task.</li>
-      <li>Subset methods keep 10–200 informative tasks (tinyBenchmarks, adaptive testing). They are validated mostly on <b>random</b> agent splits.</li>
-      <li>Real use is shifted: the tasks are picked once with today's agents, then used to rank newer, stronger ones.</li>
-    </ul>
-    <div class="question">Does a subset chosen from older or weaker agents still rank newer or stronger agents correctly?</div>
+    <h2><span class="tag">1</span>The question</h2>
+    <svg viewBox="0 0 1598 232" width="100%" role="img" aria-label="Today's agents pick 25 of 500 tasks; the 25 tasks then rank tomorrow's agents">
+  <use href="#robot" class="old" x="30" y="8" width="58" height="73.8182"/><use href="#robot" class="old" x="104" y="8" width="58" height="73.8182"/><use href="#robot" class="old" x="178" y="8" width="58" height="73.8182"/><use href="#robot" class="old" x="252" y="8" width="58" height="73.8182"/><use href="#robot" class="old" x="30" y="92" width="58" height="73.8182"/><use href="#robot" class="old" x="104" y="92" width="58" height="73.8182"/><use href="#robot" class="old" x="178" y="92" width="58" height="73.8182"/><use href="#robot" class="old" x="252" y="92" width="58" height="73.8182"/>
+  <text x="170" y="220" class="t34 mid">today's agents</text>
+  <text x="422" y="72" class="t34 mid muted">pick</text>
+  <path d="M350 94 H478" class="arrow-line"/><path d="M476 80 L502 94 L476 108 Z" class="arrow-head"/>
+  <line x1="520" y1="44" x2="1015" y2="44" stroke="#cfcdc4" stroke-width="21" stroke-dasharray="21 4"/><line x1="520" y1="69" x2="1015" y2="69" stroke="#cfcdc4" stroke-width="21" stroke-dasharray="21 4"/><line x1="520" y1="94" x2="1015" y2="94" stroke="#cfcdc4" stroke-width="21" stroke-dasharray="21 4"/><line x1="520" y1="119" x2="1015" y2="119" stroke="#cfcdc4" stroke-width="21" stroke-dasharray="21 4"/><line x1="520" y1="144" x2="1015" y2="144" stroke="#cfcdc4" stroke-width="21" stroke-dasharray="21 4"/><rect x="570" y="108.5" width="21" height="21" fill="#2a78d6"/><rect x="670" y="33.5" width="21" height="21" fill="#2a78d6"/><rect x="770" y="83.5" width="21" height="21" fill="#2a78d6"/><rect x="870" y="133.5" width="21" height="21" fill="#2a78d6"/><rect x="970" y="58.5" width="21" height="21" fill="#2a78d6"/>
+  <text x="766" y="220" class="t34 mid">keep 25 of 500 tasks</text>
+  <text x="1112" y="72" class="t34 mid muted">rank</text>
+  <path d="M1040 94 H1168" class="arrow-line"/><path d="M1166 80 L1192 94 L1166 108 Z" class="arrow-head"/>
+  <rect x="1240" y="124" width="92" height="44" fill="#dedcd3"/><rect x="1336" y="100" width="92" height="68" fill="#dedcd3"/><rect x="1432" y="140" width="92" height="28" fill="#dedcd3"/>
+  <use href="#robot" class="new" x="1257" y="48" width="58" height="73.8182"/><use href="#robot" class="new" x="1353" y="24" width="58" height="73.8182"/><use href="#robot" class="new" x="1449" y="64" width="58" height="73.8182"/>
+  <text x="1286" y="157" class="t30 mid bold">2</text><text x="1382" y="146" class="t30 mid bold">1</text><text x="1478" y="164" class="t26 mid bold">3</text>
+  <text x="1382" y="220" class="t34 mid">tomorrow's agents</text>
+</svg>
+    <p style="margin-top: 0.16in">Full benchmarks are expensive, so people run a small subset of the tasks. <b>Do tasks picked with today's agents still rank tomorrow's agents correctly?</b></p>
   </section>
 
   <section class="card">
-    <h2><span class="tag gray">2</span>Setup</h2>
-    <svg viewBox="0 0 896 236" width="100%" role="img" aria-label="Agents ordered by random order, date or strength; the first 70 percent select tasks, the last 30 percent are tested">
-      <text x="448" y="30" font-size="25" text-anchor="middle" fill="#5f5e5a">agents ordered by: random · submission date · strength</text>
-      <line x1="30" y1="62" x2="858" y2="62" stroke="#888780" stroke-width="3"/>
-      <path d="M858 52 L878 62 L858 72 Z" fill="#888780"/>
-      <g fill="#b4b2a9">
-        <circle cx="44" cy="112" r="17"/><circle cx="86" cy="112" r="17"/><circle cx="128" cy="112" r="17"/><circle cx="170" cy="112" r="17"/><circle cx="212" cy="112" r="17"/><circle cx="254" cy="112" r="17"/><circle cx="296" cy="112" r="17"/><circle cx="338" cy="112" r="17"/><circle cx="380" cy="112" r="17"/><circle cx="422" cy="112" r="17"/><circle cx="464" cy="112" r="17"/><circle cx="506" cy="112" r="17"/><circle cx="548" cy="112" r="17"/><circle cx="590" cy="112" r="17"/>
-      </g>
-      <g fill="#444441">
-        <circle cx="662" cy="112" r="17"/><circle cx="704" cy="112" r="17"/><circle cx="746" cy="112" r="17"/><circle cx="788" cy="112" r="17"/><circle cx="830" cy="112" r="17"/><circle cx="872" cy="112" r="17"/>
-      </g>
-      <path d="M30 148 V160 H604 V148" fill="none" stroke="#888780" stroke-width="3"/>
-      <path d="M648 148 V160 H886 V148" fill="none" stroke="#444441" stroke-width="3"/>
-      <text x="317" y="200" font-size="27" text-anchor="middle" fill="#2c2c2a">selection agents (70 %)</text>
-      <text x="767" y="200" font-size="27" text-anchor="middle" fill="#2c2c2a">test agents (30 %)</text>
-    </svg>
+    <h2><span class="tag">2</span>Three ways to split the agents
+      <span class="legend">
+        <span><svg class="old"><use href="#robot"/></svg>picks tasks (70&nbsp;%)</span>
+        <span><svg class="new"><use href="#robot"/></svg>gets ranked (30&nbsp;%)</span>
+      </span>
+    </h2>
+    <svg viewBox="0 0 1598 278" width="100%" role="img" aria-label="Random, date and weak to strong splits: ten agents each, three of them tested"><text x="250" y="38" class="t40 mid"><tspan class="bold">Random</tspan><tspan class="t30 muted" dx="14">common in prior work</tspan></text><use href="#robot" class="old" x="8.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="106.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="155.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="253.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="302.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="351.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="449.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="57.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="204.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="400.5" y="129.545" width="42" height="53.4545"/><path d="M5 190 H484" class="axis-line"/><path d="M482 180 L500 190 L482 200 Z" class="arrow-head"/><text x="5" y="228" class="t28 muted">older</text><text x="500" y="228" class="t28 muted end">newer</text><text x="250" y="268" class="t34 mid">old and new mixed</text><text x="799" y="38" class="t40 mid"><tspan class="bold">By date</tspan><tspan class="t30 muted" dx="14">real use</tspan></text><use href="#robot" class="old" x="557.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="606.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="655.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="704.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="753.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="802.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="old" x="851.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="900.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="949.5" y="129.545" width="42" height="53.4545"/><use href="#robot" class="new" x="998.5" y="129.545" width="42" height="53.4545"/><path d="M554 190 H1033" class="axis-line"/><path d="M1031 180 L1049 190 L1031 200 Z" class="arrow-head"/><text x="554" y="228" class="t28 muted">older</text><text x="1049" y="228" class="t28 muted end">newer</text><text x="799" y="268" class="t34 mid">test the newest 30 %</text><text x="1348" y="38" class="t40 mid"><tspan class="bold">Weak → strong</tspan><tspan class="t30 muted" dx="14">stress test</tspan></text><rect x="1103" y="178" width="49" height="8" fill="#dedcd3"/><rect x="1152" y="171.5" width="49" height="14.5" fill="#dedcd3"/><rect x="1201" y="165" width="49" height="21" fill="#dedcd3"/><rect x="1250" y="158.5" width="49" height="27.5" fill="#dedcd3"/><rect x="1299" y="152" width="49" height="34" fill="#dedcd3"/><rect x="1348" y="145.5" width="49" height="40.5" fill="#dedcd3"/><rect x="1397" y="139" width="49" height="47" fill="#dedcd3"/><rect x="1446" y="132.5" width="49" height="53.5" fill="#dedcd3"/><rect x="1495" y="126" width="49" height="60" fill="#dedcd3"/><rect x="1544" y="119.5" width="49" height="66.5" fill="#dedcd3"/><use href="#robot" class="old" x="1106.5" y="121.545" width="42" height="53.4545"/><use href="#robot" class="old" x="1155.5" y="115.045" width="42" height="53.4545"/><use href="#robot" class="old" x="1204.5" y="108.545" width="42" height="53.4545"/><use href="#robot" class="old" x="1253.5" y="102.045" width="42" height="53.4545"/><use href="#robot" class="old" x="1302.5" y="95.5455" width="42" height="53.4545"/><use href="#robot" class="old" x="1351.5" y="89.0455" width="42" height="53.4545"/><use href="#robot" class="old" x="1400.5" y="82.5455" width="42" height="53.4545"/><use href="#robot" class="new" x="1449.5" y="76.0455" width="42" height="53.4545"/><use href="#robot" class="new" x="1498.5" y="69.5455" width="42" height="53.4545"/><use href="#robot" class="new" x="1547.5" y="63.0455" width="42" height="53.4545"/><path d="M1103 190 H1582" class="axis-line"/><path d="M1580 180 L1598 190 L1580 200 Z" class="arrow-head"/><text x="1103" y="228" class="t28 muted">weaker</text><text x="1598" y="228" class="t28 muted end">stronger</text><text x="1348" y="268" class="t34 mid">test the strongest 30 %</text></svg>
+    <p class="note" style="margin-top: 0.14in">7 public agent benchmarks (4 families), 17–173 agents and 66–1,632 tasks each. 20 repeats. METR 1.1 has only 5 test agents.</p>
+  </section>
+
+  <section class="card">
+    <h2><span class="tag">3</span>Is the ranking right? Kendall τ<span class="aside">toy example, no ties (results: τ-b)</span></h2>
+    <div class="two">
+      <svg viewBox="0 0 635 242" width="100%" role="img" aria-label="Full benchmark ranks A B C D, the subset ranks A C B D; the B and C lines cross">
+  <line x1="235" y1="84" x2="235" y2="206" stroke="#c9c7be" stroke-width="7"/><line x1="355" y1="84" x2="475" y2="206" stroke="#2c2c2a" stroke-width="7"/><line x1="475" y1="84" x2="355" y2="206" stroke="#2c2c2a" stroke-width="7"/><line x1="595" y1="84" x2="595" y2="206" stroke="#c9c7be" stroke-width="7"/><circle cx="235" cy="84" r="33" fill="#1baf7a"/><text x="235" y="97" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">A</text><circle cx="355" cy="84" r="33" fill="#1baf7a"/><text x="355" y="97" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">B</text><circle cx="475" cy="84" r="33" fill="#1baf7a"/><text x="475" y="97" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">C</text><circle cx="595" cy="84" r="33" fill="#1baf7a"/><text x="595" y="97" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">D</text><circle cx="235" cy="206" r="33" fill="#1baf7a"/><text x="235" y="219" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">A</text><circle cx="355" cy="206" r="33" fill="#1baf7a"/><text x="355" y="219" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">C</text><circle cx="475" cy="206" r="33" fill="#1baf7a"/><text x="475" y="219" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">B</text><circle cx="595" cy="206" r="33" fill="#1baf7a"/><text x="595" y="219" class="t36 mid bold" fill="#ffffff" style="fill:#ffffff">D</text><text x="235" y="32" class="t28 mid muted">1st</text><text x="355" y="32" class="t28 mid muted">2nd</text><text x="475" y="32" class="t28 mid muted">3rd</text><text x="595" y="32" class="t28 mid muted">4th</text>
+  <text x="0" y="95" class="t34">all tasks</text><text x="0" y="217" class="t34">subset</text>
+</svg>
+      <div>
+        <div class="formula"><span><i>τ</i> =</span><span class="fraction"><span>same-order pairs − flipped pairs</span><span>all <i>n</i>(<i>n</i> − 1) / 2 pairs</span></span></div>
+        <p style="margin-top: 0.2in">4 agents, 6 pairs, only B–C flips: <i>τ</i> = (5 − 1) / 6 = 0.67</p>
+        <p><b>+0.1 τ = 5 more of 100 pairs in the right order</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="tag">4</span>Which tasks to keep? Aim higher<span class="aside">sketch, not data</span></h2>
+    <svg viewBox="0 0 1598 322" width="100%" role="img" aria-label="Ability axis: standard IRT aims at the old agents, aiming higher covers the range just above the best old agent, where the new agents are">
+  <rect x="751" y="46" width="270" height="214" fill="#2a78d6" opacity="0.10"/>
+  <path d="M25.0 166.8 L40.6 166.3 L56.2 165.6 L71.9 164.6 L87.5 163.3 L103.1 161.7 L118.8 159.6 L134.4 156.9 L150.0 153.7 L165.6 149.7 L181.2 145.1 L196.9 139.7 L212.5 133.6 L228.1 126.8 L243.8 119.5 L259.4 111.7 L275.0 103.7 L290.6 95.7 L306.2 88.0 L321.9 80.8 L337.5 74.5 L353.1 69.2 L368.8 65.3 L384.4 62.8 L400.0 62.0 L415.6 62.8 L431.2 65.3 L446.9 69.2 L462.5 74.5 L478.1 80.8 L493.8 88.0 L509.4 95.7 L525.0 103.7 L540.6 111.7 L556.2 119.5 L571.9 126.8 L587.5 133.6 L603.1 139.7 L618.8 145.1 L634.4 149.7 L650.0 153.7 L665.6 156.9 L681.2 159.6 L696.9 161.7 L712.5 163.3 L728.1 164.6 L743.8 165.6 L759.4 166.3 L775.0 166.8 Z" fill="#eb6834" opacity="0.18"/><path d="M25.0 166.8 L40.6 166.3 L56.2 165.6 L71.9 164.6 L87.5 163.3 L103.1 161.7 L118.8 159.6 L134.4 156.9 L150.0 153.7 L165.6 149.7 L181.2 145.1 L196.9 139.7 L212.5 133.6 L228.1 126.8 L243.8 119.5 L259.4 111.7 L275.0 103.7 L290.6 95.7 L306.2 88.0 L321.9 80.8 L337.5 74.5 L353.1 69.2 L368.8 65.3 L384.4 62.8 L400.0 62.0 L415.6 62.8 L431.2 65.3 L446.9 69.2 L462.5 74.5 L478.1 80.8 L493.8 88.0 L509.4 95.7 L525.0 103.7 L540.6 111.7 L556.2 119.5 L571.9 126.8 L587.5 133.6 L603.1 139.7 L618.8 145.1 L634.4 149.7 L650.0 153.7 L665.6 156.9 L681.2 159.6 L696.9 161.7 L712.5 163.3 L728.1 164.6 L743.8 165.6 L759.4 166.3 L775.0 166.8" fill="none" stroke="#eb6834" stroke-width="7"/>
+  <path d="M610.0 166.8 L621.5 166.3 L633.0 165.6 L644.5 164.6 L656.0 163.3 L667.5 161.7 L679.0 159.6 L690.5 156.9 L702.0 153.7 L713.5 149.7 L725.0 145.1 L736.5 139.7 L748.0 133.6 L759.5 126.8 L771.0 119.5 L782.5 111.7 L794.0 103.7 L805.5 95.7 L817.0 88.0 L828.5 80.8 L840.0 74.5 L851.5 69.2 L863.0 65.3 L874.5 62.8 L886.0 62.0 L897.5 62.8 L909.0 65.3 L920.5 69.2 L932.0 74.5 L943.5 80.8 L955.0 88.0 L966.5 95.7 L978.0 103.7 L989.5 111.7 L1001.0 119.5 L1012.5 126.8 L1024.0 133.6 L1035.5 139.7 L1047.0 145.1 L1058.5 149.7 L1070.0 153.7 L1081.5 156.9 L1093.0 159.6 L1104.5 161.7 L1116.0 163.3 L1127.5 164.6 L1139.0 165.6 L1150.5 166.3 L1162.0 166.8 Z" fill="#2a78d6" opacity="0.22"/><path d="M610.0 166.8 L621.5 166.3 L633.0 165.6 L644.5 164.6 L656.0 163.3 L667.5 161.7 L679.0 159.6 L690.5 156.9 L702.0 153.7 L713.5 149.7 L725.0 145.1 L736.5 139.7 L748.0 133.6 L759.5 126.8 L771.0 119.5 L782.5 111.7 L794.0 103.7 L805.5 95.7 L817.0 88.0 L828.5 80.8 L840.0 74.5 L851.5 69.2 L863.0 65.3 L874.5 62.8 L886.0 62.0 L897.5 62.8 L909.0 65.3 L920.5 69.2 L932.0 74.5 L943.5 80.8 L955.0 88.0 L966.5 95.7 L978.0 103.7 L989.5 111.7 L1001.0 119.5 L1012.5 126.8 L1024.0 133.6 L1035.5 139.7 L1047.0 145.1 L1058.5 149.7 L1070.0 153.7 L1081.5 156.9 L1093.0 159.6 L1104.5 161.7 L1116.0 163.3 L1127.5 164.6 L1139.0 165.6 L1150.5 166.3 L1162.0 166.8" fill="none" stroke="#2a78d6" stroke-width="7"/>
+  <line x1="751" y1="46" x2="751" y2="262" stroke="#2c2c2a" stroke-width="4" stroke-dasharray="11 8"/>
+  <text x="400" y="38" class="t36 mid bold">standard IRT aims here</text>
+  <text x="761" y="38" class="t36 bold">aim higher (ours) aims here</text>
+  <use href="#robot" class="old" x="60" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="136" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="208" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="282" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="350" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="424" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="492" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="566" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="640" y="182" width="58" height="73.8182"/><use href="#robot" class="old" x="722" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="836" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="926" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="1010" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="1104" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="1206" y="182" width="58" height="73.8182"/><use href="#robot" class="new" x="1320" y="182" width="58" height="73.8182"/>
+  <path d="M30 266 H1556" class="axis-line"/><path d="M1554 256 L1574 266 L1554 276 Z" class="arrow-head"/>
+  <text x="340" y="310" class="t34 mid">old agents</text>
+  <text x="751" y="310" class="t34 mid">best old agent <tspan class="math">θ</tspan><tspan class="math" font-size="24" dy="8">max</tspan></text>
+  <text x="1021" y="310" class="t34 mid">+ 1 prior SD</text>
+  <text x="1280" y="310" class="t34 mid">new agents</text>
+  <text x="1574" y="310" class="t30 end muted">ability <tspan class="math">θ</tspan></text>
+</svg>
     <div class="steps">
-      <div class="step"><span>Selection agents' results → pick <i>k</i> tasks</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><span>Rank test agents on the <i>k</i> tasks</span></div>
-      <div class="arrow">→</div>
-      <div class="step"><span>Compare with their full-benchmark ranking: Kendall τ</span></div>
+      <div class="step">
+        <p class="step-name">Fit IRT on old agents</p>
+        <div class="formula"><span><i>P</i> = σ(<i>a</i>(<i>θ</i> − <i>b</i>))</span></div>
+        <p><i>P</i>: chance to solve a task<br><i>θ</i> ability, <i>b</i> difficulty,<br><i>a</i> how well it separates agents</p>
+      </div>
+      <div class="step">
+        <p class="step-name">Score each task</p>
+        <div class="formula"><span><i>I</i>(<i>θ</i>) = <i>a</i><sup>2</sup><i>P</i>(1 − <i>P</i>)</span></div>
+        <p>Information: highest at <i>P</i> = 50&nbsp;%, near 0 when everyone solves the task</p>
+      </div>
+      <div class="step">
+        <p class="step-name">Keep the top <i>k</i> by average <i>I</i></p>
+        <p style="margin-top: 0.14in"><span class="key" style="background: #eb6834"></span><b>Standard IRT:</b><br>over the old agents' <i>θ</i></p>
+        <p><span class="key" style="background: #2a78d6"></span><b>Aim higher:</b><br>from <i>θ</i><sub>max</sub> to <i>θ</i><sub>max</sub> + 1 prior SD</p>
+      </div>
     </div>
-    <p><b>Random</b> split (as in prior work) · <b>date</b> split (newest 30 % tested) · <b>weak→strong</b> (strongest 30 % tested, a stress test).</p>
-    <p class="small muted">Every method is read as τ minus plain random subsets on the same split and repeat; 20 repeats, 95 % bootstrap intervals. Public per-task results only, no agent was run. MMLU (395 models) is a non-agent check.</p>
-    <table style="margin-top: 0.2in">
-      <tr><th>Benchmark</th><th class="num">Agents × tasks</th><th class="num">Trials</th><th class="num">Span</th></tr>
-      <tr><td>SWE-bench Verified</td><td class="num">173 × 500</td><td class="num">1</td><td class="num">2023-10 → 2026-09</td></tr>
-      <tr><td>SWE-bench Lite</td><td class="num">84 × 300</td><td class="num">1</td><td class="num">2023-10 → 2025-09</td></tr>
-      <tr><td>Terminal-Bench 2.0</td><td class="num">74 × 89</td><td class="num">4.9</td><td class="num">2025-11 → 2026-05</td></tr>
-      <tr><td>Terminal-Bench 4.1 (highest effort)</td><td class="num">54 × 66</td><td class="num">5</td><td class="num">2026-02 → 2026-11</td></tr>
-      <tr><td>METR time horizon 1.0</td><td class="num">31 × 157</td><td class="num">7.4</td><td class="num">2022-03 → 2025-11</td></tr>
-      <tr><td>METR time horizon 1.1</td><td class="num">17 × 226</td><td class="num">4.9</td><td class="num">2023-11 → 2026-02</td></tr>
-      <tr><td>Multi-SWE-bench</td><td class="num">36 × 1,632</td><td class="num">1</td><td class="num">2024-09 → 2025-04</td></tr>
-    </table>
-  </section>
-
-  <section class="card grow">
-    <h2><span class="tag gray">3</span>Key concepts</h2>
-    <div class="concept">
-      <p class="concept-name">Item response theory (2PL), fit on the selection agents only</p>
-      <div class="formula"><i>P</i>(agent <i>j</i> solves task <i>i</i>) = σ( <i>a<sub>i</sub></i> (<i>θ<sub>j</sub></i> − <i>b<sub>i</sub></i>) )</div>
-      <p class="small"><i>θ<sub>j</sub></i> ability · <i>b<sub>i</sub></i> difficulty (the ability that solves it half the time) · <i>a<sub>i</sub></i> discrimination · σ the logistic curve</p>
-    </div>
-    <div class="concept">
-      <p class="concept-name">Fisher information: what a task tells us about an agent</p>
-      <div class="formula"><i>I<sub>i</sub></i>(<i>θ</i>) = <i>a<sub>i</sub></i><sup>2</sup> <i>P<sub>i</sub></i>(<i>θ</i>) (1 − <i>P<sub>i</sub></i>(<i>θ</i>))</div>
-      <p class="small">Largest when <i>b<sub>i</sub></i> ≈ <i>θ</i>: a task separates agents near its own difficulty, not far above or below it.</p>
-    </div>
-    <div class="concept">
-      <p class="concept-name">Kendall τ: does the subset keep the ranking?</p>
-      <div class="formula">τ = (<i>C</i> − <i>D</i>) / (<i>n</i>(<i>n</i> − 1) / 2)</div>
-      <p class="small"><i>C</i>, <i>D</i>: test-agent pairs the subset orders the same way as / opposite to the full benchmark (τ-b corrects for ties). 1 = same order, 0 = unrelated; +0.1 τ ≈ 5 % more pairs in the right order. <b>Noise ceiling</b>: τ of the full benchmark against itself with its tasks resampled, i.e. how much it wobbles on its own.</p>
-    </div>
-    <p class="footer">Related work: tinyBenchmarks (arXiv 2402.14992) · Fluid Benchmarking (Hofmann et al., 2025) · Agent Psychometrics (arXiv 2604.00594). Data: public per-task results of SWE-bench, Terminal-Bench, METR time horizons, Multi-SWE-bench, Open LLM Leaderboard.</p>
   </section>
 </div>
 
-<!-- column 2: methods and the two main findings -->
+<!-- right column: what we found -->
 <div class="column">
   <section class="card">
-    <h2><span class="tag gray">4</span>Where each selection method aims</h2>
-    <svg viewBox="0 0 1254 300" width="100%" role="img" aria-label="Ability axis: standard IRT aims at the selection agents; aiming higher covers the best selection agent up to one standard deviation above, where the new agents are">
-      <path d="M90 128 V114 H618 V128" fill="none" stroke="#eb6834" stroke-width="6"/>
-      <text x="354" y="96" font-size="28" text-anchor="middle" fill="#2c2c2a">standard IRT: most informative here</text>
-      <path d="M618 62 V48 H878 V62" fill="none" stroke="#2a78d6" stroke-width="6"/>
-      <text x="748" y="32" font-size="28" text-anchor="middle" fill="#2c2c2a">aim higher (ours): <tspan font-style="italic">θ</tspan><tspan font-size="20" dy="6">max</tspan><tspan dy="-6"> → </tspan><tspan font-style="italic">θ</tspan><tspan font-size="20" dy="6">max</tspan><tspan dy="-6"> + 1 SD</tspan></text>
-      <line x1="618" y1="66" x2="618" y2="216" stroke="#5f5e5a" stroke-width="3" stroke-dasharray="10 8"/>
-      <g fill="#b4b2a9">
-        <circle cx="96" cy="190" r="16"/><circle cx="150" cy="190" r="16"/><circle cx="196" cy="190" r="16"/><circle cx="250" cy="190" r="16"/><circle cx="292" cy="190" r="16"/><circle cx="336" cy="190" r="16"/><circle cx="384" cy="190" r="16"/><circle cx="424" cy="190" r="16"/><circle cx="470" cy="190" r="16"/><circle cx="520" cy="190" r="16"/><circle cx="566" cy="190" r="16"/><circle cx="618" cy="190" r="16"/>
-      </g>
-      <g fill="#444441">
-        <circle cx="690" cy="190" r="16"/><circle cx="742" cy="190" r="16"/><circle cx="796" cy="190" r="16"/><circle cx="852" cy="190" r="16"/><circle cx="910" cy="190" r="16"/><circle cx="980" cy="190" r="16"/>
-      </g>
-      <line x1="40" y1="226" x2="1210" y2="226" stroke="#888780" stroke-width="3"/>
-      <path d="M1210 216 L1232 226 L1210 236 Z" fill="#888780"/>
-      <text x="354" y="268" font-size="27" text-anchor="middle" fill="#2c2c2a">selection agents</text>
-      <text x="835" y="268" font-size="27" text-anchor="middle" fill="#2c2c2a">new (test) agents</text>
-      <text x="1232" y="268" font-size="27" text-anchor="end" fill="#5f5e5a">ability <tspan font-style="italic">θ</tspan></text>
-    </svg>
-    <p><b>Standard IRT</b> (max information): the <i>k</i> tasks with the most information at the selection agents' abilities, <span style="white-space: nowrap">Σ<sub><i>j</i></sub> <i>I<sub>i</sub></i>(<i>θ<sub>j</sub></i>)</span>.</p>
-    <p><b>Aim higher (ours)</b>: the <i>k</i> tasks with the most information averaged over <i>θ</i> from the best selection agent <i>θ</i><sub>max</sub> to <i>θ</i><sub>max</sub> + 1 prior SD. The 1 SD is fixed in advance; under weak→strong anything from 1 to 2 SD does about as well.</p>
-    <p class="small muted">Baselines: plain random, stratified by pass rate, pass-rate band (30–70 %), tinyBenchmarks anchors and gp-IRT (our reproduction matches the paper on MMLU).</p>
+    <h2><span class="tag finding">A</span>Random splits look too good</h2>
+    <div class="finding-row">
+      <div>
+        <p class="big">0.80 → 0.70</p>
+        <p class="big-caption">τ of 25 random SWE-bench Verified tasks, random → date split</p>
+        <p>The newest agents are often close in strength and <b>harder to rank on 5 of 7</b> benchmarks.</p>
+        <p class="note">10–50 random tasks per benchmark.</p>
+      </div>
+      <img src="figures/random_vs_date.svg" alt="Kendall tau of random subsets on the random and the date split, per benchmark">
+    </div>
   </section>
 
   <section class="card">
-    <h2><span class="tag">A</span>Random splits overstate how well subsets rank new agents</h2>
-    <img class="figure" src="figures/random_vs_date.svg" alt="Kendall tau of random subsets on the random and the date split, per benchmark">
-    <p>The same random subsets lose τ beyond noise on the date split on <b>5 of 7</b> benchmarks (the exceptions, Terminal-Bench 2.0 and Multi-SWE-bench, span only 6–7 months; METR 1.1 has only 5 test agents). Random subsets never look at the selection agents, so this is not staleness: newer agents sit closer together and are harder to rank.</p>
-  </section>
-
-  <section class="card grow">
-    <h2><span class="tag">B</span>Under a weak→strong shift, standard IRT falls below random; aiming higher beats random</h2>
-    <img class="figure" src="figures/weak_to_strong_methods.svg" alt="Aim higher and standard IRT minus random on the weak to strong split, per benchmark, with 95 percent intervals">
-    <p>Aiming higher is clearly above random on <b>5 of 7</b> benchmarks, ties on Terminal-Bench 4.1, loses on Multi-SWE-bench; standard IRT is below random on 5 of 7. It aims at the selection agents' level, which new agents have passed (on one repeat they solve 97 % of its 50 SWE-bench Verified tasks; random: 76 %). Date split: aiming higher wins or ties on 6 of 7. The price: on a random split it loses on average (−0.03).</p>
-  </section>
-</div>
-
-<!-- column 3: when it works, adaptive testing, time, guide -->
-<div class="column">
-  <section class="card">
-    <h2><span class="tag">C</span>Aiming higher needs strong enough selectors</h2>
-    <img class="figure" src="figures/selection_strength.svg" alt="Share of cells where aim higher beats random, by relative strength of the selection agents">
-    <p class="small">Test agents fixed; weaker and weaker bands of agents select in turn (4 benchmarks; a cell = one band × one subset size). Too weak, and aiming higher picks tasks the new agents nearly all solve. Exceptions: Terminal-Bench 4.1 (no trend), Multi-SWE-bench (reversed; largely scaffold shifts), MMLU (4-choice lures top the IRT scale).</p>
+    <h2><span class="tag finding">B</span>When new agents are stronger, aim higher</h2>
+    <div class="finding-row">
+      <div>
+        <p class="score-name">Aim higher vs random tasks</p>
+        <div class="score"><span class="win">✓</span><span class="win">✓</span><span class="win">✓</span><span class="win">✓</span><span class="win">✓</span><span>=</span><span>✗</span></div>
+        <p class="score-name">Standard IRT vs random tasks</p>
+        <div class="score"><span>=</span><span>✗</span><span>✗</span><span>✗</span><span>=</span><span>✗</span><span>✗</span></div>
+        <p><b>Why?</b> New agents solve <b>95&nbsp;%</b> of standard IRT's tasks (random tasks: 72&nbsp;%). Easy tasks can't rank them.</p>
+        <p class="note">Weak → strong split, mean over subset sizes, 95&nbsp;% intervals for these agents. 95&nbsp;% / 72&nbsp;%: 50 SWE-bench Verified tasks. Aim higher by date: 6 wins, 1 loss; on random splits: 1 win, 3 losses.</p>
+      </div>
+      <img src="figures/weak_to_strong_methods.svg" alt="Aim higher and standard IRT minus random on the weak to strong split, per benchmark, with 95 percent intervals">
+    </div>
   </section>
 
   <section class="card">
-    <h2><span class="tag">D</span>Against adaptive testing</h2>
-    <p class="small" style="margin-bottom: 0.12in">Mean τ minus random over 7 benchmarks × 3–4 subset sizes. Adaptive testing picks each agent's next task at its current ability estimate.</p>
-    <table>
-      <tr><th>Split</th><th class="num">Aim higher (fixed subset)</th><th class="num">Adaptive testing</th><th class="num">Adaptive, prior at best agent</th></tr>
-      <tr><td>random</td><td class="num">−0.025</td><td class="num best">+0.092</td><td class="num">+0.087</td></tr>
-      <tr><td>date</td><td class="num">+0.090</td><td class="num">+0.091</td><td class="num">+0.094</td></tr>
-      <tr><td>weak→strong</td><td class="num best">+0.121</td><td class="num">+0.036</td><td class="num">+0.072</td></tr>
-    </table>
-    <p class="small" style="margin-top: 0.14in">Adaptive testing wins when new agents look like the old ones; under weak→strong it runs out of well-calibrated hard tasks. Aiming higher at every adaptive step does not fix that.</p>
+    <h2><span class="tag finding">C</span>But the old agents should be strong enough</h2>
+    <div class="finding-row">
+      <div>
+        <p>The best old agent should reach <b>at least 70–80&nbsp;%</b> of the new agents' average solve rate. Check with a small pilot.</p>
+        <p class="note">84 overlapping cases, 4 benchmarks. Not shown: Terminal-Bench 4.1 (no trend), Multi-SWE-bench (reversed).</p>
+      </div>
+      <img src="figures/selection_strength.svg" alt="How often aiming higher is ahead of random tasks, by the relative strength of the best old agent: 19, 93, 86 and 100 percent">
+    </div>
   </section>
 
-  <section class="card">
-    <h2><span class="tag">E</span>Subsets go stale slowly (SWE-bench)</h2>
-    <img class="figure" src="figures/used_up_share.svg" alt="Share of a frozen SWE-bench Verified subset's tasks used up by later agents, over 12 months">
-    <p class="small">Verified, frozen 2024-12, <i>k</i> = 25; first vs last 3-month window of new agents; used up = solved ≥ 90 % of the time. Today's most informative tasks are the first the next models solve: standard IRT and pass-rate-band subsets fall 0.05 τ behind a re-selected one in ~5–8 months; aim-higher subsets do not. An <b>expiry alarm</b> reads only the subset and swaps out tasks new agents solve ≥ 90 % of the time or never: it recovers 2/3–3/4 of a full re-selection's gain (a blind swap gets about half).</p>
-  </section>
-
-  <section class="card guide grow">
-    <h2>Practical guide</h2>
+  <section class="card todo">
+    <h2>What to do</h2>
     <ol>
-      <li>Validate a subset on a date or weak→strong split, next to the noise ceiling.</li>
-      <li>Several trials per task? Cut trials, not tasks: one trial of every task beats any subset at equal cost by 0.05–0.10 τ.</li>
-      <li>If your best selection agent's solve rate reaches ~70–80 % of the new agents' mean (e.g. from a pilot), aim above it; otherwise use plain random.</li>
-      <li>Re-select standard IRT or pass-rate-band subsets every ~5–8 months (measured on SWE-bench); swap dead tasks with the alarm in between.</li>
+      <li><b>Test on newer agents</b>, not on a random split.</li>
+      <li><b>New agents stronger, old ones close behind? Aim higher.</b> Far behind? Pick at random.</li>
+      <li><b>Several trials per task? Run each task once:</b> beats cheaper subsets by 0.025–0.05 τ.</li>
     </ol>
+    <p class="note">3: date split, 3 benchmarks, best subset we ran at the same or lower cost.</p>
   </section>
 </div>
 

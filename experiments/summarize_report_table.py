@@ -1,7 +1,7 @@
 """The report's main table: irt_max_information and irt_frontier (aim higher) minus plain random, per benchmark and split.
 
 Each cell is the mean over the benchmark's subset sizes within a repeat, minus plain random on the same repeat, averaged over the
-20 repeats; the 95 % bootstrap interval is over repeats, with the same seed and purpose pattern as experiments/plot_poster.py, so the
+20 repeats; the 95 % bootstrap interval is over repeats, with the same seed and purpose pattern as experiments/plot_report_figures.py, so the
 weak→strong cells match figure 2 exactly (the random and date cells reuse the "poster/" prefix though no figure draws them). A cell is bold when its interval is above 0 and italic when it is below 0. Written as
 the body of a LaTeX tabular (one row per benchmark, a row counting cells above / below 0, the closing rule) to report/tables/.
 """
