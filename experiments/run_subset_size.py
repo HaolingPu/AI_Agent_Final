@@ -8,8 +8,8 @@ summarize_subset_size.py uses it to choose a subset size and checks that size on
 Limits. Only the date rehearsal can be run in practice: the weak-to-strong outer split is itself made from the test agents' scores.
 The task list is the outer benchmark's, so on METR 1.0 three tasks are left out because test agents did not run them. There is no
 rehearsal on the random split: its test agents change every repeat, so a size chosen from the mean over the repeats would mix
-rehearsal and test agents. Splitting again inside each repeat would avoid that and give a no-shift control, which is not run here;
-without it, a rehearsal that falls short cannot be blamed on agent shift alone.
+rehearsal and test agents. run_rehearsal_control.py splits again inside each random split instead, which gives a no-shift control;
+this script alone cannot blame a rehearsal that falls short on agent shift.
 """
 
 import argparse
@@ -36,35 +36,9 @@ from subset_eval.split import (
     split_random,
     split_weak_to_strong,
 )
+from subset_eval.subset_size import SUBSET_SIZES
 
 logger = logging.getLogger(__name__)
-
-# note (Haoling Pu): one grid for every benchmark, fixed before any rehearsal or new size was run, but after the core loop's results at 3-4 sizes per benchmark; it holds every core-loop size, and sizes at or above the task count are skipped.
-SUBSET_SIZES = (
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
-    40,
-    50,
-    60,
-    75,
-    100,
-    125,
-    150,
-    200,
-    250,
-    300,
-    400,
-    500,
-    650,
-    800,
-    1000,
-    1250,
-    1500,
-)
 
 
 def main() -> None:

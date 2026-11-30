@@ -39,6 +39,7 @@ import pandas as pd
 
 from subset_eval.intervals import bootstrap_mean_interval
 from subset_eval.metrics import SCORE_DECIMALS
+from subset_eval.subset_size import smallest_sufficient_size
 
 logger = logging.getLogger(__name__)
 
@@ -53,20 +54,6 @@ BENCHMARK_NAMES = (
 )
 COMPARED_METHODS = ("random", "irt_max_information", "irt_frontier")
 TARGET_TAUS = (0.8, 0.9)
-
-
-def smallest_sufficient_size(
-    mean_tau_by_size: pd.Series, *, target_tau: float, num_tasks: int
-) -> int:
-    """Smallest size whose mean tau, and that of every larger size, reaches the target; num_tasks if none does."""
-    sizes = mean_tau_by_size.index.to_numpy()
-    sizes_below_target = sizes[mean_tau_by_size.to_numpy() < target_tau]
-    if len(sizes_below_target) == 0:
-        return int(sizes[0])
-    elif sizes_below_target[-1] == sizes[-1]:
-        return num_tasks
-    else:
-        return int(sizes[sizes > sizes_below_target[-1]][0])
 
 
 def main() -> None:
