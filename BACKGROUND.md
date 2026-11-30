@@ -44,7 +44,7 @@ All three are estimated from the existing 0/1 results.
 | tinyBenchmarks (arXiv 2402.14992) | anchor points (cluster items, keep one per cluster, weight by cluster size) + gp-IRT score estimate | ~100 per LLM benchmark | random (also by date) |
 | Agent Psychometrics (arXiv 2604.00594) | IRT + **adaptive testing**: each agent gets the next most informative task given its answers so far | ~40 of 500 on SWE-bench Verified | random |
 | PTA-IRT (2026) | IRT + agent traces | 10 % | random |
-| Ndzomga (arXiv 2603.23749) | keep tasks that 30-70 % of past agents solved | 30-56 % | by date, Terminal-Bench only |
+| Ndzomga (arXiv 2603.23749) | keep tasks that 30-70 % of past agents solved | 30-56 % | several, one by date (tasks re-selected on all earlier agents before each new agent) |
 | PACE (arXiv 2607.02032, Neubig et al.) | cheap non-agentic items + regression predict agentic scores | <1 % of cost | leave-one-out over 14 models |
 
 ### tinyBenchmarks, as reproduced here
@@ -62,7 +62,7 @@ Related: Observational Scaling Laws (arXiv 2405.10938) predicts strong models fr
 
 ## Splits
 
-- **Random split**: shuffle agents, half select, half are tested. What prior work does.
+- **Random split**: shuffle agents, half select, half are tested. What most prior work does.
 - **Date split**: agents before a cutoff date select, agents after it are tested. What happens in practice.
 - **Weak-to-strong split**: weaker agents select, stronger agents are tested.
 

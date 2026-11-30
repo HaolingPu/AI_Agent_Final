@@ -79,10 +79,10 @@ tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative i
 Fluid Benchmarking \citep{hofmann2025fluid} gives each model its own items by computerized adaptive testing \citep{vanderlinden2010elements}.
 On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; \citet{ptairt2026} and \citet{johnson2026taskefficient} add the agents' trajectories to IRT to estimate a new agent's score from a few tasks.
 Most of these methods are validated on random or leave-one-out splits of models; tinyBenchmarks also reports a split by date on LLM benchmarks.
-\citet{ndzomga2026} keep tasks that 30--70\% of past agents solve and split Terminal-Bench by date; PACE \citep{pace2026} predicts agentic scores from cheap non-agentic items.
-tinyBenchmarks fixes the size at 100 items per scenario, and the 30--70\% pass-rate band of \citet{ndzomga2026} sets its own. Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, demonstrates stopping once the standard error of the ability is below the average ability gap between rank-adjacent models.
+\citet{ndzomga2026} keep tasks that 30--70\% of past agents solve; one of their splits re-selects them on all earlier agents and tests the next agent by date. PACE \citep{pace2026} predicts agentic scores from cheap non-agentic items.
+tinyBenchmarks fixes the size at 100 items per scenario, and the pass-rate band of \citet{ndzomga2026} sets its own from the earlier agents. Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, demonstrates stopping once the standard error of the ability is below the average ability gap between rank-adjacent models.
 \citet{yauney2026micro} find that consistently ranking model pairs of relatively similar performance often takes as many as 250 examples, at which point random sampling is competitive with existing micro-benchmarking methods.
-In the papers we read in full or in part, we did not find one that sets the size on older models and then checks it on newer ones (\S\ref{sec:size}).
+In the papers we read in full or in part, we did not find one that chooses the size to reach a target agreement on older models and then checks that size on newer ones (\S\ref{sec:size}).
 We reimplement the max-information, pass-rate-band and tinyBenchmarks selectors and adaptive testing as baselines.
 
 \paragraph{Prediction across model generations.}
@@ -137,7 +137,7 @@ We did not use $\tau^2$-bench, whose public per-task files predate a regrade for
 
 A split divides the agents of a benchmark into \emph{selection agents}, whose results choose the subset, and \emph{test agents}, which are ranked on it.
 All splits use 70\% of the agents for selection.
-The \textbf{random split} draws the selection agents at random, which is how prior work validates.
+The \textbf{random split} draws the selection agents at random, which is how most prior work validates.
 The \textbf{date split} selects with the agents before the 70\% quantile of the dates and tests the rest: the deployment setting.
 The \textbf{weak-to-strong split} selects with the weakest 70\% by full-benchmark solve rate and tests the strongest 30\%.
 It splits by the very score being ranked, so it cannot be done in practice; it is a stress test, read only relative to random.
