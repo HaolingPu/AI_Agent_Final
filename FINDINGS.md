@@ -372,9 +372,9 @@ The number of top-10 pairs (of 45) whose score gap is beyond task-resampling noi
     | Terminal-Bench 2.0 | 3.4 | 4.2 | 4.2 | 6.0 | 6.3 |
     | Terminal-Bench 4.1 (highest effort) | 3.0 | 3.8 | 4.8 | 5.7 | 5.7 |
 
-    Separable top-10 pairs of 45 (pairs of the full data's top 10 that r runs confirm). One run per task confirms about half as many pairs as five; the gain flattens after about 5 runs. With the task set fixed, more runs is the remaining way to separate the top agents; under a fixed budget, covering every task comes first (§7). Three Terminal-Bench 2.0 agents with one run on every task are left out of the variance split.
+    Separable top-10 pairs of 45 (pairs of the full data's top 10 that r runs confirm). One run per task confirms about half as many pairs as five; the gain flattens after about 5 runs. With the task set fixed, more runs is the remaining way to separate the top agents; under a fixed budget, start by covering every task (§7: one run of each beat or tied with subsets at the same or lower cost). Three Terminal-Bench 2.0 agents with one run on every task are left out of the variance split.
 
-## 7. Cost: cut trials, not tasks
+## 7. Cost: cut trials before tasks
 
 Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/cost_vs_tau_date.png`). A task's cost is the median share of a costed agent's spend.
 
@@ -385,6 +385,22 @@ Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/c
 | METR 1.0 | 0.15 / **0.880** | anchor_irt k=20: 0.15 / 0.781 (0.0003 above; strictly cheaper: stratified k=20, 0.12 / 0.755) | X1 k=20: 0.43 / 0.893 |
 
 - When a benchmark runs several trials per task, one trial of every task beats every subset we ran at the same or lower cost on the date split: by 0.05-0.12 tau if the subset keeps all its trials (the table), by 0.025-0.05 if its trials may be cut too (Terminal-Bench 2.0: stratified k = 40 with 2 trials, 0.885 at cost 0.16; Terminal-Bench 4.1: stratified k = 40 with 1 trial, 0.873 at 0.12; METR 1.0: X1 k = 20 with 2 trials, 0.829 at 0.13). To catch up, a subset with all its trials needs about 3× the money or, if trials may be cut too, 1.2-3×. On METR 1.0's random split a subset ties it at lower cost (irt_max_information k = 40 with 2 trials, 0.937 at 0.10 against 0.936 at 0.14).
+- **Answer-key check: the 0.025-0.05 lead does not hold everywhere** (`run_answer_key_check.py`, `summarize_answer_key_check.py`). The taus above score against every trial, including the ones a plan used. The check compares two keys of equal size, one of trials no tested plan uses (separate) and one that includes them (shared). Gap = one trial of every task minus the best subset at the same or lower cost (date split; random, irt_max_information and X1; k = 10 / 20 / 40; 1 or 2 trials), chosen in hindsight for each key, which favours the subset. 95 % intervals over 20 repeats:
+
+    | Benchmark | Cost in | Costed agents | Separate key | Shared key |
+    |---|---|---|---|---|
+    | Terminal-Bench 2.0 | runs | 4 | **tie** +0.003 [-0.020, +0.026] | tie +0.006 |
+    | Terminal-Bench 2.0 | dollars | 4 | win +0.022 [+0.008, +0.035] | win +0.043 |
+    | Terminal-Bench 4.1 | runs | 20 | win +0.039 [+0.021, +0.057] | win +0.050 |
+    | Terminal-Bench 4.1 | dollars | 20 | win +0.039 [+0.021, +0.057] | win +0.050 |
+    | METR 1.0 | runs | 17 | **tie** -0.006 [-0.032, +0.019] | loss -0.037 [-0.069, -0.009] |
+    | METR 1.0 | dollars | 17 | **tie** +0.007 [-0.020, +0.033] | tie +0.002 |
+
+    - 3 wins, 3 ties and no loss with the separate key. By the rule set before the run, only METR 1.0 in runs counts as changed (paired shared - separate -0.030 [-0.056, -0.006]). Its dollar row is a tie with either key, so the key does not explain that tie.
+    - The check keeps only agents and tasks with at least 3 trials in every cell: 70 of 74 Terminal-Bench 2.0 agents, and 30 of 31 METR 1.0 agents with 140 of 157 tasks. With fewer methods and trial counts too, its taus are not directly comparable with the table above, and it does not measure how far those taus are off. The costed-agent count matters only for the dollar rows.
+    - The 0.05-0.12 lead over subsets that keep all their trials cannot be checked this way: no trials would be left for a separate key.
+    - The catch-up costs above (about 3× and 1.2-3×) also use every trial as the key, and the check did not redo them.
+    - For the methods against random, the same check changed none of 48 conclusions (2 labels differ, neither counts as changed).
 - The frontier tasks X1 picks are long: an X1 subset costs 1.4-1.8× a random subset of the same size on SWE-bench, 1.0-1.5× on Terminal-Bench 2.0 and 4.1, and 3.6-4.2× on METR.
 - On one-trial benchmarks (SWE-bench), a subset is the only way to save.
 

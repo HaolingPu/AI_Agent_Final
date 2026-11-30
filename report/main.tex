@@ -42,7 +42,7 @@ No single subset size fits every benchmark: on the date split, aiming higher nee
 Adaptive testing wins when new agents resemble the old ones but loses to the aimed-higher fixed subset under the shift.
 Measuring the new agents' level with a small shared pilot, then aiming there, narrowly met success rules fixed in advance, but every sensitivity run missed one, and it only ties adaptive testing.
 On SWE-bench Verified, frozen subsets go stale slowly, and they go stale because their most informative tasks are the first to be solved; for the two methods that go stale, a per-task expiry alarm recovers two thirds to three quarters of a full refresh.
-On benchmarks with several trials per task, cutting trials is a better saving than cutting tasks.
+With several trials per task, one trial of every task beats or ties with subsets that cost no more.
 \end{abstract}
 
 \section{Introduction}
@@ -66,7 +66,7 @@ Our contributions are:
 \item \ours{}, a one-line change to IRT selection that aims up to one prior standard deviation above the strongest selection agent. Under a weak-to-strong shift it beats random on 5 of 7 benchmarks, where standard max-information selection falls below random; on the four benchmarks where its gain tracks the selectors' strength, it needs selection agents at about 70--80\% of the new agents' level or more. We analyse its two failures, small subsets of a scaffold grid and multiple-choice lures (\S\ref{sec:shift}--\ref{sec:strength}).
 \item A test of how many tasks are enough, and of whether the selection agents alone can tell: no size fits every benchmark, and for \ours{} at $\tau \ge 0.8$ on the date split, a rehearsal on the old agents picked too few tasks on 3 of 7, but a control without shift misses about as often (\S\ref{sec:size}).
 \item A comparison with adaptive testing: adaptive testing wins when new agents resemble the old ones, a fixed subset aimed higher wins under the shift (\S\ref{sec:adaptive}); and a test, by rules fixed in advance, of measuring the new agents' level with a shared pilot (\S\ref{sec:pilot}).
-\item An account of how subsets age on SWE-bench Verified: slowly, and because their informative tasks are used up first; a per-task expiry alarm repairs most of the damage without rerunning the full benchmark (\S\ref{sec:time}). On multi-trial benchmarks, fewer trials beat fewer tasks (\S\ref{sec:cost}).
+\item An account of how subsets age on SWE-bench Verified: slowly, and because their informative tasks are used up first; a per-task expiry alarm repairs most of the damage without rerunning the full benchmark (\S\ref{sec:time}). With several trials per task, one trial of every task beats or ties with subsets that cost no more (\S\ref{sec:cost}).
 \end{enumerate}
 Code and data loaders are public, and every number in this report can be regenerated with them.\footnote{\url{https://github.com/HaolingPu/AI_Agent_Final}}
 
@@ -408,10 +408,10 @@ Swapping the flagged tasks beats swapping as many random subset tasks for every 
 Dropping dead tasks without replacements always hurts.
 For when to re-select the whole subset, the calendar is the simpler guide: we could not detect that the share of dead tasks adds to it (Appendix~\ref{app:aging}).
 
-\subsection{Cost: cut trials, not tasks}
+\subsection{Cost: cut trials before tasks}
 \label{sec:cost}
 
-Where a benchmark runs several trials per task, one trial of every task beats every subset we ran at the same or lower cost on the date split: by 0.05--0.12 $\tau$ if the subset keeps all its trials (Terminal-Bench 2.0: 19\% of the full cost for $\tau = 0.914$, against 0.865 for the best such subset at 13\%), and by 0.025--0.05 if its trials may be cut too. A subset with all its trials needs about three times the money to catch up or, if trials may be cut too, 1.2--3 times (Appendix~\ref{app:cost}).
+Where a benchmark runs several trials per task, one trial of every task beats every subset we ran at the same or lower cost on the date split: by 0.05--0.12 $\tau$ if the subset keeps all its trials, and by 0.025--0.05 if its trials may be cut too. Both margins use an answer key that includes the tested trials. For the second, a narrower check with a separate key gives 3 wins (0.022--0.039) and 3 ties: METR 1.0 counting dollars or trials, and Terminal-Bench 2.0 counting trials. The first cannot be checked. A subset with all its trials needs about three times the money to catch up (Appendix~\ref{app:cost}).
 \ours{}'s frontier tasks are also long: an \ours{} subset costs 1.4--1.8$\times$ a random one of the same size on SWE-bench and 3.6--4.2$\times$ on METR.
 On one-trial benchmarks such as SWE-bench, a subset is the only way to save.
 
@@ -427,7 +427,7 @@ The two failure cases break the assumptions behind ``hard means informative abou
 
 \paragraph{A practical guide.}
 (1) Validate a subset on a shifted split and report the noise ceiling next to $\tau$; a random split overstates what new agents will get.
-(2) If a benchmark runs several trials per task, run every task once before cutting tasks.
+(2) If a benchmark runs several trials per task, start by running every task once.
 (3) With one trial per task, use \ours{} when the strongest available selection agent reaches about 70--80\% of the level of the agents to be ranked (estimated, e.g., from a pilot); well below that, plain random is as good or better, and on a scaffold grid whose selectors solve very few tasks, random among the tasks they solved was safest at $k = 25$--$100$.
 (4) Choose $k$ for a target $\tau$, not by habit, and treat a rehearsal on the old agents as a first guess, not a bound: for \ours{} at $\tau \ge 0.8$ on the date split it was too small on 3 of 7 benchmarks and 8 times what METR 1.1 needed, and it misses about as often without any shift. \ours{} with about half of the tasks (50--64\%) reached a mean $\tau \ge 0.8$ on all 7 under both shifts, a rule we chose after seeing the results.
 (5) Use adaptive testing when new agents resemble the calibration agents. If you cannot tell whether they do and need one fixed subset, pilot-then-aim was the most even one in Table~\ref{tab:pilot}, but only narrowly (\S\ref{sec:pilot}).
@@ -703,6 +703,11 @@ Splitting each top-10 pair's gap variance into task sampling and run-to-run luck
 \label{fig:cost}
 \end{figure*}
 
-Figure~\ref{fig:cost}: on Terminal-Bench 2.0, Terminal-Bench 4.1 and METR 1.0, one trial of every task (15--20\% of the cost) reaches $\tau$ 0.88--0.91, above the best subset that keeps all its trials at about the same cost or less (0.78--0.87). Subsets that also cut trials (not drawn) come closer, to within 0.025--0.05 at the same or lower cost; on METR 1.0's random split one ties it.
+Figure~\ref{fig:cost}: on Terminal-Bench 2.0, Terminal-Bench 4.1 and METR 1.0, one trial of every task (15--20\% of the cost) reaches $\tau$ 0.88--0.91, above the best subset that keeps all its trials at about the same cost or less (0.78--0.87). Subsets that also cut trials (not drawn) come closer, to within 0.025--0.05 at the same or lower cost; on METR 1.0's random split one ties it. For example, on Terminal-Bench 2.0 one trial of every task costs 19\% and reaches 0.914, against 0.865 for the best subset with all its trials at 13\%. To catch up, a subset needs about three times the money with all its trials, or 1.2--3 times if trials may be cut too.
+
+\paragraph{Checking the answer key.} All the numbers above, including the 1.2--3 times, use every trial as the answer key, including the trials a plan used. We repeated the comparison on the date split with two keys of equal size: a separate key of trials no tested plan uses, and a shared key that includes them. It covers random, \maxinfo{} and \ours{} subsets of 10, 20 and 40 tasks with 1 or 2 trials, and keeps only agents and tasks with at least 3 trials in every cell (70 of 74 Terminal-Bench 2.0 agents; 30 of 31 METR 1.0 agents and 140 of 157 tasks). The gap is the $\tau$ of one trial of every task minus that of the best subset at the same or lower cost, counted in trials or in dollars. That subset is chosen in hindsight for each key, which favors it. With the separate key (95\% intervals in brackets; shared key in parentheses), the gap is
+Terminal-Bench 4.1: $+0.039$ $[+0.021, +0.057]$ in both trials and dollars ($+0.050$);
+Terminal-Bench 2.0: $+0.022$ $[+0.008, +0.035]$ in dollars, with costs from only 4 agents ($+0.043$), and a tie in trials, $+0.003$ $[-0.020, +0.026]$ ($+0.006$);
+METR 1.0: a tie in dollars, $+0.007$ $[-0.020, +0.033]$ ($+0.002$, also a tie, so the key does not explain it), and a tie in trials, $-0.006$ $[-0.032, +0.019]$, where the shared key gives a loss ($-0.037$ $[-0.069, -0.009]$). That last METR 1.0 comparison is the only cost conclusion the key changes. Subsets that keep all their trials cannot be checked, because no trials would be left for a separate key.
 
 \end{document}
