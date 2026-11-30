@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0}img{max-width:100%}</style></head><body>
+<title>Benchmark Subsets Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a reading column (about 46em) with a sticky contents rail on wide screens; figures and tables sit on "paper" panels. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #ffffff;
+  --ink: #1b2130;
+  --muted: #5a6376;
+  --faint: #8a92a3;
+  --line: #e2e5eb;
+  --soft: #eef2f8;
+  --ours: #2a78d6;
+  --ours-soft: #e3eefb;
+  --maxinfo: #d85a26;
+  --maxinfo-soft: #fbe9e1;
+  --random: #888780;
+  --good: #1f8a5b;
+  --bad: #c2412d;
+  --code-bg: #f0f2f6;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141a; --surface: #181c24; --paper: #f4f5f7; --ink: #e5e8ee; --muted: #a3abba; --faint: #7d8596;
+    --line: #2a303b; --soft: #1e2530; --ours: #64a2ef; --ours-soft: #1b2a3f; --maxinfo: #f08a5d; --maxinfo-soft: #3a2419;
+    --random: #a9a8a1; --good: #4cc08a; --bad: #ef7a66; --code-bg: #1f242e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141a; --surface: #181c24; --paper: #f4f5f7; --ink: #e5e8ee; --muted: #a3abba; --faint: #7d8596;
+  --line: #2a303b; --soft: #1e2530; --ours: #64a2ef; --ours-soft: #1b2a3f; --maxinfo: #f08a5d; --maxinfo-soft: #3a2419;
+  --random: #a9a8a1; --good: #4cc08a; --bad: #ef7a66; --code-bg: #1f242e; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.75;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 3rem; }
+.rail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; padding-top: 2.5rem; font-size: 0.86rem; }
+.rail p { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); font-size: 0.72rem; margin: 0 0 0.6rem; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+.rail a { color: var(--muted); text-decoration: none; display: block; padding: 0.2rem 0.6rem; border-left: 2px solid var(--line); }
+.rail a:hover, .rail a:focus-visible { color: var(--ours); border-left-color: var(--ours); outline: none; }
+main { min-width: 0; max-width: 48rem; }
+header.top { padding-block: 3rem 1.5rem; border-bottom: 1px solid var(--line); margin-bottom: 1rem; }
+.eyebrow { font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ours); margin: 0 0 0.6rem; }
+h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.2; margin: 0 0 0.8rem; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-size: 1.55rem; line-height: 1.3; margin: 3.2rem 0 0.8rem; text-wrap: balance; scroll-margin-top: 1.5rem; }
+h2 .num { color: var(--faint); font-weight: 500; margin-right: 0.4rem; }
+h4 { font-family: var(--font-display); font-size: 1rem; margin: 1.8rem 0 0.5rem; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-size: 1.15rem; margin: 2rem 0 0.5rem; text-wrap: balance; scroll-margin-top: 1.5rem; }
+p { margin: 0 0 1rem; }
+.lede { font-size: 1.08rem; color: var(--muted); }
+.meta { font-size: 0.88rem; color: var(--faint); margin: 0; }
+a { color: var(--ours); }
+strong { font-weight: 600; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+pre { font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6; background: var(--code-bg); padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; margin: 0 0 1.2rem; }
+pre code { background: none; padding: 0; font-size: inherit; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin-bottom: 0.35rem; }
+.mobile-toc { display: none; }
+
+.answer { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.2rem 1.4rem; margin: 1.2rem 0 1.5rem; }
+.answer h3 { margin-top: 0; }
+.answer ol { margin-bottom: 0; }
+.qa { border-left: 3px solid var(--ours); padding: 0.2rem 0 0.2rem 1rem; margin: 1.2rem 0; }
+.qa .q { font-weight: 600; margin-bottom: 0.3rem; }
+.qa p:last-child { margin-bottom: 0; }
+.plain { background: var(--ours-soft); border-radius: 10px; padding: 1rem 1.2rem; margin: 1.2rem 0 1.5rem; }
+.plain .tag { font-family: var(--font-display); font-weight: 600; color: var(--ours); margin-bottom: 0.4rem; }
+.plain > :last-child { margin-bottom: 0; }
+.note { font-size: 0.92rem; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 0.6rem; }
+.rule { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.6rem; margin-bottom: 0.9rem; }
+.rule .n { font-family: var(--font-display); font-weight: 700; color: var(--ours); font-size: 1.2rem; line-height: 1.5; }
+
+.formula { font-family: "Times New Roman", serif; font-size: 1.35rem; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.9rem 1rem; margin: 0.6rem 0 1rem; overflow-x: auto; }
+.formula .lab { display: block; font-family: var(--font-body); font-size: 0.8rem; color: var(--faint); margin-top: 0.3rem; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 0.15em; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.2em; }
+
+figure { margin: 1.4rem 0 1.8rem; }
+figure .paper { background: var(--paper); border-radius: 8px; padding: 0.8rem; border: 1px solid var(--line); overflow-x: auto; }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 0.6rem; line-height: 1.6; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.8rem; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 520px; height: auto; }
+.diagram text { font-family: var(--font-body); }
+
+.table-wrap { overflow-x: auto; margin: 0.8rem 0 1.4rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.5rem 0.7rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); background: var(--soft); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.win { color: var(--good); font-weight: 600; }
+.lose { color: var(--bad); font-style: italic; }
+.ours { color: var(--ours); font-weight: 600; }
+.mi { color: var(--maxinfo); font-weight: 600; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.7rem; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.7rem 0.9rem; margin: 0; }
+.steps li::before { content: counter(step); font-family: var(--font-display); font-weight: 700; color: var(--ours); font-size: 1.05rem; }
+
+.widget { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; margin: 1.2rem 0 1.6rem; }
+.widget .controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; margin-bottom: 0.6rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { font: inherit; font-size: 0.86rem; border: none; background: transparent; color: var(--muted); padding: 0.35rem 0.9rem; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ours); color: #fff; }
+.seg button.mi-btn[aria-pressed="true"] { background: var(--maxinfo); }
+.seg button:focus-visible { outline: 2px solid var(--ours); outline-offset: -2px; }
+.slider { display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; color: var(--muted); flex-wrap: wrap; }
+.slider input { width: 180px; accent-color: var(--ours); }
+.widget svg { display: block; width: 100%; height: auto; }
+.widget .readout { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
+.chip { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--ours-soft); color: var(--ours); margin-right: 0.3rem; }
+.chip.mi { background: var(--maxinfo-soft); color: var(--maxinfo); }
+
+@media (max-width: 1000px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rail { display: none; }
+  .mobile-toc { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 1rem; margin: 1rem 0; }
+  .mobile-toc summary { cursor: pointer; font-weight: 600; }
+  .mobile-toc ol { margin: 0.6rem 0 0.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+<nav class="rail" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#tldr">Start here</a></li>
+    <li><a href="#why">Why we did this</a></li>
+    <li><a href="#basics">Basic concepts</a></li>
+    <li><a href="#irt">IRT from scratch</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#pipeline">How one experiment runs</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#r-size">How many tasks? (new)</a></li>
+    <li><a href="#contrib">Contributions and advice</a></li>
+    <li><a href="#faq">Common questions</a></li>
+    <li><a href="#glossary">Names we use</a></li>
+    <li><a href="#code">Code map</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <p class="eyebrow">11-768 AI Agents · Final Project · for Wilson and Wendy</p>
+  <h1>Benchmark Subsets Guide</h1>
+  <p class="lede">Our project is <em>Do Benchmark Subsets Survive Agent Progress?</em> If we pick a small set of tasks using old agents, does it still rank new, stronger agents correctly? This guide starts from zero. After reading it, you should be able to follow the report, the poster and <code>FINDINGS.md</code>, and know where the code is and how to run it.</p>
+  <p class="meta">Updated 2026-11-30 (new: section 7.8, how many tasks are enough) · Our results come from <code>FINDINGS.md</code> and the report draft (<code>report/main.tex</code>) · Section 1 takes about 5 minutes, the whole guide about 45</p>
+</header>
+
+<details class="mobile-toc">
+  <summary>Contents</summary>
+  <ol>
+    <li><a href="#tldr">Start here</a></li>
+    <li><a href="#why">Why we did this</a></li>
+    <li><a href="#basics">Basic concepts</a></li>
+    <li><a href="#irt">IRT from scratch</a></li>
+    <li><a href="#data">Data</a></li>
+    <li><a href="#pipeline">How one experiment runs</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#r-size">How many tasks? (new)</a></li>
+    <li><a href="#contrib">Contributions and advice</a></li>
+    <li><a href="#faq">Common questions</a></li>
+    <li><a href="#glossary">Names we use</a></li>
+    <li><a href="#code">Code map</a></li>
+  </ol>
+</details>
+
+<!-- ============================== 1 ============================== -->
+<h2 id="tldr"><span class="num">1</span>Start here</h2>
+<div class="answer">
+  <h3>In one paragraph</h3>
+  <p>Methods that save money by running fewer tasks are mostly tested on new agents that are much like the old ones. We tested them on agents that are newer or stronger. The standard method often breaks when the new agents are much stronger. Our simple fix is to <strong>aim higher when picking tasks</strong>, and we show when it works and when it doesn't.</p>
+  <h3>Six main findings</h3>
+  <ol>
+    <li><strong>Random splits make subsets look too good.</strong> Even randomly picked tasks rank the newest agents worse than they rank a random group of agents (on 5 of 7 benchmarks).</li>
+    <li><strong>Standard IRT falls below random when the new agents are much stronger.</strong> On SWE-bench Verified and METR 1.0, for example, the new agents solve 95–99% of the tasks it picks, so those tasks can't tell them apart.</li>
+    <li><strong>Aiming higher (Aim-Higher) can beat random.</strong> On the weak→strong split it wins on 5 of 7 benchmarks. As a rule of thumb, the strongest agent used for picking should reach about 70–80% of the new agents' level or more. There are two counterexamples: Multi-SWE-bench (small subsets only) and MMLU.</li>
+    <li><strong>No subset size fits every benchmark.</strong> To reach τ ≥ 0.8 on the date split, Aim-Higher needed 6–33% of the tasks, which we only know in hindsight. Aim-Higher with about half of the tasks (50–64%) was enough on all 7 benchmarks under both shifts (date and weak→strong), but we chose that rule after seeing the results.</li>
+    <li><strong>Adaptive testing</strong> is best when new and old agents are similar. When the new agents are much stronger, it loses to a fixed Aim-Higher subset.</li>
+    <li><strong>Some subsets slowly go stale.</strong> On SWE-bench Verified, three methods (standard IRT, pass-rate band and anchor IRT) fall 0.05 τ behind in about 5–8 months. New agents use up the most useful tasks first. A task-by-task expiry alarm recovers most of the gain from re-picking for the two stale methods we checked. If each task runs several times, <strong>cut repeat runs before you cut tasks</strong>.</li>
+  </ol>
+</div>
+<p>Each new term is explained where it first matters. Results usually go from the question to what we did, what we found and why.</p>
+
+<!-- ============================== 2 ============================== -->
+<h2 id="why"><span class="num">2</span>Why we did this</h2>
+<p><strong>Agent benchmarks are expensive.</strong> SWE-bench Verified has 500 tasks. Each one is a real GitHub issue, and the agent has to read code, change it and run tests, so one task is a long chain of steps. Terminal-Bench and METR also run each task about 5–7 times on average. Could we run only 25–100 well-chosen tasks and get nearly the same ranking?</p>
+<p><strong>Existing methods</strong> (tinyBenchmarks, Fluid Benchmarking, Agent Psychometrics and others) use the results of agents that have already been tested. Some pick a fixed set of tasks, and others choose tasks for each agent. Most are checked on <strong>random or leave-one-out splits</strong>, where the test agents are similar to the agents used for picking. There are exceptions: tinyBenchmarks also reports a date split on LLM benchmarks, and Ndzomga tests each new agent on tasks picked from all earlier agents.</p>
+<p><strong>In practice, agents keep improving.</strong> You pick a subset today, freeze it, and use it on agents that come out <em>later</em>. Those agents are usually stronger. A task that separated agents last year may be easy for everyone this year. We ask whether a frozen subset can still rank new agents correctly, and what to do if it can't.</p>
+
+<!-- ============================== 3 ============================== -->
+<h2 id="basics"><span class="num">3</span>Basic concepts</h2>
+
+<h3>Agent, task, trial, solve rate</h3>
+<ul>
+  <li><strong>Agent</strong> = scaffold + model. The scaffold is the shell around the model: how it reads code, calls tools and runs commands (OpenHands, mini-SWE-agent, Terminus 2). The model is the brain (Claude, GPT, Gemini). The same model can score very differently in another scaffold.</li>
+  <li><strong>Task</strong>: one problem in a benchmark.</li>
+  <li><strong>Trial</strong>: one run of one agent on one task. SWE-bench has 1 trial per task; Terminal-Bench has about 5.</li>
+  <li><strong>Solve rate</strong>: the share of runs that succeed. If 3 of 5 runs solve a task, its solve rate is 0.6. An agent's benchmark score is its average solve rate over all tasks.</li>
+</ul>
+
+<h3>Selection agents and test agents</h3>
+<p>Each experiment splits a benchmark's agents into two groups:</p>
+<ul>
+  <li><strong>Selection agents</strong>: we use their results to pick tasks. They play the old agents we have already tested.</li>
+  <li><strong>Test agents</strong>: we rank them with the chosen subset and check the ranking. They play the future agents.</li>
+</ul>
+<p>In the main experiments, about 70% of agents are used for selection and 30% for testing. A <strong>subset</strong> is the k tasks we keep. <strong>The method decides which k tasks to keep; we set k, usually from the budget.</strong> The main experiments use k = 25 / 50 / 100 / 200 on SWE-bench Verified and Multi-SWE-bench, 25 / 50 / 100 on SWE-bench Lite, and 10 / 20 / 40 on Terminal-Bench and METR. Section 7.8 tries many more sizes, from 5 to 1,500.</p>
+
+<h3>Three ways to split the agents</h3>
+<p>How we split the agents into these two groups is the most important choice in this project.</p>
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 700 250" role="img" aria-label="The three splits: test agents are spread at random in the random split, are the latest 30% in the date split, and are the highest-scoring 30% in the weak to strong split">
+  <style>
+    .sel { fill: var(--random); opacity: 0.55; }
+    .tst { fill: var(--ours); }
+    .lbl { fill: var(--ink); font-size: 14px; font-weight: 600; }
+    .sub { fill: var(--muted); font-size: 12px; }
+    .axis { stroke: var(--line); stroke-width: 1.5; }
+  </style>
+  <text class="lbl" x="10" y="38">Random split</text>
+  <text class="sub" x="10" y="56">common in prior work</text>
+  <g transform="translate(200,40)">
+    <circle class="sel" cx="0" cy="0" r="11"/><circle class="tst" cx="46" cy="0" r="11"/><circle class="sel" cx="92" cy="0" r="11"/><circle class="sel" cx="138" cy="0" r="11"/><circle class="tst" cx="184" cy="0" r="11"/><circle class="sel" cx="230" cy="0" r="11"/><circle class="sel" cx="276" cy="0" r="11"/><circle class="sel" cx="322" cy="0" r="11"/><circle class="tst" cx="368" cy="0" r="11"/><circle class="sel" cx="414" cy="0" r="11"/>
+  </g>
+  <text class="sub" x="200" y="74">order doesn't matter: test a random 30%</text>
+
+  <text class="lbl" x="10" y="118">Date split</text>
+  <text class="sub" x="10" y="136">how subsets are really used</text>
+  <g transform="translate(200,120)">
+    <circle class="sel" cx="0" cy="0" r="11"/><circle class="sel" cx="46" cy="0" r="11"/><circle class="sel" cx="92" cy="0" r="11"/><circle class="sel" cx="138" cy="0" r="11"/><circle class="sel" cx="184" cy="0" r="11"/><circle class="sel" cx="230" cy="0" r="11"/><circle class="sel" cx="276" cy="0" r="11"/><circle class="tst" cx="322" cy="0" r="11"/><circle class="tst" cx="368" cy="0" r="11"/><circle class="tst" cx="414" cy="0" r="11"/>
+  </g>
+  <line class="axis" x1="190" y1="146" x2="626" y2="146"/>
+  <text class="sub" x="200" y="164">date → (the latest 30% are tested)</text>
+
+  <text class="lbl" x="10" y="200">Weak→strong</text>
+  <text class="sub" x="10" y="218">stress test</text>
+  <g transform="translate(200,202)">
+    <circle class="sel" cx="0" cy="0" r="11"/><circle class="sel" cx="46" cy="0" r="11"/><circle class="sel" cx="92" cy="0" r="11"/><circle class="sel" cx="138" cy="0" r="11"/><circle class="sel" cx="184" cy="0" r="11"/><circle class="sel" cx="230" cy="0" r="11"/><circle class="sel" cx="276" cy="0" r="11"/><circle class="tst" cx="322" cy="0" r="11"/><circle class="tst" cx="368" cy="0" r="11"/><circle class="tst" cx="414" cy="0" r="11"/>
+  </g>
+  <line class="axis" x1="190" y1="228" x2="626" y2="228"/>
+  <text class="sub" x="200" y="246">score on the full benchmark → (the top 30% are tested)</text>
+
+  <circle class="sel" cx="560" cy="34" r="8"/><text class="sub" x="574" y="38">selection agents</text>
+  <circle class="tst" cx="560" cy="58" r="8"/><text class="sub" x="574" y="62">test agents</text>
+</svg>
+</div>
+<figcaption>All three splits use about 70% of agents for selection and 30% for testing. Weak→strong sorts agents by the very scores we are trying to rank, so it can't be used in practice. It is only a stress test, and we use it only to compare methods with random subsets.</figcaption>
+</figure>
+<ul>
+  <li><strong>Random split</strong>: draw the groups at random, again in every repeat. This is a common way to check subsets.</li>
+  <li><strong>Date split</strong>: pick tasks with agents from before the 70% date cutoff, then test the rest. This is how subsets are really used.</li>
+  <li><strong>Weak→strong split</strong>: pick with the lowest-scoring 70% and test the top 30%. This is our toughest test of "the new agents are stronger".</li>
+</ul>
+
+<h3>Kendall τ: how similar are two rankings?</h3>
+<p><strong>Kendall τ</strong> (tau) measures how well the subset's ranking matches the full benchmark's. We compare every pair of test agents and check whether both rankings put them in the same order.</p>
+<div class="formula">τ = <span class="frac"><span>C − D</span><span>n(n − 1) / 2</span></span><span class="lab">C: pairs in the same order · D: pairs in the opposite order · n: number of test agents, so the bottom is the total number of pairs (this is the version without ties)</span></div>
+<div class="plain">
+  <p class="tag">A worked example with 4 agents (made-up scores)</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Agent</th><th class="num">All 500 tasks</th><th class="num">25-task subset</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td class="num">80%</td><td class="num">84%</td></tr>
+      <tr><td>B</td><td class="num">70%</td><td class="num">64%</td></tr>
+      <tr><td>C</td><td class="num">60%</td><td class="num">68%</td></tr>
+      <tr><td>D</td><td class="num">50%</td><td class="num">48%</td></tr>
+    </tbody>
+  </table></div>
+  <p>The full benchmark ranks them A &gt; B &gt; C &gt; D. The subset says A &gt; <strong>C &gt; B</strong> &gt; D. There are 6 pairs: AB, AC, AD, BD and CD agree, and only BC flips. So τ = (5 − 1) ÷ 6 = <strong>0.67</strong>. τ only looks at who ranks above whom, not at the scores themselves.</p>
+  <p>As "how many of 100 pairs are in the right order" (ignoring ties):</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="num">τ</th><th class="num">Right out of 100</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="num">100</td><td>identical ranking</td></tr>
+      <tr><td class="num">0.9</td><td class="num">95</td><td>very close</td></tr>
+      <tr><td class="num">0.8</td><td class="num">90</td><td>close</td></tr>
+      <tr><td class="num">0.7</td><td class="num">85</td><td>fairly good</td></tr>
+      <tr><td class="num">0</td><td class="num">50</td><td>a coin flip</td></tr>
+      <tr><td class="num">−1</td><td class="num">0</td><td>completely reversed</td></tr>
+    </tbody>
+  </table></div>
+</div>
+<ul>
+  <li><strong>Each +0.1 in τ means 5 more of every 100 pairs are in the right order.</strong> Use this to judge the result tables. For example, "+0.135 over random" means about 7 more correct pairs per 100.</li>
+  <li>We actually use τ<sub>b</sub>, which handles ties. Agents often tie on small subsets.</li>
+</ul>
+
+<h3>Noise ceiling: the full benchmark is noisy too</h3>
+<p>The full benchmark is only one sample of all the tasks it could contain, so its own ranking is noisy. To measure that noise, we <strong>resample all its tasks with replacement</strong>: some tasks appear twice and others not at all. We rank the agents again and compute τ against the original ranking. After 200 rounds, we take the 2.5th percentile, called the <strong>noise ceiling</strong>. If a subset's τ is below it, the subset agrees with the full ranking less than almost every resample does. This only reuses existing results, so no agents are rerun. It is a useful reference point, but not a good target for choosing k (see 7.8).</p>
+
+<h3>"Minus random", 20 repeats and bootstrap intervals</h3>
+<ul>
+  <li><strong>We compare methods with random subsets.</strong> Within the same split and repeat, we subtract the random subset's τ from the method's τ. This largely accounts for some splits being harder than others. It is what "minus random" means.</li>
+  <li><strong>We repeat everything 20 times.</strong> The random split draws new groups each time. The date and weak→strong splits have fixed test groups, so we resample their selection agents with replacement (bootstrap) instead.</li>
+  <li><strong>We report 95% bootstrap intervals.</strong> Over the 20 differences, we compute the mean and its 95% interval. If the whole interval is above 0, we call it a clear win; below 0 is a clear loss. If it crosses 0, we call it a tie. That means "no clear difference", not "proven equal".</li>
+</ul>
+
+<!-- ============================== 4 ============================== -->
+<h2 id="irt"><span class="num">4</span>IRT from scratch: how hard and how useful is a task?</h2>
+<p><strong>IRT (Item Response Theory)</strong> comes from test design; exams such as the GRE use it. It gives each agent an <strong>ability θ</strong> (theta), and each task a <strong>difficulty b</strong> and a <strong>discrimination a</strong>. We use the two-parameter (2PL) model:</p>
+<div class="formula">P(agent j solves task i) = σ( a<sub>i</sub> · (θ<sub>j</sub> − b<sub>i</sub>) )<span class="lab">σ is the sigmoid function, which turns any number into one between 0 and 1</span></div>
+<ul>
+  <li><strong>If ability is far above difficulty</strong> (θ ≫ b), the agent almost always solves the task. If it is far below, the agent almost always fails. If they are equal, the chance is 50%.</li>
+  <li><strong>If discrimination a is large</strong>, a little more ability makes success much more likely, so the task separates stronger agents from weaker ones well. <strong>If a is small</strong>, strong and weak agents have similar chances, so the task tells us little.</li>
+</ul>
+<p><strong>Where do these numbers come from?</strong> We estimate them only from the selection agents' results, not from the task text. Tasks that many agents solve get a low b, and tasks that few solve get a high b. We use MAP (maximum a posteriori) estimates with the priors θ ~ N(0, 1), b ~ N(0, 3²) and log a ~ N(0, 0.5²). The priors set the scale. They also stop the difficulty from going to infinity when everyone solves a task, or when nobody does. If a task has several trials, its fractional solve rate counts as one observation.</p>
+
+<h3>Fisher information: which agents is a task useful for?</h3>
+<div class="formula">I<sub>i</sub>(θ) = a<sub>i</sub>² · P<sub>i</sub>(θ) · (1 − P<sub>i</sub>(θ))<span class="lab">highest at θ = b: a task separates agents best when they have a 50% chance of solving it</span></div>
+<p>A task is mainly useful for agents whose <strong>ability is close to its difficulty</strong>. Much stronger agents all solve it and much weaker agents all fail, so it can't tell either group apart. <strong>Picking tasks with IRT means choosing which ability range to aim at.</strong></p>
+<div class="plain">
+  <p class="tag">Why the best tasks are ones that only some agents solve</p>
+  <p>Ignore discrimination for now, and look only at "chance of success × chance of failure":</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th class="num">Chance of success at this level</th><th class="num">Success × failure</th><th>Useful?</th></tr></thead>
+    <tbody>
+      <tr><td class="num">50%</td><td class="num">0.25</td><td>the most useful</td></tr>
+      <tr><td class="num">80%</td><td class="num">0.16</td><td>fairly useful</td></tr>
+      <tr><td class="num">97%</td><td class="num">0.03</td><td>almost useless: nearly everyone solves it</td></tr>
+      <tr><td class="num">3%</td><td class="num">0.03</td><td>almost useless: almost nobody solves it</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+<h3>Two IRT methods: where do you aim?</h3>
+<div class="plain">
+  <p class="tag">An analogy</p>
+  <p>You are writing an exam to rank <strong>next year's students</strong>, but you only have <strong>this year's answers</strong>. Next year's students will be stronger.</p>
+  <ul>
+    <li><strong>Standard IRT</strong> picks the questions that best separate this year's students. Next year, almost everyone gets them right. Scores are all close to 100%, so you can't rank the students.</li>
+    <li><strong>Aiming higher</strong> looks at this year's top student and picks questions useful for ranking students at that level and a bit above. Next year, some students solve them and some don't, so you can rank the students.</li>
+  </ul>
+</div>
+<ul>
+  <li><span class="chip mi">Max-Info</span><strong>Standard IRT (maximum information)</strong> picks the k tasks with the highest average information at the <em>selection agents' own abilities</em>. This is the standard way to use IRT.</li>
+  <li><span class="chip">Aim-Higher</span><strong>Aiming higher (our method)</strong> picks the k tasks with the highest average information over [θ<sub>max</sub>, θ<sub>max</sub> + 1]. θ<sub>max</sub> is the strongest selection agent's ability. The +1 is one standard deviation of the ability prior; we set it in advance and didn't tune it. We average over 21 evenly spaced points. The key change is where the information is averaged.</li>
+</ul>
+<p>Why doesn't Aim-Higher simply pick the hardest tasks? If no selection agent solves a task, the fit usually gives it low discrimination, and so low information. Such tasks are usually not picked.</p>
+<p><strong>Take the chart below as an example.</strong> The old agents' abilities run from −1.2 to 0.8, and a new agent arrives with ability 1.6. The two methods average the information over different abilities, so they pick different tasks:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method</th><th>Tasks picked</th><th class="num">New agent's chance of success</th><th class="num">Information about the new agent</th></tr></thead>
+  <tbody>
+    <tr><td class="mi">Standard IRT</td><td>T2, T3</td><td class="num">97%, 92%</td><td class="num">0.10, 0.20</td></tr>
+    <tr><td class="ours">Aim-Higher</td><td>T4, T5</td><td class="num">62%, 35%</td><td class="num">0.68, 0.51</td></tr>
+  </tbody>
+</table></div>
+<p class="note">Information here includes discrimination², so it can go above 0.25.</p>
+
+<div class="widget" id="irt-widget">
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Selection method">
+      <button type="button" id="btn-maxinfo" class="mi-btn" aria-pressed="false">Standard IRT</button>
+      <button type="button" id="btn-aim" aria-pressed="true">Aim-Higher</button>
+    </div>
+    <label class="slider" for="theta-new">New agent's ability θ
+      <input id="theta-new" type="range" min="-2" max="3.5" step="0.05" value="1.6">
+      <span id="theta-new-value">1.60</span>
+    </label>
+  </div>
+  <svg id="irt-svg" viewBox="0 0 700 300" role="img" aria-label="Information curves of six example tasks, with the selection agents' ability range and the range Aim-Higher targets"></svg>
+  <p class="readout" id="irt-readout"></p>
+  <p class="note">Try it: switch methods to see which 2 tasks each one picks (thick solid lines). Then move the new agent's ability to the right. Above about 1.6, the tasks from standard IRT become so easy that their information drops toward 0. This is why standard IRT breaks in section 7.2. The task parameters are made up for this demo.</p>
+</div>
+
+<h3>Adaptive testing</h3>
+<p>Fluid Benchmarking and Agent Psychometrics also show a different approach: <strong>each test agent gets its own tasks instead of a fixed subset</strong>. Start with a guess of the agent's ability. Give it the unused task with the most information at that ability, update the estimate, and repeat until it has done k tasks. Then rank the agents by estimated ability θ (MAP). Task parameters still come from the selection agents. We implemented this for comparison with two starting points: the selection agents' average ability, and the strongest one's.</p>
+
+<h3>Other methods we compare with (baselines)</h3>
+<ul>
+  <li><strong>Random</strong>: pick k tasks at random. Other methods are compared with this one.</li>
+  <li><strong>Stratified</strong>: sort tasks by the selection agents' pass rate, cut them into k groups and draw one from each, so the mix of easy and hard tasks stays similar.</li>
+  <li><strong>Pass-rate band</strong>: pick tasks that 30–70% of selection agents solve (Ndzomga's rule). To compare methods at the same k, we add the closest tasks if there are too few.</li>
+  <li><strong>tinyBenchmarks</strong>: anchor points (group the tasks, keep one per group and weight it by group size) and gp-IRT (combine the subset score with an IRT prediction). Our version matches the paper on its own MMLU data.</li>
+</ul>
+
+<h3>Expiry alarm</h3>
+<p>This keeps a frozen subset fresh without rerunning the full benchmark. It only needs the new agents' results <strong>on the subset</strong>. A task is "dead" if the new agents solve it at least 90% of the time (used up) or never (out of reach). Each dead task is replaced with a random task from outside the subset.</p>
+
+<!-- ============================== 5 ============================== -->
+<h2 id="data"><span class="num">5</span>Data: 7 agent benchmarks, plus MMLU as a check</h2>
+<p>We need each agent's result on each task, plus dates for the agents. This is the cleaned data:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Benchmark</th><th class="num">Agents</th><th class="num">Tasks</th><th class="num">Trials per task</th><th>Date used</th><th>Time span</th><th class="num">Best / median</th></tr></thead>
+  <tbody>
+    <tr><td>SWE-bench Verified</td><td class="num">173</td><td class="num">500</td><td class="num">1</td><td>submission</td><td>2023-10 to 2026-09</td><td class="num">0.79 / 0.57</td></tr>
+    <tr><td>SWE-bench Lite</td><td class="num">84</td><td class="num">300</td><td class="num">1</td><td>submission</td><td>2023-10 to 2025-09</td><td class="num">0.60 / 0.34</td></tr>
+    <tr><td>Terminal-Bench 2.0</td><td class="num">74</td><td class="num">89</td><td class="num">4.9</td><td>first trial</td><td>2025-11 to 2026-05</td><td class="num">0.90 / 0.67</td></tr>
+    <tr><td>Terminal-Bench 4.1 (highest effort)</td><td class="num">54</td><td class="num">66</td><td class="num">5</td><td>model release</td><td>2026-02 to 2026-11</td><td class="num">0.71 / 0.30</td></tr>
+    <tr><td>METR time horizon 1.0</td><td class="num">31</td><td class="num">157</td><td class="num">7.4</td><td>model release</td><td>2022-03 to 2025-11</td><td class="num">0.85 / 0.72</td></tr>
+    <tr><td>METR time horizon 1.1</td><td class="num">17</td><td class="num">226</td><td class="num">4.9</td><td>model release</td><td>2023-11 to 2026-02</td><td class="num">0.84 / 0.71</td></tr>
+    <tr><td>Multi-SWE-bench</td><td class="num">36</td><td class="num">1,632</td><td class="num">1</td><td>model release</td><td>2024-09 to 2025-04</td><td class="num">0.14 / 0.05</td></tr>
+    <tr><td>MMLU (not agents)</td><td class="num">395</td><td class="num">14,042</td><td class="num">1</td><td>leaderboard order only</td><td>–</td><td class="num">0.79 / 0.58</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><strong>SWE-bench Verified / Lite</strong>: GitHub issues from real Python repos. The agent writes a patch that must pass hidden tests. The data comes from the public <code>SWE-bench/experiments</code> repo; we dropped submissions without per-task results. Verified is close to saturated at the top (its best agent scores 79%).</li>
+  <li><strong>Terminal-Bench 2.0</strong>: tasks in a Linux terminal, such as compiling, debugging, data processing and security. It uses the leaderboard data on Hugging Face, with about 5 trials per task. A trial whose verifier didn't run counts as a failure, as on the leaderboard.</li>
+  <li><strong>Terminal-Bench 4.1</strong>: the Harbor Hub leaderboard, with 66 tasks × 5 trials. The best agent scores 71%, so there is still room to improve. If a model ran at several reasoning efforts, we keep only the highest, so one model doesn't fill the top ranks.</li>
+  <li><strong>METR 1.0 / 1.1</strong>: METR uses these tasks to measure how long a task agents can complete, and it publishes every run. There are few test agents (only 5 on 1.1), so τ is very coarse.</li>
+  <li><strong>Multi-SWE-bench</strong>: 7 languages other than Python, in a grid of 3 scaffolds × 12 models, all run by the benchmark's authors. All the agents are weak (median 5%).</li>
+  <li><strong>MMLU</strong>: four-choice exam questions answered by 395 models from the Open LLM Leaderboard (data released by tinyBenchmarks). We use it to see whether our findings also hold outside agents.</li>
+  <li><strong>Not used</strong>: τ²-bench (about half of its public per-task results are from before a rescoring, so they don't match the leaderboard) and HAL (its traces are 113 GB of encrypted archives).</li>
+</ul>
+
+<!-- ============================== 6 ============================== -->
+<h2 id="pipeline"><span class="num">6</span>How one experiment runs</h2>
+<p>The main experiment is called the core loop (<code>experiments/run_core_loop.py</code>). For each benchmark, it does this:</p>
+<ol class="steps">
+  <li><div><strong>Load the data.</strong> A loader turns the raw files into three tables: agents, tasks and runs. Runs has one row per agent × task × trial, including failures.</div></li>
+  <li><div><strong>Split the agents.</strong> Make selection and test groups with the random, date or weak→strong split.</div></li>
+  <li><div><strong>Fit IRT.</strong> Use only the selection agents' results to fit the 2PL model. This gives each task's a and b, and each selection agent's θ.</div></li>
+  <li><div><strong>Pick tasks.</strong> Each method picks k tasks, once for every k.</div></li>
+  <li><div><strong>Score the test agents.</strong> Their subset score is their average solve rate on the chosen tasks. tinyBenchmarks has its own estimators; adaptive testing runs in a separate script and ranks by ability.</div></li>
+  <li><div><strong>Compare rankings.</strong> Compute Kendall τ between the subset and full rankings, then subtract the random subset's τ from the same repeat.</div></li>
+  <li><div><strong>Repeat 20 times.</strong> Report the mean and 95% bootstrap interval.</div></li>
+</ol>
+<pre><code># simplified pseudocode
+for split in [random, date, weak_to_strong]:
+    for repeat in range(20):
+        selection_agents, test_agents = split_agents(split, repeat)   # date / weak→strong: test group fixed, selection group bootstrapped
+        irt = fit_2pl(results[selection_agents])                      # selection agents only
+        for method in methods:
+            for k in subset_sizes:
+                subset = method.select(irt, k)
+                subset_score = results[test_agents, subset].mean(axis=tasks)
+                full_score   = results[test_agents, all_tasks].mean(axis=tasks)
+                tau[split, repeat, method, k] = kendall_tau_b(subset_score, full_score)
+gap = tau[..., method, k] - tau[..., "random", k]                     # paired within each repeat
+report(mean(gap over repeats), bootstrap_95_interval(gap))</code></pre>
+
+<!-- ============================== 7 ============================== -->
+<h2 id="results"><span class="num">7</span>Results</h2>
+
+<h3 id="r1">7.1 Random splits make subsets look too good</h3>
+<div class="plain">
+  <p class="tag">What "look too good" means</p>
+  <p><strong>The reported score is better than what you get in real use.</strong> It's like a phone advertised with 10 hours of battery life that lasts only 7, because the ad tested it in power-saving mode.</p>
+  <p>Take 25 random tasks from SWE-bench Verified. On the random split, τ = 0.80, or 90 of 100 pairs in the right order. When we use them to rank the newest agents, τ = 0.70, or only 85 pairs.</p>
+  <p><strong>Why can τ be higher on a random split?</strong> The agents it tests can be easier to rank. These scores are made up:</p>
+  <ul>
+    <li>4 agents drawn at random: 20, 45, 60 and 79 points. The closest two are 15 points apart.</li>
+    <li>The 4 newest agents: 74, 76, 77 and 79 points. Neighbours are only 1–2 points apart.</li>
+  </ul>
+  <p>With 25 tasks, one task is worth 4 points, so one or two extra right or wrong answers move a score by 4–8 points. That usually won't flip a 15-point gap, but it can easily flip a gap of 1–2 points.</p>
+</div>
+<p><strong>Question:</strong> if only the split changes, does τ change for the same random subsets?<br><strong>What we did:</strong> we computed τ for the same random subsets on the random and date splits. Random subsets don't use the selection agents at all, so this difference has nothing to do with old task choices going stale.</p>
+<figure>
+<div class="paper"><img src="figures/random_vs_date.svg" alt="Kendall tau of random subsets on the random split and on the date split, for seven benchmarks"></div>
+<figcaption>Gray: random split. Black: date split (tests the newest agents). The numbers on the right are date minus random.</figcaption>
+</figure>
+<p><strong>Result:</strong> τ is clearly lower on the date split for 5 of 7 benchmarks. SWE-bench Verified (k = 25) drops from 0.804 to 0.697, METR 1.0 drops by 0.162 and METR 1.1 by 0.515 (only 5 test agents, so very coarse). The two exceptions, Terminal-Bench 2.0 and Multi-SWE-bench, cover only 6–7 months.<br><strong>Why:</strong> the newest agents can be harder to rank. On 4 of these 5 benchmarks, their scores are also closer together; Terminal-Bench 4.1 is the exception. The noise ceiling drops too, but by less than τ on SWE-bench Verified (−0.05 against −0.107) and METR 1.0 (−0.08 against −0.162).<br><strong>Takeaway:</strong> if you only check a subset on a random split, its τ can be higher than what you get on new agents.</p>
+
+<h3 id="r2">7.2 When new agents are stronger, standard IRT breaks and Aim-Higher often wins</h3>
+<p>Each number is a method's τ minus random's, averaged over the main experiment's k values and 20 repeats. <span class="win">Bold green</span>: the interval is above 0 (a clear win). <span class="lose">Red italics</span>: it is below 0 (a clear loss). Everything else is a tie.</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th class="num" colspan="2">Random split</th><th class="num" colspan="2">Date split</th><th class="num" colspan="2">Weak→strong</th></tr>
+    <tr><th>Benchmark</th><th class="num">Max-Info</th><th class="num">Aim-Higher</th><th class="num">Max-Info</th><th class="num">Aim-Higher</th><th class="num">Max-Info</th><th class="num">Aim-Higher</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>SWE-bench Verified</td><td class="num">+0.006</td><td class="num lose">−0.108</td><td class="num">−0.003</td><td class="num win">+0.025</td><td class="num lose">−0.068</td><td class="num win">+0.135</td></tr>
+    <tr><td>SWE-bench Lite</td><td class="num win">+0.047</td><td class="num lose">−0.167</td><td class="num">−0.004</td><td class="num lose">−0.039</td><td class="num">+0.028</td><td class="num win">+0.108</td></tr>
+    <tr><td>Terminal-Bench 2.0</td><td class="num win">+0.035</td><td class="num lose">−0.057</td><td class="num win">+0.049</td><td class="num win">+0.007</td><td class="num lose">−0.189</td><td class="num win">+0.211</td></tr>
+    <tr><td>Terminal-Bench 4.1</td><td class="num win">+0.017</td><td class="num">−0.015</td><td class="num">+0.001</td><td class="num win">+0.017</td><td class="num lose">−0.180</td><td class="num">+0.020</td></tr>
+    <tr><td>METR 1.0</td><td class="num win">+0.057</td><td class="num">−0.014</td><td class="num">−0.011</td><td class="num win">+0.137</td><td class="num lose">−0.218</td><td class="num win">+0.168</td></tr>
+    <tr><td>METR 1.1</td><td class="num win">+0.132</td><td class="num">+0.075</td><td class="num">−0.065</td><td class="num win">+0.495</td><td class="num">−0.090</td><td class="num win">+0.490</td></tr>
+    <tr><td>Multi-SWE-bench (k = 25–200)</td><td class="num win">+0.223</td><td class="num win">+0.109</td><td class="num">−0.001</td><td class="num win">+0.077</td><td class="num lose">−0.177</td><td class="num lose">−0.172</td></tr>
+    <tr><td><strong>Wins / losses</strong></td><td class="num">6 / 0</td><td class="num">1 / 3</td><td class="num">1 / 0</td><td class="num">6 / 1</td><td class="num">0 / 5</td><td class="num">5 / 1</td></tr>
+  </tbody>
+</table>
+</div>
+<figure>
+<div class="paper"><img src="figures/weak_to_strong_methods.svg" alt="Kendall tau minus random for Aim-Higher and standard IRT on the weak to strong split, with 95% intervals"></div>
+<figcaption>Weak→strong split. Blue circles: Aim-Higher. Orange squares: standard IRT. Horizontal lines: 95% intervals. Vertical line: random.</figcaption>
+</figure>
+<p><strong>How to read the table:</strong></p>
+<ul>
+  <li><strong>On the random split, standard IRT clearly beats random on 6 of 7 benchmarks.</strong> Aim-Higher wins on only 1.</li>
+  <li><strong>On weak→strong, standard IRT clearly loses on 5 of 7</strong> and never wins. It aims at the selection agents' level, which the new agents have passed. On average over the 20 weak→strong repeats, SWE-bench Verified's test agents solve 95% of the 50 tasks it picks, against 72% of 50 random tasks. On METR 1.0 (20 tasks each) it is 99% against 84%. Tasks that nearly everyone solves can't rank agents.</li>
+  <li><strong>On weak→strong, Aim-Higher wins on 5 of 7</strong> (+0.11 to +0.49). It ties on Terminal-Bench 4.1 (but wins at k = 40, +0.081) and loses on Multi-SWE-bench at the small sizes in this table (k = 25–200). <strong>From 300 to 1,000 tasks, it clearly wins there too (see 7.8).</strong> On the date split, it wins on 6 of 7 and loses only on SWE-bench Lite.</li>
+  <li><strong>It comes at a cost.</strong> On the random split, Aim-Higher loses on 3 benchmarks (for example, −0.108 on SWE-bench Verified). When old and new agents are alike, its tasks are too hard for the test agents.</li>
+  <li><strong>The exact target isn't critical.</strong> We set +1 in advance. On weak→strong, +1, +1.5 and +2 do about equally well (+0.133 / +0.136 / +0.131). Aiming exactly at the strongest selection agent (+0) gives only +0.085.</li>
+  <li>The tinyBenchmarks methods only win on the random split (mainly on Multi-SWE-bench and METR), and never on date or weak→strong.</li>
+</ul>
+
+<h3 id="r3">7.3 When Aim-Higher works: the selection agents can't be too weak</h3>
+<p><strong>Question:</strong> Aim-Higher aims just above the strongest selection agent, which only helps if that agent is close to the new ones. What if the selection agents are too weak?<br><strong>What we did:</strong> we kept the weak→strong test agents fixed and cut the other agents into equal-sized bands. Each band took a turn as the selection agents, so only their strength changed.</p>
+<figure>
+<div class="paper"><img src="figures/selection_strength.svg" alt="Share of cells where Aim-Higher is ahead of random, grouped by relative strength"></div>
+<figcaption>Horizontal axis: relative strength = the strongest selection agent's solve rate ÷ the test agents' average solve rate. Bars and labels: share of cells where Aim-Higher is ahead of random (4 benchmarks, 84 cells; a cell is one band at one k).</figcaption>
+</figure>
+<ul>
+  <li>On SWE-bench Verified (k = 50, with 5% of the agents per band), going from the weakest band to the strongest raises Aim-Higher minus random from −0.330 to +0.139. The test agents' solve rate on its tasks falls from 91% to 59% (random tasks: 72%). If the selection agents are too weak, even Aim-Higher picks tasks that almost all the new agents can solve.</li>
+  <li>Across the 4 benchmarks, Aim-Higher is ahead in only 19% of cells when relative strength is below 0.7. It is ahead in 93% of cells from 0.7 to 0.8, 86% from 0.8 to 0.9, and 100% at 0.9 or above. The main weak→strong experiments are at 0.84–0.97.</li>
+  <li><strong>Rule of thumb:</strong> use Aim-Higher if the strongest selection agent reaches about 70–80% of the new agents' level or more. If it is far below that, use random. This is not a guarantee, and it comes from only these 4 benchmarks. Terminal-Bench 4.1 shows no trend, and in this test (k = 25–100) the trend is reversed on Multi-SWE-bench (see below).</li>
+</ul>
+
+<h3 id="r4">7.4 Two counterexamples</h3>
+<div class="plain">
+  <p class="tag">The simple version</p>
+  <p>Aim-Higher uses IRT's difficulty estimates to aim. <strong>If those estimates are misleading, it can aim at the wrong tasks.</strong> That seems to be a large part of what goes wrong here:</p>
+  <ul>
+    <li><strong>Multi-SWE-bench (the multi-language version of SWE-bench), with small subsets:</strong> the agents solve almost nothing. If no selection agent solves a task, IRT only knows it is harder than they can handle, not by how much. A task's difficulty may also depend on the scaffold, but IRT assumes it is the same for everyone.</li>
+    <li><strong>MMLU (four-choice questions in 57 subjects, not an agent benchmark):</strong> on some questions, models do worse than guessing (25%). They may share the same wrong answer, or the answer key may be wrong. IRT treats these as the hardest questions, so Aim-Higher can pick them. But a question that tricks everyone doesn't show which model is stronger, so it doesn't help with ranking.</li>
+  </ul>
+</div>
+<p>Here are the details.</p>
+<p><strong>Counterexample 1: small subsets of Multi-SWE-bench (a scaffold grid).</strong> Here the strength trend is reversed, so weak selection agents alone don't explain the loss. Each band has only 3–4 agents, so this test is also coarse. The data is a grid of 3 scaffolds × 12 models. One scaffold can make a whole group of agents do better or worse, but our IRT model has only one ability per agent and can't see this. As a check, we removed each scaffold's overall offset, which closed 35–100% of Aim-Higher's gap to random. Random groups of the same size didn't do this. The check uses all the test agents' results, so it helps explain the problem but can't be used as a method. On average, the selection agents solve only 3.5% of all tasks. In a random set of 50, none of them solves 86% of the tasks. At k = 25–100, the safest choice is <strong>a random pick from the tasks that at least one selection agent solved</strong> (τ = 0.49–0.60, against 0.16–0.28 for Aim-Higher). With many more tasks the result reverses, and we haven't tested why (see 7.8).</p>
+<p><strong>Counterexample 2: MMLU ("trap" questions).</strong> Aim-Higher loses to random on all three splits (−0.59 random / −0.18 date / −0.29 weak→strong). On a four-choice exam, the questions that look hardest aren't always the ones only strong models can answer. On 21% of MMLU questions, fewer than a quarter of the models are right, which is worse than guessing. The models may share a wrong answer, or the answer key may be wrong. Our 2PL model doesn't allow for a 25% chance of guessing correctly, so it rates these traps as the hardest questions, and Aim-Higher aims at them. Removing questions that fewer than 25% of the selection models answer correctly helps on the date split (−0.18 → +0.02), but makes weak→strong worse (−0.29 → −0.60). To weak models, questions that only strong models can answer also look like guesses. Agent tasks can't be solved by guessing, so this problem shouldn't occur there.</p>
+
+<h3 id="r5">7.5 Compared with adaptive testing</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Method (minus random, mean of 24 cells)</th><th class="num">Random split</th><th class="num">Date split</th><th class="num">Weak→strong</th></tr></thead>
+  <tbody>
+    <tr><td>Aim-Higher (fixed subset, average score)</td><td class="num">−0.025</td><td class="num">+0.090</td><td class="num win">+0.121</td></tr>
+    <tr><td>Aim-Higher (fixed subset, MAP score)</td><td class="num">−0.034</td><td class="num">+0.080</td><td class="num">+0.091</td></tr>
+    <tr><td>Adaptive testing</td><td class="num win">+0.092</td><td class="num">+0.091</td><td class="num">+0.036</td></tr>
+    <tr><td>Adaptive testing, starting from the strongest selection agent</td><td class="num">+0.087</td><td class="num win">+0.094</td><td class="num">+0.072</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">A cell is one benchmark at one k. Green marks the highest value in each column, which is not always a clear win.</p>
+<ul>
+  <li>Adaptive testing changes both how tasks are picked and how agents are scored (MAP ability instead of the average score). So we also scored Aim-Higher's subsets with MAP, to compare only how the tasks are picked. The counts below compare adaptive testing with that version.</li>
+  <li><strong>When old and new agents are similar (random split):</strong> adaptive testing is clearly better. It beats MAP-scored Aim-Higher in 23 of 24 cells and never loses.</li>
+  <li><strong>Date split:</strong> there is no clear overall winner.</li>
+  <li><strong>Weak→strong:</strong> Aim-Higher is better. Adaptive testing loses in 12 of 24 cells and wins in none. One likely reason is that adaptive testing can only use tasks whose parameters were fitted on the selection agents. Above their level, the parameters are unreliable and there aren't enough hard tasks. It aims for a 50% chance of success, but the test agents solved 65% of their tasks. We also tried aiming one standard deviation higher at each step. This gave harder tasks, but it still did worse than the fixed subset (+0.053). When each agent does different tasks, the scores can only be compared through these unreliable parameters. With a fixed subset, everyone does the same tasks, so the average score needs no parameters.</li>
+</ul>
+
+<h3 id="r6">7.6 Over time: some subsets go stale as useful tasks get used up</h3>
+<p><strong>What we did:</strong> we froze a subset on a given date. In each later time window, we compared it with a subset picked again just before that window. Both were tested on the new agents in that window.</p>
+<ul>
+  <li>For SWE-bench Verified, frozen on 2024-12-31, the frozen subset's gap to the re-picked one after 3 / 6 / 9 / 12 months is −0.023 / −0.011 / −0.037 / −0.054 (averaged over methods). It is clearly below 0 only at 9 and 12 months.</li>
+  <li>In the trend we fitted on SWE-bench Verified, it takes about 5 months (pass-rate band), 7 months (anchor IRT) or 8 months (standard IRT, the least certain) to fall 0.05 behind. Aim-Higher and stratified show no such decline. Other benchmarks have too few agents per window to show a clear trend.</li>
+</ul>
+<figure>
+<div class="paper"><img src="figures/used_up_share.svg" alt="Share of a frozen subset's tasks that later agents solve at least 90% of the time, in the first and last time windows"></div>
+<figcaption>Share of tasks in SWE-bench Verified subsets frozen at the end of 2024 that later agents solve at least 90% of the time ("used up").</figcaption>
+</figure>
+<p><strong>Why subsets go stale:</strong> in the first window, 33% of standard IRT's 25 tasks are already used up. A year later it is 74%. For the full benchmark, it only goes from 28% to 49%. On METR 1.0, standard IRT's share goes from 74% to 94%. <strong>The tasks that were most useful when the subset was frozen tend to be the first ones new agents solve.</strong> Aim-Higher's tasks start near 0% and reach 24% after a year.</p>
+<div class="plain">
+  <p class="tag">Why Aim-Higher stays fresh in our SWE-bench Verified tests</p>
+  <p>Think of the exam again. Last year's <strong>medium questions</strong> are now easy for everyone. Last year's <strong>hard questions</strong> are now medium.</p>
+  <ul>
+    <li><strong>Standard IRT</strong> picks tasks that about half of the agents could solve at the time. As agents improve, these are the first tasks they all learn to solve. A task everyone solves can't rank agents, so the useful part of the subset keeps shrinking.</li>
+    <li><strong>Aim-Higher</strong> picks tasks useful for agents at the level of the strongest old agent and a bit above. As agents improve, these move into the range where some agents succeed and others fail.</li>
+  </ul>
+  <p>A subset going stale is closely tied to the new agents being stronger: over time, agents usually improve.</p>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Expiry alarm test (9 staleness experiments)</th><th class="num">Dead tasks</th><th class="num">Replace dead tasks</th><th class="num">Replace any tasks (same number)</th><th class="num">Re-pick the whole subset</th></tr></thead>
+  <tbody>
+    <tr><td>Standard IRT</td><td class="num">24%</td><td class="num">+0.034</td><td class="num">+0.024</td><td class="num">+0.045</td></tr>
+    <tr><td>Pass-rate band</td><td class="num">25%</td><td class="num">+0.040</td><td class="num">+0.033</td><td class="num">+0.062</td></tr>
+    <tr><td>Random</td><td class="num">35%</td><td class="num">+0.022</td><td class="num">0.000</td><td class="num">0</td></tr>
+    <tr><td>Stratified</td><td class="num">37%</td><td class="num">+0.022</td><td class="num">+0.002</td><td class="num">+0.004</td></tr>
+    <tr><td>Aim-Higher</td><td class="num">9%</td><td class="num">+0.003</td><td class="num">−0.002</td><td class="num">−0.018</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">The last three columns show the change in τ compared with the frozen subset.</p>
+<ul>
+  <li>For the two methods in this table that go stale, replacing only the dead tasks recovers about 3/4 of the gain from re-picking everything (standard IRT, 0.034 / 0.045) and 2/3 (pass-rate band). It only needs the new agents' results on the subset.</li>
+  <li>Replacing the tasks the alarm flags works better than replacing the same number of random tasks (in 8–9 of 9 experiments for each method). For these two methods, even random replacement gives about half of the gain from re-picking everything, because it makes the subset more like a random one.</li>
+  <li>Removing dead tasks without replacing them always made things worse: fewer tasks means more noise.</li>
+  <li><strong>When should you re-pick the whole subset?</strong> The calendar is the simplest guide. For these two methods, the gain from re-picking grows with the subset's age (Spearman 0.65–0.70). Once we account for age, the share of dead tasks showed no clear extra signal. We only have 16 data points, mostly from SWE-bench, so a moderate effect is still possible.</li>
+</ul>
+
+<h3 id="r7">7.7 Cost: cut repeat runs before you cut tasks</h3>
+<ul>
+  <li>If a benchmark runs each task several times (Terminal-Bench, METR), <strong>run every task once</strong>. On the date split, this beat the best subset we ran at the same or lower cost. It was ahead by 0.05–0.12 τ when the subset kept all its trials, and by 0.025–0.05 when the subset could cut trials too. For example, on Terminal-Bench 2.0, one trial of every task costs 19% of the full price and gives τ = 0.914. The best subset with all its trials costs 13% and gives τ = 0.865. To catch up, a subset costs about 3 times as much with all its trials, or 1.2–3 times as much if it can cut trials. There is one exception: on METR 1.0's random split, one cheaper subset has about the same τ.</li>
+  <li>Aim-Higher picks hard tasks, and hard tasks cost more to run. At the same size, its subsets cost 1.4–1.8 times as much on SWE-bench and 3.6–4.2 times as much on METR.</li>
+  <li>If each task already runs only once (SWE-bench), there are no repeat runs to cut, so a smaller task set is the way to save.</li>
+</ul>
+
+<h3 id="r-size">7.8 How many tasks are enough? <span class="chip">New</span></h3>
+<p>The methods above decide <em>which</em> k tasks to keep, but not how big k should be. That was still an open question. <strong>Short answer: no k works for every benchmark.</strong></p>
+<div class="plain">
+  <p class="tag">What "enough" means</p>
+  <p>A short quiz ranks students partly by luck. More questions usually make the ranking more reliable, but each one costs money. We want the smallest quiz we can trust.</p>
+  <p>Say our target is τ ≥ 0.8, or 90 of 100 pairs in the right order (ignoring ties). <strong>These numbers are made up:</strong></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tasks (k)</th><th class="num">10</th><th class="num">20</th><th class="num">30</th><th class="num">40</th><th class="num">50</th></tr></thead>
+    <tbody>
+      <tr><td>Mean τ</td><td class="num">0.71</td><td class="num">0.82</td><td class="num">0.78</td><td class="num">0.84</td><td class="num">0.88</td></tr>
+    </tbody>
+  </table></div>
+  <p>20 tasks reach 0.8, but 30 tasks fall below it, so 20 may just have been lucky. From 40 tasks on, τ stays at 0.8 or higher. The answer is <strong>40</strong>.</p>
+</div>
+<p><strong>Our rule:</strong> k is <em>enough</em> if the mean τ over 20 repeats reaches the target at that size <strong>and at every larger size we ran</strong>.<br><strong>What we did:</strong> we ran random, standard IRT and Aim-Higher at up to 23 sizes, from 5 to 1,500 tasks (as far as each benchmark allows).</p>
+
+<h4>Result 1: the answer differs a lot between benchmarks</h4>
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 700 326" role="img" aria-label="Share of tasks needed for a mean tau of at least 0.8, random against Aim-Higher, for seven benchmarks on the date and weak to strong splits. The table below has the same numbers.">
+  <circle cx="168" cy="16" r="6" fill="none" stroke="var(--random)" stroke-width="2.5"/><text class="sub" x="180" y="20">Random</text>
+  <circle cx="248" cy="16" r="5" fill="var(--ours)"/><text class="sub" x="260" y="20">Aim-Higher</text>
+  <text class="lbl" x="160" y="50">Date split</text>
+  <line class="axis" x1="160.0" y1="64" x2="160.0" y2="280"/>
+  <text class="sub" x="160.0" y="298" text-anchor="middle">0%</text>
+  <line class="axis" x1="218.8" y1="64" x2="218.8" y2="280"/>
+  <text class="sub" x="218.8" y="298" text-anchor="middle">25%</text>
+  <line class="axis" x1="277.5" y1="64" x2="277.5" y2="280"/>
+  <text class="sub" x="277.5" y="298" text-anchor="middle">50%</text>
+  <line class="axis" x1="336.2" y1="64" x2="336.2" y2="280"/>
+  <text class="sub" x="336.2" y="298" text-anchor="middle">75%</text>
+  <line class="axis" x1="395.0" y1="64" x2="395.0" y2="280"/>
+  <text class="sub" x="395.0" y="298" text-anchor="middle">100%</text>
+  <text class="lbl" x="445" y="50">Weak→strong</text>
+  <line class="axis" x1="445.0" y1="64" x2="445.0" y2="280"/>
+  <text class="sub" x="445.0" y="298" text-anchor="middle">0%</text>
+  <line class="axis" x1="503.8" y1="64" x2="503.8" y2="280"/>
+  <text class="sub" x="503.8" y="298" text-anchor="middle">25%</text>
+  <line class="axis" x1="562.5" y1="64" x2="562.5" y2="280"/>
+  <text class="sub" x="562.5" y="298" text-anchor="middle">50%</text>
+  <line class="axis" x1="621.2" y1="64" x2="621.2" y2="280"/>
+  <text class="sub" x="621.2" y="298" text-anchor="middle">75%</text>
+  <line class="axis" x1="680.0" y1="64" x2="680.0" y2="280"/>
+  <text class="sub" x="680.0" y="298" text-anchor="middle">100%</text>
+  <text class="sub" x="4" y="82">SWE-bench Verified</text>
+  <g><title>SWE-bench Verified, Date split: random 75 tasks, Aim-Higher 50 of 500</title><rect x="160" y="65" width="235" height="26" fill="transparent"/><line x1="195.2" y1="78" x2="183.5" y2="78" stroke="var(--faint)" stroke-width="2"/><circle cx="195.2" cy="78" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="183.5" cy="78" r="5" fill="var(--ours)"/></g>
+  <g><title>SWE-bench Verified, Weak→strong: random 250 tasks, Aim-Higher 150 of 500</title><rect x="445" y="65" width="235" height="26" fill="transparent"/><line x1="562.5" y1="78" x2="515.5" y2="78" stroke="var(--faint)" stroke-width="2"/><circle cx="562.5" cy="78" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="515.5" cy="78" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="112">SWE-bench Lite</text>
+  <g><title>SWE-bench Lite, Date split: random 60 tasks, Aim-Higher 100 of 300</title><rect x="160" y="95" width="235" height="26" fill="transparent"/><line x1="207.0" y1="108" x2="238.3" y2="108" stroke="var(--faint)" stroke-width="2"/><circle cx="207.0" cy="108" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="238.3" cy="108" r="5" fill="var(--ours)"/></g>
+  <g><title>SWE-bench Lite, Weak→strong: random 150 tasks, Aim-Higher 100 of 300</title><rect x="445" y="95" width="235" height="26" fill="transparent"/><line x1="562.5" y1="108" x2="523.3" y2="108" stroke="var(--faint)" stroke-width="2"/><circle cx="562.5" cy="108" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="523.3" cy="108" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="142">Terminal-Bench 2.0</text>
+  <g><title>Terminal-Bench 2.0, Date split: random 15 tasks, Aim-Higher 15 of 89</title><rect x="160" y="125" width="235" height="26" fill="transparent"/><line x1="199.6" y1="138" x2="199.6" y2="138" stroke="var(--faint)" stroke-width="2"/><circle cx="199.6" cy="138" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="199.6" cy="138" r="5" fill="var(--ours)"/></g>
+  <g><title>Terminal-Bench 2.0, Weak→strong: random 75 tasks, Aim-Higher 40 of 89</title><rect x="445" y="125" width="235" height="26" fill="transparent"/><line x1="643.0" y1="138" x2="550.6" y2="138" stroke="var(--faint)" stroke-width="2"/><circle cx="643.0" cy="138" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="550.6" cy="138" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="172">Terminal-Bench 4.1</text>
+  <g><title>Terminal-Bench 4.1, Date split: random 10 tasks, Aim-Higher 10 of 66</title><rect x="160" y="155" width="235" height="26" fill="transparent"/><line x1="195.6" y1="168" x2="195.6" y2="168" stroke="var(--faint)" stroke-width="2"/><circle cx="195.6" cy="168" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="195.6" cy="168" r="5" fill="var(--ours)"/></g>
+  <g><title>Terminal-Bench 4.1, Weak→strong: random 50 tasks, Aim-Higher 40 of 66</title><rect x="445" y="155" width="235" height="26" fill="transparent"/><line x1="623.0" y1="168" x2="587.4" y2="168" stroke="var(--faint)" stroke-width="2"/><circle cx="623.0" cy="168" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="587.4" cy="168" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="202">METR 1.0</text>
+  <g><title>METR 1.0, Date split: random 40 tasks, Aim-Higher 10 of 157</title><rect x="160" y="185" width="235" height="26" fill="transparent"/><line x1="219.9" y1="198" x2="175.0" y2="198" stroke="var(--faint)" stroke-width="2"/><circle cx="219.9" cy="198" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="175.0" cy="198" r="5" fill="var(--ours)"/></g>
+  <g><title>METR 1.0, Weak→strong: random 100 tasks, Aim-Higher 100 of 157</title><rect x="445" y="185" width="235" height="26" fill="transparent"/><line x1="594.7" y1="198" x2="594.7" y2="198" stroke="var(--faint)" stroke-width="2"/><circle cx="594.7" cy="198" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="594.7" cy="198" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="232">METR 1.1</text>
+  <g><title>METR 1.1, Date split: random 125 tasks, Aim-Higher 15 of 226</title><rect x="160" y="215" width="235" height="26" fill="transparent"/><line x1="290.0" y1="228" x2="175.6" y2="228" stroke="var(--faint)" stroke-width="2"/><circle cx="290.0" cy="228" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="175.6" cy="228" r="5" fill="var(--ours)"/></g>
+  <g><title>METR 1.1, Weak→strong: random 125 tasks, Aim-Higher 10 of 226</title><rect x="445" y="215" width="235" height="26" fill="transparent"/><line x1="575.0" y1="228" x2="455.4" y2="228" stroke="var(--faint)" stroke-width="2"/><circle cx="575.0" cy="228" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="455.4" cy="228" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="4" y="262">Multi-SWE-bench</text>
+  <g><title>Multi-SWE-bench, Date split: random 300 tasks, Aim-Higher 250 of 1,632</title><rect x="160" y="245" width="235" height="26" fill="transparent"/><line x1="203.2" y1="258" x2="196.0" y2="258" stroke="var(--faint)" stroke-width="2"/><circle cx="203.2" cy="258" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="196.0" cy="258" r="5" fill="var(--ours)"/></g>
+  <g><title>Multi-SWE-bench, Weak→strong: random 650 tasks, Aim-Higher 300 of 1,632</title><rect x="445" y="245" width="235" height="26" fill="transparent"/><line x1="538.6" y1="258" x2="488.2" y2="258" stroke="var(--faint)" stroke-width="2"/><circle cx="538.6" cy="258" r="7" fill="var(--surface)" stroke="var(--random)" stroke-width="2.5"/><circle cx="488.2" cy="258" r="5" fill="var(--ours)"/></g>
+  <text class="sub" x="160" y="320">Share of the benchmark's tasks</text>
+</svg>
+</div>
+<figcaption>Share of each benchmark's tasks needed for a mean τ ≥ 0.8. Further left is cheaper. The table below gives the exact numbers. All of them use the test agents' results, so <strong>we only know them in hindsight</strong>.</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th class="num"></th><th class="num" colspan="2">Date split</th><th class="num" colspan="2">Weak→strong</th></tr>
+    <tr><th>Tasks needed for τ ≥ 0.8</th><th class="num">All tasks</th><th class="num">Random</th><th class="num">Aim-Higher</th><th class="num">Random</th><th class="num">Aim-Higher</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>SWE-bench Verified</td><td class="num">500</td><td class="num">75 (15%)</td><td class="num">50 (10%)</td><td class="num">250 (50%)</td><td class="num">150 (30%)</td></tr>
+    <tr><td>SWE-bench Lite</td><td class="num">300</td><td class="num">60 (20%)</td><td class="num">100 (33%)</td><td class="num">150 (50%)</td><td class="num">100 (33%)</td></tr>
+    <tr><td>Terminal-Bench 2.0</td><td class="num">89</td><td class="num">15 (17%)</td><td class="num">15 (17%)</td><td class="num">75 (84%)</td><td class="num">40 (45%)</td></tr>
+    <tr><td>Terminal-Bench 4.1</td><td class="num">66</td><td class="num">10 (15%)</td><td class="num">10 (15%)</td><td class="num">50 (76%)</td><td class="num">40 (61%)</td></tr>
+    <tr><td>METR 1.0</td><td class="num">157</td><td class="num">40 (25%)</td><td class="num">10 (6%)</td><td class="num">100 (64%)</td><td class="num">100 (64%)</td></tr>
+    <tr><td>METR 1.1</td><td class="num">226</td><td class="num">125 (55%)</td><td class="num">15 (7%)</td><td class="num">125 (55%)</td><td class="num">10 (4%)</td></tr>
+    <tr><td>Multi-SWE-bench</td><td class="num">1,632</td><td class="num">300 (18%)</td><td class="num">250 (15%)</td><td class="num">650 (40%)</td><td class="num">300 (18%)</td></tr>
+    <tr><td><strong>Median share (range)</strong></td><td class="num">–</td><td class="num"><strong>18%</strong> (15–55%)</td><td class="num"><strong>15%</strong> (6–33%)</td><td class="num"><strong>55%</strong> (40–84%)</td><td class="num"><strong>33%</strong> (4–64%)</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><strong>τ mostly rises gradually</strong> as we add tasks. There is no turning point that all the benchmarks share, so there is no common sweet spot.</li>
+  <li><strong>The type of shift matters.</strong> With Aim-Higher, the median is 15% of the tasks on the date split and 33% on weak→strong. For standard IRT, it is 15% (8–66%) and 67% (18–100%). Here 100% means that no smaller size we ran was enough.</li>
+  <li><strong>The target matters too.</strong> For τ ≥ 0.9 on the date split, the median rises to 40% with Aim-Higher and 50% with random. On weak→strong, 0.9 isn't a sensible target for both SWE-benches and both Terminal-Benches. It is above the 97.5th percentile of τ when we resample the full benchmark's own tasks (0.80–0.88).</li>
+  <li><strong>When old and new agents are alike (random split), Aim-Higher needs more tasks:</strong> a median of 23%, against 13% for random and 5% for standard IRT. This matches its cost in 7.2.</li>
+</ul>
+
+<h4>Result 2: old agents can give a first guess, but not a safe answer</h4>
+<p>When you choose k, you don't have the new agents' results yet. Can the old agents tell you how many tasks you need? We tried a <strong>rehearsal</strong>. It is like a practice exam with last year's students before the real one:</p>
+<ol class="steps">
+  <li><div>Take only the selection agents and split them by date again.</div></li>
+  <li><div>Use the older ones to pick tasks. The newest 30–38% play the new agents.</div></li>
+  <li><div>Choose the smallest k that is enough in this rehearsal.</div></li>
+  <li><div>Check that k on the real test agents.</div></li>
+</ol>
+<p>On the date split with a target of τ ≥ 0.8:</p>
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th class="num" colspan="2">Aim-Higher</th><th class="num" colspan="2">Random</th></tr>
+    <tr><th>How k is chosen</th><th class="num">Enough on</th><th class="num">Median size</th><th class="num">Enough on</th><th class="num">Median size</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rehearsal</td><td class="num">4 of 7</td><td class="num">15%</td><td class="num">6 of 7</td><td class="num">31%</td></tr>
+    <tr><td>Double the rehearsal's k*</td><td class="num">6 of 7, plus 1 full benchmark</td><td class="num">30%</td><td class="num">6 of 7, plus 1 full benchmark</td><td class="num">61%</td></tr>
+    <tr><td>No rehearsal, about half of the tasks (50–64%)*</td><td class="num">7 of 7</td><td class="num">56%</td><td class="num">7 of 7</td><td class="num">56%</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">* We added these two rules after seeing the results, so they <strong>haven't been checked on new data</strong>. The doubled k is rounded up to the next size we ran. "1 full benchmark" is METR 1.1, where doubling means running every task. "About half" is the first size we ran that has at least half of the tasks.</p>
+<ul>
+  <li><strong>A rehearsal is only a first guess. It can be too small or too big.</strong> With Aim-Higher, it was too small on both SWE-benches and Multi-SWE-bench (τ = 0.74–0.75). On METR 1.1 it chose 125 tasks when 15 were enough. Rehearsing the choice of method as well didn't help (also 4 of 7).</li>
+  <li><strong>About half of the tasks was the most reliable choice for Aim-Higher here.</strong> It was enough on all 7 benchmarks on both the date and weak→strong splits. Random subsets of that size were enough on 7 and 5 benchmarks, and standard IRT on 6 and 2. On the random split, Aim-Higher was enough on 6 of 7; random and standard IRT were enough on all 7.</li>
+  <li><strong>These are averages over 20 repeats, so one subset can still miss.</strong> On average across benchmarks, a single Aim-Higher subset reached 0.8 in 53% of repeats with the rehearsal's k on the date split. With about half of the tasks, it did so in 99% of repeats on the date split and 91% on weak→strong, but only 60% on Terminal-Bench 4.1's weak→strong split.</li>
+  <li><strong>Doubling isn't always safe.</strong> For τ ≥ 0.9 on the date split, Aim-Higher got 2 subsets that were enough, 4 full benchmarks and 1 miss.</li>
+</ul>
+
+<h4>Result 3: Multi-SWE-bench is a counterexample only for small subsets</h4>
+<p>On its weak→strong split, we compared Aim-Higher with random at each k:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tasks (k)</th><th>Aim-Higher against random</th></tr></thead>
+  <tbody>
+    <tr><td>5–30</td><td>no clear difference</td></tr>
+    <tr><td>40–150</td><td class="lose">clearly worse (−0.196 to −0.270)</td></tr>
+    <tr><td>200 and 250</td><td>no clear difference</td></tr>
+    <tr><td>300–1,000</td><td class="win">clearly better (+0.171 at 300, shrinking to +0.028 at 1,000)</td></tr>
+    <tr><td>1,250</td><td>no clear difference</td></tr>
+    <tr><td>1,500</td><td class="win">slightly but clearly better (+0.020)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>We haven't tested why the result reverses. This counterexample only holds for <strong>small subsets</strong>.</p>
+
+<h4>Why not use the noise ceiling to choose k?</h4>
+<p>For random subsets, the answer mostly follows from the math. A random subset with about half of the tasks varies around the full score about as much as a bootstrap sample of all the tasks does. The formula is (S²/k)(1 − k/N) = S²/N at k = N/2, where N is the number of tasks and S² is how much the task results vary. So "you need about half of the tasks" would mostly describe how the ceiling is defined, not tell us something new. We dropped this target after the first results. This is a separate point from the "about half" rule above, which we checked directly against τ ≥ 0.8.</p>
+
+<h4>How do other papers choose k?</h4>
+<ul>
+  <li><strong>tinyBenchmarks</strong> uses 100 items per scenario.</li>
+  <li><strong>Ndzomga</strong> keeps tasks with a 30–70% pass rate, so that range decides how many remain. In its date-based test, tasks are picked again from all earlier agents before each new agent. The number of tasks comes from older agents, but it isn't chosen to reach a target τ.</li>
+  <li><strong>Fluid Benchmarking</strong> reports fixed sizes. On one model and one benchmark, it also shows a stopping rule: stop when the ability estimate's standard error is smaller than the average ability gap between models next to each other in the ranking.</li>
+  <li><strong>Yauney et al. (ICLR 2026)</strong> find that it often takes as many as 250 examples to rank similar models consistently. At that point, random sampling is competitive with existing methods.</li>
+</ul>
+<p>In what we read, no paper chooses k to reach a target τ on older agents and then checks that k on newer ones. But we read only parts of some papers and couldn't read the full text of three others, so <strong>we don't claim to be the first</strong>.</p>
+
+<div class="answer">
+  <h3>In short</h3>
+  <p>There is no single number. It depends on the benchmark, how different the new agents are, and how accurate you need the ranking to be. In our tests, Aim-Higher with about half of the tasks reached τ ≥ 0.8 on average on all 7 benchmarks under both shifts, but we chose that rule after seeing the results. If you need fewer tasks, a rehearsal on old agents can give you a first guess, but it may be too small. And if each task runs several times, first try running every task once.</p>
+</div>
+<p class="note"><strong>Limits:</strong> METR 1.1 has only 5 test agents, only 4 play the new agents in its rehearsal, and its date and weak→strong splits contain the same agents. Without METR 1.1 (date split, τ ≥ 0.8, Aim-Higher), the rehearsal is enough on 3 of 6 benchmarks and the doubled k on 6 of 6. The date and weak→strong splits share many test agents, so they aren't independent checks. We set the sizes, targets and rehearsal before running the new sizes, but after seeing the main results. After the first new results, we also made the check of the rehearsal's k stricter: it must now hold at every larger size too. We didn't run a rehearsal on the random split as a control, so we can't say it misses just because the agents changed.</p>
+
+<h3 id="r8">7.9 The full benchmark can stop separating top agents too</h3>
+<p>Among SWE-bench Verified's top 10 agents, there are 45 pairs. In 2024-06, the score gap was larger than the noise from resampling tasks for 39 pairs. By 2026-09, it was only 2. This is partly because there are more agents and the top 10 are closer together. The rest is real saturation. When each task runs once, 58–67% of the variance in a top-10 pair's score gap is run-to-run luck: the same agent can get a different result on the same task. With 4–8 trials, this falls to 22–28%. If the full benchmark can't separate two agents, we can't expect a subset to do it.</p>
+
+<!-- ============================== 8 ============================== -->
+<h2 id="contrib"><span class="num">8</span>Our contributions and practical advice</h2>
+<h3>Contributions (as in the report's Introduction)</h3>
+<ol>
+  <li><strong>A way to test subsets when agents change:</strong> date and weak→strong splits, comparisons with random subsets on the same split and repeat, and a noise ceiling for the full benchmark. We use 7 public agent benchmarks.</li>
+  <li><strong>Evidence</strong> that random splits overstate how well subsets rank new agents, even for random subsets.</li>
+  <li><strong>Aim-Higher:</strong> a one-line change to where IRT aims. On weak→strong, it beats random on 5 of 7 benchmarks, while standard IRT falls below random on 5 of 7. We also show how strong the selection agents need to be, and analyze two failures: small subsets of a scaffold grid and multiple-choice traps.</li>
+  <li><strong>A test of how many tasks are enough,</strong> and whether old agents can tell us. No size fits every benchmark. For Aim-Higher (date split, τ ≥ 0.8), the rehearsal chose too few tasks on 3 of 7 benchmarks.</li>
+  <li><strong>A comparison with adaptive testing:</strong> it does better when old and new agents are similar, while a fixed Aim-Higher subset does better on weak→strong.</li>
+  <li><strong>How subsets age on SWE-bench Verified:</strong> slowly, with useful tasks used up first. The expiry alarm recovers most of the gain from re-picking without rerunning the full benchmark. If a benchmark runs each task several times, cut trials before tasks.</li>
+</ol>
+<h3>Practical advice (the six points in the report; the poster has a shorter version)</h3>
+<div class="rule"><span class="n">1</span><div>Check subsets on a split where the agents change (such as the date split), and report the noise ceiling next to τ.</div></div>
+<div class="rule"><span class="n">2</span><div>If a benchmark runs each task several times, run every task once before you cut any tasks.</div></div>
+<div class="rule"><span class="n">3</span><div>If each task runs once, use Aim-Higher when the strongest selection agent reaches about 70–80% of the new agents' level or more. You can estimate this by first testing a few new agents. If it is far below that, random is as good or better. On a scaffold grid where the selection agents solve very few tasks, a random pick from the tasks they solved was the safest at k = 25–100.</div></div>
+<div class="rule"><span class="n">4</span><div>Choose k for a target τ, not by habit. Use a rehearsal on old agents only as a first guess. Aim-Higher with about half of the tasks (50–64%) reached a mean τ ≥ 0.8 on all 7 benchmarks under both shifts, but we chose this rule after seeing the results.</div></div>
+<div class="rule"><span class="n">5</span><div>Use adaptive testing when the new agents are similar to the agents used to fit the task parameters.</div></div>
+<div class="rule"><span class="n">6</span><div>Re-pick frozen standard-IRT and pass-rate-band subsets every 5–8 months (measured on SWE-bench). In between, run the expiry alarm on each new group of agents.</div></div>
+
+<!-- ============================== 9 ============================== -->
+<h2 id="faq"><span class="num">9</span>Common questions</h2>
+<div class="qa"><p class="q">Does the method choose k, or do we?</p><p>We do. A method ranks or picks tasks for the k we give it. We usually set k from the budget. Section 7.8 tests how large k needs to be for a target τ, and whether old agents can help us choose it.</p></div>
+<div class="qa"><p class="q">In adaptive testing, how do we know how hard each task is?</p><p>We fit difficulty b and discrimination a with IRT on the selection agents' results. Tasks that many of them solve get a low b, and tasks that few solve get a high b. When we test a new agent, these numbers stay fixed, and only the estimate of its ability changes. So the task parameters are only as good as the selection agents' data. Above the strongest selection agent's level, they are unreliable.</p></div>
+<div class="qa"><p class="q">If no selection agent solved a task, would 3PL help?</p><p>No. 3PL adds a minimum chance of success, c, to account for lucky guesses, which is relevant to MMLU's trap questions. If no selection agent solves a task, the data mainly says that the task is harder than they can handle, not by how much or how well it separates agents. For now, the priors keep these estimates in check, and 3PL has no extra information about this either. We would need stronger selection agents or a way to predict difficulty from the task itself (the idea behind Agent Psychometrics).</p></div>
+<div class="qa"><p class="q">Can we use the weak→strong split in real life?</p><p>No. It sorts agents by the very scores we want to rank, as if we already knew who was stronger. It is a stress test, and we only use it to compare methods with random. The date split is closer to real use.</p></div>
+<div class="qa"><p class="q">Why do we subtract random's τ?</p><p>Some splits are harder than others (see 7.1), so comparing raw τ values mixes up the split and the method. Subtracting random's τ from the same repeat makes it easier to see how well the method picks tasks.</p></div>
+<div class="qa"><p class="q">Did we tune the "+1" in Aim-Higher?</p><p>No. +1 is one standard deviation of the ability prior, and we set it in advance. When we checked later (in the report's appendix), +1 to +2 did about equally well on weak→strong, while +0 was clearly worse. So the main result doesn't depend on exactly +1.</p></div>
+<div class="qa"><p class="q">What should we keep in mind about the intervals?</p><p>On the date and weak→strong splits, the test agents are fixed. The 20 repeats resample the selection agents, and random methods also draw new tasks, so the intervals only apply to these test agents. We made many comparisons and didn't correct for that. METR has few test agents, so its τ values are very coarse.</p></div>
+
+<!-- ============================== 10 ============================== -->
+<h2 id="glossary"><span class="num">10</span>Names we use</h2>
+<p><code>FINDINGS.md</code> and parts of the code still use early code names. Here is what they mean:</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>In the report or this guide</th><th>In the code</th><th>In FINDINGS</th><th>In plain words</th></tr></thead>
+  <tbody>
+    <tr><td>Aim-Higher</td><td><code>irt_frontier</code></td><td>X1</td><td>pick tasks for agents at the level of the strongest old agent and a bit above</td></tr>
+    <tr><td>Max-Info (standard IRT)</td><td><code>irt_max_information</code></td><td>–</td><td>pick tasks that best separate the old agents</td></tr>
+    <tr><td>Pass-rate band</td><td><code>pass_rate_band</code></td><td>–</td><td>pick tasks that 30–70% of the old agents solve</td></tr>
+    <tr><td>Stratified / Random</td><td><code>stratified</code> / <code>random</code></td><td>–</td><td>keep a mix of pass rates / pick at random</td></tr>
+    <tr><td>Anchor points, gp-IRT</td><td><code>anchor_correctness</code>, <code>anchor_irt</code>, <code>*_gp_irt</code></td><td>–</td><td>our version of tinyBenchmarks</td></tr>
+    <tr><td>Adaptive testing</td><td><code>subset_eval/adaptive.py</code></td><td>–</td><td>each agent gets its own tasks</td></tr>
+    <tr><td>Random / date / weak→strong split</td><td><code>random</code> / <code>date</code> / <code>weak_to_strong</code></td><td>the weak→strong experiment is X5</td><td>the three ways to split agents</td></tr>
+    <tr><td>Random splits overstate agreement</td><td><code>run_core_loop.py</code></td><td>C1</td><td>random splits make subsets look too good</td></tr>
+    <tr><td>How many tasks are enough</td><td><code>run_subset_size.py</code>, <code>summarize_subset_size.py</code></td><td>end of §3</td><td>the smallest size that reaches the target τ and stays there</td></tr>
+    <tr><td>Rehearsal</td><td><code>rehearsal</code> stage in <code>run_subset_size.py</code></td><td>end of §3</td><td>a practice run on old agents to choose k</td></tr>
+    <tr><td>Subsets go stale (decay, shelf life)</td><td><code>run_decay.py</code></td><td>C2</td><td>a frozen subset falls behind a newly picked one</td></tr>
+    <tr><td>Full benchmark saturation</td><td><code>run_saturation.py</code></td><td>C3</td><td>even all the tasks can't separate the top agents</td></tr>
+    <tr><td>Model vs scaffold</td><td><code>run_model_vs_scaffold.py</code></td><td>X3</td><td>separate the effects of the model and the scaffold</td></tr>
+    <tr><td>Run-to-run noise</td><td><code>run_noise_split.py</code></td><td>–</td><td>luck when the same task is run again</td></tr>
+    <tr><td>Expiry alarm</td><td><code>subset_eval/alarm.py</code></td><td>–</td><td>find and replace dead tasks</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ============================== 11 ============================== -->
+<h2 id="code"><span class="num">11</span>Code map and how to run it</h2>
+<p>Repo: <a href="https://github.com/HaolingPu/AI_Agent_Final">github.com/HaolingPu/AI_Agent_Final</a> (public; we push straight to main).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Where</th><th>What's there</th></tr></thead>
+  <tbody>
+    <tr><td><code>FINDINGS.md</code></td><td>The main record of our results, with the commands to reproduce them in the last section</td></tr>
+    <tr><td><code>BACKGROUND.md</code></td><td>Concepts and related work</td></tr>
+    <tr><td><code>report/main.tex</code></td><td>Report draft (ACL format), with its references in <code>references.bib</code>. Section 5.4 covers how many tasks are enough</td></tr>
+    <tr><td><code>poster/</code></td><td>The poster: headless Chrome turns <code>poster.html</code> into <code>poster.pdf</code> (steps in <code>poster/README.md</code>)</td></tr>
+    <tr><td><code>subset_eval/data.py</code></td><td><code>BenchmarkData</code>: the agents, tasks and runs tables, with checks</td></tr>
+    <tr><td><code>subset_eval/loaders/</code></td><td>Benchmark data loaders. The top of each data loader explains how to get its data</td></tr>
+    <tr><td><code>subset_eval/split.py</code></td><td>The three splits</td></tr>
+    <tr><td><code>subset_eval/irt.py</code></td><td>2PL MAP fitting and Fisher information</td></tr>
+    <tr><td><code>subset_eval/select.py</code>, <code>methods.py</code></td><td>Task selection methods (random, stratified, pass-rate band, standard IRT, Aim-Higher)</td></tr>
+    <tr><td><code>subset_eval/tiny_benchmarks.py</code></td><td>Our version of tinyBenchmarks</td></tr>
+    <tr><td><code>subset_eval/adaptive.py</code>, <code>alarm.py</code>, <code>decay.py</code></td><td>Adaptive testing, the expiry alarm, and frozen against re-picked subsets</td></tr>
+    <tr><td><code>subset_eval/metrics.py</code>, <code>intervals.py</code></td><td>Kendall τ, noise ceiling and bootstrap intervals</td></tr>
+    <tr><td><code>experiments/</code></td><td><code>run_*.py</code> runs experiments, <code>summarize_*.py</code> summarizes results and <code>plot_*.py</code> makes charts</td></tr>
+    <tr><td><code>results/</code></td><td>Experiment outputs. Git ignores them, so rerun the commands at the end of FINDINGS to make them</td></tr>
+    <tr><td><code>figures/</code></td><td>PNG charts from the experiments (c1 / c2 / c3 / cost / lifecycle / x1)</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Set up</h3>
+<pre><code>git clone https://github.com/HaolingPu/AI_Agent_Final.git
+cd AI_Agent_Final
+export UV_PROJECT_ENVIRONMENT=~/.venvs/ai_agent_final   # keep the venv outside the repo if iCloud syncs its folder
+uv sync
+uv run pytest -q</code></pre>
+<p>Put the raw data in <code>data/raw/</code> (ignored by Git). The top of each data loader explains how to download its data. For Terminal-Bench 4.1, run <code>scripts/fetch_terminal_bench_4_1.py</code> with your own free Harbor Hub account. <strong>Never commit or print <code>~/.harbor/credentials.json</code>.</strong></p>
+<h3>Most useful commands</h3>
+<pre><code># Main experiment (one benchmark, three splits, 20 repeats)
+uv run python experiments/run_core_loop.py --benchmark swe_bench_verified --subset-sizes 25 50 100 200
+uv run python experiments/run_core_loop.py --benchmark terminal_bench --subset-sizes 10 20 40
+
+# Summary table for all 7 benchmarks
+uv run python experiments/summarize_core_loop.py --benchmarks swe_bench_verified swe_bench_lite terminal_bench terminal_bench_4_1_highest_effort metr_1_0 metr_1_1 multi_swe_bench
+
+# How many tasks are enough? (section 7.8)
+# Repeat the first command for all 7 benchmarks (about 2 minutes in total).
+# The second one also needs every benchmark's main experiment results.
+uv run python experiments/run_subset_size.py --benchmark swe_bench_verified
+uv run python experiments/summarize_subset_size.py
+uv run python experiments/plot_subset_size.py
+
+# The report's main results table (Table 2), then the report and poster charts
+uv run python experiments/summarize_report_table.py
+uv run python experiments/plot_report_figures.py      # PDFs for the report
+uv run python experiments/plot_poster.py              # SVGs for the poster
+
+# Build the report
+cd report &amp;&amp; latexmk -pdf main.tex</code></pre>
+<p>The summary and chart commands need results from the earlier experiments. The last section of <code>FINDINGS.md</code>, "Reproduce", has the commands for the other experiments (staleness, the alarm, adaptive testing, selection-agent strength, cost and more).</p>
+<h3>Repo rules</h3>
+<ul>
+  <li>Make one commit for each finished change, then push it.</li>
+  <li>Before using numbers from a new or changed experiment script, have the script reviewed independently.</li>
+  <li>Check for secrets before every push.</li>
+</ul>
+
+</main>
+</div>
+
+<script>
+(function () {
+  // note: toy 2PL tasks for the teaching widget; parameters are illustrative only.
+  var tasks = [
+    { name: "T1", b: -1.5, a: 1.2 },
+    { name: "T2", b: -0.3, a: 1.8 },
+    { name: "T3", b: 0.1, a: 1.6 },
+    { name: "T4", b: 1.3, a: 1.7 },
+    { name: "T5", b: 2.0, a: 1.5 },
+    { name: "T6", b: 3.4, a: 0.45 }
+  ];
+  var selectionLow = -1.2, selectionHigh = 0.8, headroom = 1.0;
+  var thetaMin = -3, thetaMax = 4.5;
+  var plot = { left: 46, right: 684, top: 30, bottom: 250 };
+  var infoMax = 0.9;
+  var svg = document.getElementById("irt-svg");
+  var slider = document.getElementById("theta-new");
+  var sliderValue = document.getElementById("theta-new-value");
+  var readout = document.getElementById("irt-readout");
+  var buttonMaxInfo = document.getElementById("btn-maxinfo");
+  var buttonAim = document.getElementById("btn-aim");
+  var method = "aim";
+
+  function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+  function information(task, theta) { var p = sigmoid(task.a * (theta - task.b)); return task.a * task.a * p * (1 - p); }
+  function meanInformation(task, low, high) {
+    var total = 0;
+    for (var i = 0; i < 21; i++) { total += information(task, low + (high - low) * i / 20); }
+    return total / 21;
+  }
+  function xOf(theta) { return plot.left + (theta - thetaMin) / (thetaMax - thetaMin) * (plot.right - plot.left); }
+  function yOf(info) { return plot.bottom - Math.min(info, infoMax) / infoMax * (plot.bottom - plot.top); }
+  function pickedTasks() {
+    var low = method === "aim" ? selectionHigh : selectionLow;
+    var high = method === "aim" ? selectionHigh + headroom : selectionHigh;
+    return tasks.map(function (task) { return { name: task.name, score: meanInformation(task, low, high) }; })
+      .sort(function (first, second) { return second.score - first.score; })
+      .slice(0, 2).map(function (entry) { return entry.name; });
+  }
+  function element(tag, attributes, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attributes).forEach(function (key) { node.setAttribute(key, attributes[key]); });
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+  function draw() {
+    var thetaNew = parseFloat(slider.value);
+    sliderValue.textContent = thetaNew.toFixed(2);
+    var picked = pickedTasks();
+    var pickColor = method === "aim" ? "var(--ours)" : "var(--maxinfo)";
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+    svg.appendChild(element("rect", { x: xOf(selectionLow), y: plot.top, width: xOf(selectionHigh) - xOf(selectionLow), height: plot.bottom - plot.top, fill: "var(--maxinfo-soft)" }));
+    svg.appendChild(element("rect", { x: xOf(selectionHigh), y: plot.top, width: xOf(selectionHigh + headroom) - xOf(selectionHigh), height: plot.bottom - plot.top, fill: "var(--ours-soft)" }));
+    svg.appendChild(element("text", { x: (xOf(selectionLow) + xOf(selectionHigh)) / 2, y: plot.top - 10, "text-anchor": "middle", "font-size": 12, fill: "var(--maxinfo)" }, "selection agents"));
+    svg.appendChild(element("text", { x: (xOf(selectionHigh) + xOf(selectionHigh + headroom)) / 2, y: plot.top - 10, "text-anchor": "middle", "font-size": 12, fill: "var(--ours)" }, "θmax to θmax+1"));
+    svg.appendChild(element("line", { x1: plot.left, y1: plot.bottom, x2: plot.right, y2: plot.bottom, stroke: "var(--faint)", "stroke-width": 1 }));
+    for (var tick = -3; tick <= 4; tick++) {
+      svg.appendChild(element("line", { x1: xOf(tick), y1: plot.bottom, x2: xOf(tick), y2: plot.bottom + 5, stroke: "var(--faint)" }));
+      svg.appendChild(element("text", { x: xOf(tick), y: plot.bottom + 19, "text-anchor": "middle", "font-size": 12, fill: "var(--muted)" }, String(tick)));
+    }
+    svg.appendChild(element("text", { x: plot.right, y: plot.bottom + 40, "text-anchor": "end", "font-size": 12, fill: "var(--muted)" }, "ability θ →"));
+    svg.appendChild(element("text", { x: 4, y: plot.top - 10, "text-anchor": "start", "font-size": 12, fill: "var(--muted)" }, "information"));
+    tasks.forEach(function (task) {
+      var points = [];
+      for (var step = 0; step <= 150; step++) {
+        var theta = thetaMin + (thetaMax - thetaMin) * step / 150;
+        points.push(xOf(theta).toFixed(1) + "," + yOf(information(task, theta)).toFixed(1));
+      }
+      var isPicked = picked.indexOf(task.name) >= 0;
+      svg.appendChild(element("polyline", { points: points.join(" "), fill: "none", stroke: isPicked ? pickColor : "var(--faint)", "stroke-width": isPicked ? 3 : 1.4, "stroke-dasharray": isPicked ? "none" : "4 3" }));
+      var peakTheta = Math.min(Math.max(task.b, thetaMin + 0.2), thetaMax - 0.2);
+      svg.appendChild(element("text", { x: xOf(peakTheta), y: yOf(information(task, task.b)) - 7, "text-anchor": "middle", "font-size": 12, "font-weight": isPicked ? 700 : 400, fill: isPicked ? pickColor : "var(--muted)" }, task.name));
+    });
+    svg.appendChild(element("line", { x1: xOf(thetaNew), y1: plot.top, x2: xOf(thetaNew), y2: plot.bottom, stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "2 3" }));
+    svg.appendChild(element("text", { x: Math.min(xOf(thetaNew) + 5, plot.right - 66), y: plot.bottom - 8, "font-size": 12, fill: "var(--ink)" }, "new agent"));
+    var pickedInfo = picked.map(function (name) {
+      var task = tasks.filter(function (candidate) { return candidate.name === name; })[0];
+      var solve = sigmoid(task.a * (thetaNew - task.b));
+      return name + ": the new agent has a " + Math.round(solve * 100) + "% chance of solving it (information " + information(task, thetaNew).toFixed(2) + ")";
+    });
+    readout.textContent = (method === "aim" ? "Aim-Higher" : "Standard IRT") + " picks " + picked.join(" and ") + ". " + pickedInfo.join("; ") + ".";
+  }
+  function setMethod(next) {
+    method = next;
+    buttonAim.setAttribute("aria-pressed", String(next === "aim"));
+    buttonMaxInfo.setAttribute("aria-pressed", String(next === "maxinfo"));
+    draw();
+  }
+  buttonAim.addEventListener("click", function () { setMethod("aim"); });
+  buttonMaxInfo.addEventListener("click", function () { setMethod("maxinfo"); });
+  slider.addEventListener("input", draw);
+  draw();
+})();
+</script>
+
+</body></html>
