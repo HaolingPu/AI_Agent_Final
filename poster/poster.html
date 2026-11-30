@@ -211,7 +211,7 @@ svg .math { font-family: "Times New Roman", Times, serif; font-style: italic; }
         <p class="score-name">Standard IRT vs random tasks</p>
         <div class="score"><span>=</span><span>✗</span><span>✗</span><span>✗</span><span>=</span><span>✗</span><span>✗</span></div>
         <p><b>Why?</b> New agents solve <b>95&nbsp;%</b> of standard IRT's tasks (random tasks: 72&nbsp;%). Easy tasks can't rank them.</p>
-        <p class="note">Weak → strong split, mean over subset sizes, 95&nbsp;% intervals for these agents. 95&nbsp;% / 72&nbsp;%: 50 SWE-bench Verified tasks. Aim higher by date: 6 wins, 1 loss; on random splits: 1 win, 3 losses.</p>
+        <p class="note">Weak → strong split, mean over k&nbsp;=&nbsp;10–200, 95&nbsp;% intervals for these agents. 95&nbsp;% / 72&nbsp;%: 50 SWE-bench Verified tasks. Aim higher by date: 6 wins, 1 loss; on random splits: 1 win, 3 losses.</p>
       </div>
       <img src="figures/weak_to_strong_methods.svg" alt="Aim higher and standard IRT minus random on the weak to strong split, per benchmark, with 95 percent intervals">
     </div>
@@ -234,8 +234,9 @@ svg .math { font-family: "Times New Roman", Times, serif; font-style: italic; }
       <li><b>Test on newer agents</b>, not on a random split.</li>
       <li><b>New agents stronger, old ones close behind? Aim higher.</b> Far behind? Pick at random.</li>
       <li><b>Several trials per task? Run each task once:</b> beats cheaper subsets by 0.025–0.05 τ.</li>
+      <li><b>How many tasks? It varies:</b> aim higher needed 6–33&nbsp;% of the tasks for τ&nbsp;≥&nbsp;0.8.</li>
     </ol>
-    <p class="note">3: date split, 3 benchmarks, best subset we ran at the same or lower cost.</p>
+    <p class="note">3, 4: date split. 3: 3 benchmarks, best subset we ran at the same or lower cost. 4: 7 benchmarks, known only in hindsight.</p>
   </section>
 </div>
 
