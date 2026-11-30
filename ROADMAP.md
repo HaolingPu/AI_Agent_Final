@@ -78,7 +78,7 @@ A loader returns `BenchmarkData(name=..., agents=..., tasks=..., runs=...)` from
 
 Subset sizes: SWE-bench (Verified, Lite) and Multi-SWE-bench 25 / 50 / 100 / 200; Terminal-Bench and METR 10 / 20 / 40.
 
-**C1 is not staleness.** Plain random subsets never read the selection agents, so a lower tau on the date split means the newest agents are harder to rank (closer together), not that the subset aged. Staleness is C2's frozen-vs-refreshed gap.
+**C1 is not staleness.** Plain random subsets never read the selection agents, so a lower tau on the date split means the newest agents are harder to rank, not that the subset aged. Staleness is C2's frozen-vs-refreshed gap.
 
 Date cutoffs (SWE-bench): 2024-12-31 main (12 months of follow-up); 2025-03-31, 2025-06-30 and 2025-09-30 as robustness checks.
 

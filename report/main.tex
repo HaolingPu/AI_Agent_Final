@@ -36,7 +36,7 @@ Subset methods pick a few informative tasks with the results of existing agents 
 In practice a subset is chosen with today's agents and used to rank tomorrow's, which are newer and stronger.
 We test that setting on seven public agent benchmarks, with date and weak-to-strong splits, paired comparisons against random subsets and a bootstrap noise ceiling.
 Random splits overstate how well even random subsets rank new agents (5 of 7 benchmarks).
-Item response theory (IRT) max-information selection, the best fixed method on random splits, falls below random under a weak-to-strong shift, because the new agents solve almost all of its tasks.
+Item response theory (IRT) max-information selection, the best fixed method on random splits, falls below random under a weak-to-strong shift, because its tasks tend to be too easy for the new agents.
 Aiming the same information up to one prior standard deviation above the strongest selection agent beats random on 5 of 7 benchmarks under that shift; on four of them it needs selection agents at about 70--80\% of the new agents' level or more. Multi-SWE-bench and multiple-choice MMLU are counterexamples, and we analyse both.
 Adaptive testing wins when new agents resemble the old ones but loses to the aimed-higher fixed subset under the shift.
 On SWE-bench Verified, frozen subsets go stale slowly, and they go stale because their most informative tasks are the first to be solved; for the two methods that go stale, a per-task expiry alarm recovers two thirds to three quarters of a full refresh.
@@ -208,7 +208,7 @@ The repair swaps each dead task for a random task outside the subset.
 Figure~\ref{fig:c1} compares the same random subsets on the two splits.
 On 5 of 7 benchmarks $\tau$ is lower on the date split, beyond the interval: SWE-bench Verified falls from 0.804 to 0.697 at $k=25$, METR 1.0 by 0.162 and METR 1.1 by 0.515 (five test agents, so coarse).
 The two exceptions, Terminal-Bench 2.0 and Multi-SWE-bench, span only 6--7 months.
-Random subsets never look at the selection agents, so the gap is not a stale subset: the newest agents sit closer together and are harder to rank.
+Random subsets never look at the selection agents, so the gap is not a stale subset: the newest agents are harder to rank. On four of the five benchmarks they also sit closer together; on Terminal-Bench 4.1 they do not.
 The noise ceiling falls too, but less than $\tau$ on SWE-bench Verified ($-0.05$ against $-0.107$) and METR 1.0 ($-0.08$ against $-0.162$).
 A random-split validation therefore promises an agreement that new agents do not get.
 
@@ -242,7 +242,7 @@ Table~\ref{tab:methods} and Figure~\ref{fig:w2s} compare the two IRT selectors w
 On the random split, \maxinfo{} is the best fixed method: it beats random on 6 of 7 benchmarks.
 Under the weak-to-strong shift it falls below random on 5 of 7 and, averaged over subset sizes, is above it on none.
 The reason is where it aims.
-Its tasks are the ones the selection agents are uncertain about, and the test agents have passed that level: on one weak-to-strong repeat, SWE-bench Verified's test agents solve 97\% of \maxinfo{}'s 50 tasks against 76\% of a random 50, and METR 1.0's solve 99\% of its 20 against 84\%.
+Its tasks are the ones the selection agents are uncertain about, and the test agents have passed that level: averaged over the 20 weak-to-strong repeats, SWE-bench Verified's test agents solve 95\% of \maxinfo{}'s 50 tasks against 72\% of a random 50, and METR 1.0's solve 99\% of its 20 against 84\%.
 Tasks that everyone solves cannot rank anyone.
 
 \ours{} turns this around.
@@ -358,7 +358,7 @@ As for when to re-select the whole subset, the calendar is the simpler guide: wi
 \subsection{Cost: cut trials, not tasks}
 \label{sec:cost}
 
-Where a benchmark runs several trials per task, one trial of every task beats every subset with all trials at the same cost, by 0.05--0.10 $\tau$ on the date split (Terminal-Bench 2.0: 19\% of the full cost for $\tau = 0.914$, against 0.865 for the best subset at 13\%); a subset needs about three times the money to catch up (Appendix~\ref{app:cost}).
+Where a benchmark runs several trials per task, one trial of every task beats every subset we ran at the same or lower cost on the date split: by 0.05--0.12 $\tau$ if the subset keeps all its trials (Terminal-Bench 2.0: 19\% of the full cost for $\tau = 0.914$, against 0.865 for the best such subset at 13\%), and by 0.025--0.05 if its trials may be cut too. A subset with all its trials needs about three times the money to catch up or, if trials may be cut too, 1.2--3 times (Appendix~\ref{app:cost}).
 \ours{}'s frontier tasks are also long: an \ours{} subset costs 1.4--1.8$\times$ a random one of the same size on SWE-bench and 3.6--4.2$\times$ on METR.
 On one-trial benchmarks such as SWE-bench, a subset is the only way to save.
 
@@ -542,6 +542,6 @@ Splitting each top-10 pair's gap variance into task sampling and run-to-run luck
 \label{fig:cost}
 \end{figure*}
 
-Figure~\ref{fig:cost}: on Terminal-Bench 2.0, Terminal-Bench 4.1 and METR 1.0, one trial of every task (15--20\% of the cost) reaches $\tau$ 0.88--0.91, above every subset at the same or lower cost (0.78--0.87).
+Figure~\ref{fig:cost}: on Terminal-Bench 2.0, Terminal-Bench 4.1 and METR 1.0, one trial of every task (15--20\% of the cost) reaches $\tau$ 0.88--0.91, above the best subset that keeps all its trials at about the same cost or less (0.78--0.87). Subsets that also cut trials (not drawn) come closer, to within 0.025--0.05 at the same or lower cost; on METR 1.0's random split one ties it.
 
 \end{document}

@@ -60,7 +60,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 
 - **Fig 1** `figures/c1/c1_random_vs_date.png`: tau of the same random subsets on the random and date split, with each split's noise ceiling.
 - The date split is lower on 5 of 7 benchmarks (SWE-bench Verified k=25: −0.107; METR 1.1: −0.515); the two exceptions span only 6-7 months.
-- Random subsets never read the selection agents, so this is not staleness: the newest agents sit closer together and are harder to rank; the noise ceiling falls less than tau on SWE-bench and METR 1.0.
+- Random subsets never read the selection agents, so this is not staleness: the newest agents are harder to rank (on four of the five they also sit closer together); the noise ceiling falls less than tau on SWE-bench and METR 1.0.
 - Consequence: a random-split validation promises a tau new agents do not get.
 
 ### 4.2 X1 beats random under shift; max-information does not (~1 page)
@@ -68,7 +68,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 - **Fig 2** `figures/x1/method_minus_random_weak_to_strong.png`: each method minus random, weak→strong, every k.
 - **Table 2** (FINDINGS §3 table, trimmed): X1 and max-information minus random, one or two k per benchmark and split.
 - X1 beats random under weak→strong on every benchmark but Terminal-Bench 4.1 at small k (tie) and Multi-SWE-bench (loses); on the date split it wins or ties everywhere but SWE-bench Lite.
-- Max-information is the best method on random splits but drops below random under shift: it aims at the selection agents' level, which the new agents have passed (test agents solve 97 % of its SWE tasks vs 76 % of random).
+- Max-information is the best method on random splits but drops below random under shift: it aims at the selection agents' level, which the new agents have passed (test agents solve 95 % of its SWE tasks vs 72 % of random, mean of 20 repeats).
 - Anchor points and gp-IRT never beat random reliably.
 - X1's cost: on a random split it loses (−0.143, SWE-bench Verified k=25), since it spends tasks above the agents being ranked.
 - Outside agents, MMLU (tinyBenchmarks' leaderboard data, 395 models × 14,042 questions, date split by leaderboard order): X1 does not carry over (−0.59 / −0.18 / −0.29 minus random on random / date / weak→strong). A second limit, stated plainly: on a 4-choice test the "hardest" questions are ones the models agree on a wrong option for (21 % of MMLU is answered below a guess); the 2PL puts them at the top and X1 aims there (all of its picks on a random split). On agents a task nobody solves is simply hard. Dropping questions the selection models answer below a guess helps without a shift (date split: X1 −0.18 → +0.02, beats random at k = 25) but backfires under weak→strong (−0.29 → −0.60): to weak selectors, the strong models' frontier also looks below a guess. Detail in appendix G.
@@ -108,7 +108,7 @@ Page budget assumes about 8 pages of main text (format and limit still to confir
 ### 4.7 Cost: cut trials, not tasks (~0.5 page)
 
 - **Fig 5** `figures/cost/cost_vs_tau_date.png`: share of full-evaluation dollars vs tau, date split.
-- On multi-trial benchmarks one trial of every task beats every subset at the same cost by 0.05-0.10 tau; a subset needs about 3× the money to catch up.
+- On multi-trial benchmarks one trial of every task beats every subset at the same or lower cost on the date split, by 0.05-0.12 tau (all-trial subsets) or 0.025-0.05 (subsets with fewer trials too).
 - X1's frontier tasks are long (1.4-1.8× a random subset's cost on SWE-bench, 3.6-4.2× on METR); on one-trial benchmarks a subset is the only way to save.
 
 ## 5. Practical guide (~0.3 page)
