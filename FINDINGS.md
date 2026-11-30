@@ -61,8 +61,8 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 | Multi-SWE-bench | weak→strong | 50 | 0.385 | −0.199 [−0.331, −0.064] | −0.193 [−0.334, −0.044] |
 
 - **X1 (irt_frontier)** keeps the k tasks with the most Fisher information for abilities from the best selection agent up to one prior SD above it.
-  - Under a weak→strong shift it beats random on every benchmark except two: Terminal-Bench 4.1 at k = 10 and 20 (a tie), and Multi-SWE-bench, where it loses (−0.15 to −0.26).
-  - On the date split it wins or ties everywhere except SWE-bench Lite.
+  - Under a weak→strong shift it beats random on every benchmark except two: Terminal-Bench 4.1 at k = 10 and 20 (a tie), and Multi-SWE-bench, where its mean is below random at k = 25-100 (−0.15 to −0.26; the interval is below 0 at 50 and 100, and at every grid size from 40 to 150) and its interval is above 0 from k = 300 to 1,000 (see "How many tasks are enough?" below).
+  - At the core loop's sizes, on the date split it wins or ties everywhere except SWE-bench Lite.
   - **The Multi-SWE-bench counterexample.** The weak selection agents solve 3.5 % of all tasks; 86 % of a random 50 are solved by none of them. A task no selection agent solves has no usable difficulty estimate, so both IRT methods can only pick tasks the weak agents did solve. For the test agents those are easy: they solve 44 % of X1's 50 tasks (56 % of irt_max_information's) but only 8 % of all tasks. The ranking on easy tasks differs from the ranking on the whole benchmark, and irt_max_information loses just as much (−0.193 at k = 50).
   - **Test of that idea: a larger selection group.** Rerun on weak→strong with other selection fractions (`--selection-fraction`, 20 repeats each). The selection group barely gets stronger (mean solve 2.8 % → 4.1 %), because the whole grid is weak, and X1 never beats random significantly (the two positive cells have intervals crossing 0):
 
@@ -74,7 +74,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
     | 0.8 | 29 / 7 | 3.9 % | 24 % | −0.014 / −0.102 / −0.117 |
     | 0.85 | 31 / 5 | 4.1 % | 26 % | +0.065 / −0.105 / −0.099 |
 
-    So the counterexample holds across splits, but this design cannot vary the selection agents' strength enough to test the cause. Read it as: **when the selection agents solve almost nothing, IRT-based selection has nothing to work with, and plain random is the safer choice.**
+    So the counterexample holds across splits, but this design cannot vary the selection agents' strength enough to test the cause. Read it as: **at k = 25-100, when the selection agents solve almost nothing, IRT-based selection has nothing to work with, and plain random is the safer choice.**
   - **Does selection-agent strength explain it? On four benchmarks yes, on Multi-SWE-bench itself no** (`experiments/run_selection_strength.py`, figure `figures/x1/selection_strength.png`). Keep the test agents fixed (the weak→strong test group), cut the other agents into equal bands of 10 % of all agents from the strong end down, and let each band select in turn (20 bootstrap repeats, paired with the same random subsets). Only the selection agents' strength changes. SWE-bench Verified, k = 50, bands of 5 % (9 agents):
 
     | Selection band mean solve | 15 % | 34 % | 45 % | 55 % | 61 % | 66 % |
@@ -104,7 +104,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 
     - Taking out each scaffold's offset helps the IRT subsets a lot, and random groups of the same sizes do not, so the loss is largely a per-scaffold shift. How much of it depends on the form: the additive form closes 35-100 % of X1's gap to random, the ratio form puts both IRT methods above random. Within one scaffold, X1 still ranks below random among solved tasks (coarse: 15 pairs, the same 11 agents every repeat); irt_max_information comes close.
     - The lean on the selection side is partly ability: on X1's 25 tasks MagentLess's selection agents have 46 % of the solves (36 % over all tasks), MopenHands 12 % (25 %). A scaffold-free 2PL already predicts 40 % and 19 %, because MagentLess has the strongest selection agents; the scaffold-specific part is about +0.06 and −0.07.
-    - Practical reading: when the selection agents solve very few tasks, plain random among the tasks they solved is the safest choice here (0.49-0.60 vs 0.16-0.28 for X1); IRT selection should not be trusted on a grid where one factor (here the scaffold) moves groups of agents together.
+    - Practical reading: when the selection agents solve very few tasks, plain random among the tasks they solved is the safest choice here at k = 25-100 (0.49-0.60 vs 0.16-0.28 for X1); IRT selection should not be trusted at these sizes on a grid where one factor (here the scaffold) moves groups of agents together.
   - **Practical reading, with that limit.** On the four benchmarks where the pattern holds, use X1 when the strongest agent you can select with reaches about 70-80 % of the level of the agents you will rank; well below that, plain random is as good or better. The test agents' level is not known in advance, so this is a guide (e.g. from a pilot run of a few new agents), not a test. Cells are not independent (bands share subsets across k), and there is no correction for multiple comparisons.
   - Its cost: on a random split, where the test agents look like the selection agents, it loses (SWE-bench Verified −0.143 at k = 25). It spends its tasks above the agents being ranked.
   - **How far above the best selection agent to aim** (`experiments/run_frontier_headroom.py`; X1's headroom, set a priori to one prior SD). Same splits and random streams as the core loop (headroom 1 reproduces its rows exactly). Mean X1 − random over the 7 benchmarks × 3 subset sizes:
@@ -115,7 +115,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
     | date | +0.105 | +0.109 | +0.107 | +0.093 | +0.069 |
     | random split | +0.011 | −0.010 | −0.028 | −0.059 | −0.091 |
 
-    The result does not hinge on the default: under weak→strong any headroom from 1 to 2 does about as well, and the sign of X1 − random matches the default's in 90-95 % of (benchmark, k) cells. Aiming exactly at the best selection agent (0) is clearly worse under the shift. More headroom buys more under weak→strong and costs more on a random split, so one SD is a middle point. Under weak→strong, Multi-SWE-bench loses at every headroom and k (−0.11 to −0.28); Terminal-Bench 4.1 is the one benchmark that wants more headroom (−0.130 at 0 to +0.037 at 2, k = 20).
+    The result does not hinge on the default: under weak→strong any headroom from 1 to 2 does about as well, and the sign of X1 − random matches the default's in 90-95 % of (benchmark, k) cells. Aiming exactly at the best selection agent (0) is clearly worse under the shift. More headroom buys more under weak→strong and costs more on a random split, so one SD is a middle point. Under weak→strong, Multi-SWE-bench loses at every headroom at k = 25, 50 and 100 (−0.11 to −0.28); Terminal-Bench 4.1 is the one benchmark that wants more headroom (−0.130 at 0 to +0.037 at 2, k = 20).
 - **Against adaptive testing** (`experiments/run_adaptive_testing.py`, `subset_eval/adaptive.py`; the approach of Fluid Benchmarking and Agent Psychometrics). Each test agent gets its own k tasks, one at a time, the most informative one at its current ability estimate, with task parameters from the selection agents' 2PL fit; it is ranked by its MAP ability. Same splits, bootstrap and random subsets as the core loop (its random, irt_max_information and X1 rows are reproduced exactly); one adaptive run per split gives every k as a prefix. Adaptive testing also changes the score (MAP ability instead of a plain mean), so X1's own subset is scored by MAP ability too (`irt_frontier_map`); comparing with that row isolates the adaptive choice of tasks. Mean minus random over the 7 benchmarks × 3-4 subset sizes:
 
     | Split | X1 (subset mean) | X1, MAP score | irt_max_information (subset mean / MAP score) | Adaptive, prior at the selection mean | Adaptive, prior at the best selection agent | Adaptive vs X1 MAP: cells significantly better / worse | Adaptive vs irt_max_information MAP |
@@ -127,7 +127,7 @@ Each method minus plain random, on the same split and repeat (paired). k = small
   - Each fits a different setting: adaptive testing is clearly best when new agents look like the old ones, the two tie under the date split, and under weak→strong a fixed subset aimed above the best selection agent wins, even with the scoring held equal.
   - Adaptive testing also beats the best fixed subset of a random split, irt_max_information (17 of 24 cells, none worse): choosing each agent's own tasks adds to choosing one informative subset. Both aim at abilities the selection agents calibrate, but only adaptive testing moves with the agent, so under weak→strong it stays above random (+0.036) while irt_max_information falls far below (−0.121).
   - Why adaptive testing falls behind under the shift: the test agents solve 65 % of the tasks it gives them (it aims for 50 %). It can only use tasks the selection agents' data calibrate, and the ones above their level are poorly calibrated, so it runs out of hard enough tasks (it uses only 1.1-2.1× k distinct tasks over all test agents, against 1.3-5.3× k on a random split).
-  - Multi-SWE-bench: adaptive testing also loses under weak→strong (−0.195 to −0.289), so the counterexample is not specific to X1.
+  - Multi-SWE-bench: adaptive testing also loses under weak→strong (−0.195 to −0.289, k = 25-200), so the counterexample is not specific to X1.
   - Scoring a fixed subset by MAP ability instead of its plain mean costs a little on its own (random subsets −0.011 to −0.026 on average).
   - **Aiming higher at every step does not help adaptive testing** (`adaptive_aim_higher`: each task is the one most informative at the current estimate plus X1's headroom, one prior SD, fixed in advance; same run, the earlier rows reproduce exactly). Mean minus random:
 
@@ -167,6 +167,43 @@ Each method minus plain random, on the same split and repeat (paired). k = small
 - The tinyBenchmarks anchor methods and gp-IRT beat random only on the random split, and never under the date or weak→strong split. Averaged over k, their interval is above 0 on the random split for all four on Multi-SWE-bench (+0.145 to +0.153), three on METR 1.0 (+0.036 to +0.061), anchor_correctness on METR 1.1 (+0.069) and anchor_correctness with gp-IRT on both SWE-benches (+0.006, +0.021). Our reproduction matches the paper on its own MMLU data, so this is not a bug.
 - Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
+
+### How many tasks are enough?
+
+`experiments/run_subset_size.py` runs random, irt_max_information and X1 on a dense grid of sizes (5 to 1,500 tasks, below each benchmark's size); `experiments/summarize_subset_size.py` summarizes it. At the core loop's sizes, all 4,140 taus and noise ceilings are identical to the core loop's. A size is *enough* when the mean tau over the 20 repeats reaches the target at that size and at every larger size on the grid. The targets (0.8 = 90 of 100 pairs in the right order when there are no ties, 0.9 = 95), the grid and rules 1-3 in the script's docstring were written before any new size or rehearsal was run, but after the core loop's results at 3-4 sizes per benchmark. Two things changed after the first new results: the noise-ceiling target was dropped (see below), and the rehearsed size is now checked with the full definition of enough instead of its tau at that size alone, which flips one of 84 cells (METR 1.1, weak→strong, 0.9, X1) and its rehearsed-method copy to not enough. Curves: `report/figures/subset_size.pdf` (`experiments/plot_subset_size.py`).
+
+Tasks needed for tau ≥ 0.8. This is hindsight: it reads the test agents.
+
+| Benchmark | Tasks | Date: random / max-info / X1 | Weak→strong: random / max-info / X1 |
+|---|---|---|---|
+| SWE-bench Verified | 500 | 75 / 75 / **50** | 250 / 400 / **150** |
+| SWE-bench Lite | 300 | **60** / 75 / 100 | 150 / 200 / **100** |
+| Terminal-Bench 2.0 | 89 | 15 / **10** / 15 | 75 / > 75 / **40** |
+| Terminal-Bench 4.1 (highest effort) | 66 | 10 / **≤ 5** / 10 | 50 / 50 / **40** |
+| METR 1.0 | 157 | 40 / 50 / **10** | 100 / **75** / 100 |
+| METR 1.1 | 226 | 125 / 150 / **15** | 125 / 150 / **10** |
+| Multi-SWE-bench | 1,632 | 300 / **200** / 250 | 650 / **300** / **300** |
+| Median share of the tasks [min, max] | | 18 % [15, 55] / 15 % [8, 66] / 15 % [6, 33] | 55 % [40, 84] / 67 % [18, 100] / 33 % [4, 64] |
+
+- **No size fits every benchmark.** The curves mostly rise gradually, with no knee they share. X1 needs 10-250 tasks on the date split and 10-300 under weak→strong. For tau ≥ 0.9 the median shares (random / max-info / X1) are 50 / 66 / 40 % on the date split and 83 / 83 / 80 % under weak→strong.
+- **0.9 under weak→strong is not a sensible target on four benchmarks.** On both SWE-benches and both Terminal-Benches it is above the high end of the noise ceiling (0.80-0.88): a resample of the full benchmark's own tasks rarely agrees that well with the full ranking. A subset gets there mostly by containing most of the benchmark (X1 67-91 % of the tasks, random more than 80 %), because tau is 1 by definition at all tasks.
+- **Reaching the noise ceiling is not used as a target.** For random subsets that size mostly follows from the definition: a random subset of about half the tasks varies around the full score about as much as a bootstrap of all tasks does ((S²/k)(1 − k/N) = S²/N at k = N/2).
+- **Can the old agents alone choose the size?** The rehearsal splits the selection agents once more by the same rule (on the date split, their newest 30-38 % play the new agents) and takes the smallest size that is enough there. Given the outer split it reads no test agent's outcomes: in a one-off review check that is not in the repo, scrambling them (4 repeats per benchmark and split; under weak→strong, within each agent so the outer split stays the same) left every rehearsal row unchanged. Only the date version can be run in practice. Date split, tau ≥ 0.8, checked on the real test agents with the same definition of enough:
+
+    | How the size is chosen | X1: benchmarks where a subset is enough | X1: median share | Random: benchmarks / median share |
+    |---|---|---|---|
+    | Rehearsed size | 4 of 7 | 15 % | 6 of 7 / 31 % |
+    | Post hoc: rehearsed size doubled, rounded up to the grid | 6 of 7, and the full benchmark on METR 1.1 | 30 % | 6 of 7, and the full benchmark on METR 1.1 / 61 % |
+    | Post hoc: first grid size ≥ half of the tasks (50-64 %) | 7 of 7 | 56 % | 7 of 7 / 56 % |
+
+  - X1's three misses (both SWE-benches and Multi-SWE-bench) fall 0.05-0.06 short (tau 0.74-0.75). With its rehearsed size, a single frozen subset (one repeat) reaches 0.8 only 53 % of the time on average; doubled, 99 % (98 % without METR 1.1, where doubling means the full benchmark). Random's rehearsed size: 74 %.
+  - Letting the rehearsal also choose the method does not help: 4 of 7, worst tau 0.61 (always X1: 4 of 7, worst 0.74).
+  - Doubling and the half-of-the-tasks rule were added after seeing these results, so they have no held-out check. Doubling is not a safe bound: for tau ≥ 0.9 on the date split X1 gets 2 subsets that are enough and 4 full benchmarks, and Multi-SWE-bench misses (500 tasks, tau 0.899; it needs 650). Under weak→strong, X1's rehearsed size on METR 1.0 is 5× too small for both targets (20 vs 100 for 0.8, 30 vs 150 for 0.9). The rehearsal can also pick far too many tasks (METR 1.1, date, 0.8: 125 vs 15), so treat its size as a first guess, not a bound.
+  - Under weak→strong, where the outer split cannot be made in practice, X1's rehearsed size is enough for 0.8 on 6 of 7 (median share 42 %).
+- **About half of the tasks, aimed higher, reached 0.8 under both shifts (post hoc).** The first grid size ≥ half of the tasks (50-64 %, median 56 %) is enough with X1 on 7 of 7 benchmarks on the date split and 7 of 7 under weak→strong (lowest mean tau 0.86 and 0.81). Random: 7 and 5; irt_max_information: 6 and 2. A single frozen X1 subset of that size reaches 0.8 in 99 % of repeats on average (date) and 91 % (weak→strong; 60 % on Terminal-Bench 4.1). On the random split, X1 is enough on only 6 of 7: SWE-bench Lite gets 0.755 at 150 tasks and needs 200. Random and irt_max_information are enough on 7 of 7.
+- **Multi-SWE-bench is a counterexample only for small subsets.** Under weak→strong, the interval of X1 minus random is below 0 at k = 40-150 (−0.196 to −0.270), crosses 0 at k ≤ 30, 200, 250 and 1,250, and is above 0 at k = 300-1,000 (+0.171 at 300, +0.028 at 1,000). irt_max_information is above 0 from 250 to 1,000. We did not test why.
+- **How other papers choose k.** tinyBenchmarks uses 100 examples per scenario; Ndzomga lets the 30-70 % band decide; Fluid Benchmarking reports fixed sizes and demonstrates, on one model and one benchmark, a stopping rule (stop when the standard error of the ability estimate is below the average ability gap between rank-adjacent models; about 20 to over 80 items). Yauney et al. (ICLR 2026, arXiv 2510.08730) find that consistently ranking model pairs of relatively similar performance often takes as many as 250 examples, at which point random sampling is competitive with existing micro-benchmarking methods. None of these, as far as we read them, sets k on older agents and then checks it on newer ones; we could not read the full text of three others (arXiv 2605.25773, 2610.00651, 2606.27997), so this is not a claim that nobody has.
+- **Limits.** METR 1.1 ranks 5 test agents and rehearses on 4 (one swapped pair costs 0.33), and its date and weak→strong splits have the same agents. Without it, on the date split at 0.8, X1's rehearsed size is enough on 3 of 6 benchmarks and the doubled size on 6 of 6 (median share 24 %, no full benchmark). The date and weak→strong cells share many test agents, so they are not independent. There is no no-shift control (a rehearsal inside each random-split repeat), so a rehearsal that falls short cannot be blamed on agent shift alone.
 
 ## 4. C2: frozen subsets go stale slowly on SWE-bench
 
@@ -327,6 +364,9 @@ uv run python experiments/run_core_loop.py --benchmark multi_swe_bench --subset-
 uv run python experiments/run_selection_strength.py --benchmark <name> --output-dir results/selection_strength/band_0.1   # Terminal-Bench / METR: --subset-sizes 10 20 40; SWE-bench Verified also --band-fraction 0.05
 uv run python experiments/plot_selection_strength.py --benchmarks <names> --labels <titles> --output figures/x1/selection_strength.png
 uv run python experiments/run_frontier_headroom.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/frontier_headroom   # SWE-bench and Multi-SWE-bench: 25 50 100
+uv run python experiments/run_subset_size.py --benchmark <name>      # all 7 benchmarks, about 2 min in all; writes results/subset_size/
+uv run python experiments/summarize_subset_size.py      # the §3 "How many tasks are enough?" numbers; also reads the core-loop CSVs
+uv run python experiments/plot_subset_size.py      # writes report/figures/subset_size.pdf
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
 uv run python experiments/summarize_adaptive_testing.py      # the §3 adaptive-testing table from the 7 runs above
 uv run python experiments/run_adaptive_testing.py --benchmark open_llm_leaderboard_mmlu --subset-sizes 25 50 100 200 --output-dir results/adaptive_testing   # ~2 h; needs data/raw/efficbench/lb.pickle (see the loader)
