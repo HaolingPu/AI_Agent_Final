@@ -1,6 +1,6 @@
 # Findings
 
-Status on 2026-11-30: pilot, then aim and the rehearsal control added (§3); their rules and code were pushed (commit 437fb13) before either ran on a real benchmark. On 2026-11-29: MMLU added (§1, §3), on the same code. Before that, on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
+Status on 2026-11-30: how long one task stays useful added (§5), its rules and code pushed (commit 5aa57d3) before it ran on real data; pilot, then aim and the rehearsal control added (§3); their rules and code were pushed (commit 437fb13) before either ran on a real benchmark. On 2026-11-29: MMLU added (§1, §3), on the same code. Before that, on 2026-11-28, after the tie-break fix (commit 7743097) and the 12-decimal rounding of every ranked score (commit cc8da4f). Every result was rerun on cc8da4f; it matches every number Wilson reported from his Linux run of the same commit, and no conclusion changed (the 31 summary-table rows that moved are all Terminal-Bench or METR; the largest change is 0.046, Terminal-Bench 2.0 weak→strong k = 10, anchor_irt − random, whose interval crosses 0 before and after). Every number comes from `results/` (gitignored) and can be regenerated with the commands at the end. Definitions are in [BACKGROUND.md](BACKGROUND.md); the plan is in [ROADMAP.md](ROADMAP.md).
 
 ## 1. Benchmarks
 
@@ -348,6 +348,51 @@ The subset that is most informative at the cutoff is the one that the next model
 - Every row weighs the same, so SWE-bench Verified (14 of 20 windows) dominates. Repeats vary only the selection bootstrap, so the run counts, not an interval, are the check.
 - **As a tool** (`experiments/expiry_alarm.py`): the irt_max_information subset of 50 frozen at 2024-12-31 has 13 used-up tasks by 2025-07-01 (45 new agents). The selection agents solved them 47-73 % of the time; the new agents solve them 91-96 %.
 
+### How long does one task stay useful?
+
+`experiments/run_task_lifetime.py` follows every SWE-bench Verified task for 12 monthly checks after a cutoff; check m uses the agents submitted in the 3 months from month m on. `experiments/summarize_task_lifetime.py` holds the reading rules, and both were pushed (commit 5aa57d3) before any lifetime was computed on real data. Its docstring lists what had been seen by then: four of the 12 main checks were known for every task and the subsets. A task is *useful today* when the agents of the 3 months before the cutoff solve it more than never and less than 90 % of the time. This is the remaining life after the cutoff, not the life since the task was made. The 804 rows shared with the lifecycle run are identical, and in a one-off check (not in the repo) a second implementation gave the same numbers for useful_today and the solve-rate groups in variant main at both cutoffs.
+
+**There is no single average lifetime (rule 1).** In the main case (cutoff 2024-12) 39 % of the 334 useful tasks are never used up within the 12 checks, and the answer moves with who is tested and what counts as used up:
+
+| Case (useful today) | Useful checks of 12 | Median months until first used up | Median months until used up for good | Never used up in the 12 checks |
+|---|---|---|---|---|
+| **Main: all new agents, used up at 90 %** | **8.7** | **9** | 11 | 39 % |
+| Stronger half of each window's agents | 4.4 | 2 | 6 | 17 % |
+| Used up at 80 % | 6.2 | 2 | 8 | 25 % |
+| Used up at 95 % | 9.9 | more than 12 | more than 12 | 51 % |
+| Cutoff 2024-09 (305 tasks) | 8.1 | 5 | 11 | 34 % |
+| Reference: submit months shuffled (2024-12) | 10.5 | more than 12 | more than 12 | 73 % |
+
+- The rule needs, in every case, at most 10 % of the tasks not used up for good, the two means at most 3 months apart, and means at most 3 months from the main case's. The worst values are 60.5 %, 3.70 and 4.33. None of the solve-rate groups below passes either.
+- "For good" at month 11 is the last check, with no later one to confirm it.
+- **It is not only chance.** 61 % of the useful tasks are used up at least once, against 27 % when the submit months are shuffled (66 % against 31 % at 2024-09). The reference follows other tasks and may understate chance when agents come in batches, so it is not a correction.
+- Over the first 6 checks, 53 / 33 / 39 / 46 % of the useful tasks are used up at least once at the cutoffs 2024-09 / 2024-12 / 2025-03 / 2025-06 (shuffled: 22 / 19 / 20 / 30 %).
+
+**Easier tasks go first.** By the solve rate of today's agents (main case; the range covers the main case and its four variant cases):
+
+| Solved today by | Tasks | Never used up in the 12 checks | Median months until first used up (range) | Median months until used up for good (range) |
+|---|---|---|---|---|
+| above 0, below 20 % | 86 | 78 % | more than 12 (9 to more than 12) | more than 12 (more than 12) |
+| 20-40 % | 66 | 64 % | more than 12 (2 to more than 12) | more than 12 (8 to more than 12) |
+| 40-60 % | 52 | 25 % | 8 (1 to 11) | 11 (2 to more than 12) |
+| 60-80 % | 83 | 11 % | 2 (0 to 8) | 8 (1 to 11) |
+| 80-90 % | 47 | 0 % | 0 (0 to 2) | 8 (0 to 8) |
+
+- The months move a lot between the cases, but the order does not: in all five, neither median rises from a harder group to an easier one (seen after the results, no rule). Part of this is the definition, because an easier task starts closer to 90 %.
+
+**Aim-Higher's tasks stay useful longer (rule 2).** Useful checks of 12, main case, k = 25: X1 irt_frontier 11.1, irt_max_information 7.8, random 7.3.
+
+| Difference in useful checks | Main case (95 % interval) | In the five other listed cases | Outcome |
+|---|---|---|---|
+| X1 − irt_max_information | **+3.3** [3.0, 3.7] | +1.7 to +5.6, all clear | holds in every listed case |
+| X1 − random | **+3.8** [3.4, 4.1] | +2.9 to +4.7, all clear | holds in every listed case |
+| irt_max_information − random | +0.5 [0.1, 0.9] | −1.9 to +1.3 | depends on the setting |
+
+- X1's direction in the main case was expected from the four checks already seen, so the test is whether it also holds in the other cases. They are k = 100 and the four variant cases. The intervals cover the mean over 20 repeats, not which agents come later.
+- A quarter of X1's tasks (k = 25) are used up at least once within the 12 checks, against 83 % of irt_max_information's, so X1's median is past the follow-up (irt_max_information: 8 months until first used up, 9 for good).
+- **The June-August 2025 dip mostly goes away with the stronger half of the agents** (seen after the results). This points to weaker agents as the main reason but does not prove it is the only one. From the window of March-May 2025 to June-August 2025, the share of useful tasks that are used up falls from 27 % to 6 % with every agent, but only from 61 % to 53 % with the stronger half. A used-up task can be useful again for a weaker batch.
+- **Limits.** One benchmark. The cases share agents, and there is no correction for multiple comparisons. The last window decides "for good" in the main case: 11 of its 20 agents came on one day and 18 use mini-SWE-agent. Small windows make the real bar for used up vary between windows.
+
 ## 6. C3: the full benchmark stops telling the top 10 apart
 
 The number of top-10 pairs (of 45) whose score gap is beyond task-resampling noise, on the leaderboard so far:
@@ -447,6 +492,8 @@ uv run python experiments/run_saturation.py --benchmark <name>      # Terminal-B
 uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100   # METR 1.0: --window-months 6 --subset-sizes 10 20 40
+uv run python experiments/run_task_lifetime.py --benchmark swe_bench_verified      # writes results/task_lifetime/
+uv run python experiments/summarize_task_lifetime.py      # also reads run_task_lifecycle.py's SWE-bench Verified file
 uv run python experiments/run_alarm_backtest.py      # reads the 9 decay runs above; writes results/alarm_backtest/
 uv run python experiments/run_alarm_backtest.py --new-agent-pool-size 10 --output-dir results/alarm_backtest_pool10
 uv run python experiments/summarize_refresh_trigger.py      # reads results/alarm_backtest_pool10/
