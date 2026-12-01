@@ -448,6 +448,17 @@ Share of a full evaluation's dollars vs Kendall tau, date split (`figures/cost/c
     - For the methods against random, the same check changed none of 48 conclusions (2 labels differ, neither counts as changed).
 - The frontier tasks X1 picks are long: an X1 subset costs 1.4-1.8× a random subset of the same size on SWE-bench, 1.0-1.5× on Terminal-Bench 2.0 and 4.1, and 3.6-4.2× on METR.
 - On one-trial benchmarks (SWE-bench), a subset is the only way to save.
+- **Example, one GPT-5 run on SWE-bench Verified** (`run_gpt5_subset_cost.py`; medium effort, mini-SWE-agent, one trial per task, GPT-5's recorded cost per task, 20 repeats). All 500 tasks cost $140.19. On the date split, where GPT-5 is a new agent (its date is the cutoff date), 25 X1 tasks cost $12.52 on average ($9.57-14.18), 9 % of that, with tau 0.751 over the 53 test agents. Fewer tasks explain most of the saving: an average X1 task costs 1.79× GPT-5's average task, and 25 random tasks cost about half as much ($6.61, tau 0.697).
+    - **Date split, similar cost: no clear difference from random at 25 and 50 tasks.** The table compares X1 with the largest random size whose mean cost is not higher. It always costs less, which favours X1. The next larger random size at 25 tasks is 50 random tasks: 10 % more than X1's cost, tau 0.769.
+
+        | Date split | X1: cost / tau | Random: cost / tau | Gap [95 % interval] |
+        |---|---|---|---|
+        | 25 X1, 40 random tasks | $12.52 / 0.751 | $11.55 / 0.740 | +0.011 [-0.011, +0.030] |
+        | 50 X1, 75 random tasks | $21.54 / 0.814 | $20.35 / 0.801 | +0.013 [-0.002, +0.029] |
+
+    - **Date split, 100-200 X1 tasks: random ranks better for less money.** The matched random subsets cost 7-18 % less and lead by 0.015-0.031 (every interval excludes 0). X1's wins at 20, 60 and 300 tasks are against random subsets that cost 20-23 % less, so they are not evidence of a better ranking at the same cost.
+    - **Weak to strong (stress test): 25 X1 tasks rank better than 30 or 40 random tasks** (tau 0.549 against 0.420 and 0.457). X1 stays ahead of the matched random size at all 17 sizes, but falls behind the next larger one at 250 and 300 tasks. GPT-5 is an old agent here, so its costs ($8.84, $8.31 and $11.55) only price the tasks; they are not a new agent's cost.
+    - One agent and one scaffold. The match uses GPT-5's own costs, so it is made in hindsight. The intervals cover the 20 repeats only, with no correction for multiple comparisons. X1 needs the old agents' results on every task; they are public, so their cost is not counted.
 
 ## 8. X3: model vs scaffold (Multi-SWE-bench grid)
 
@@ -491,6 +502,7 @@ uv run python experiments/summarize_shelf_life.py      # reads the 9 decay runs 
 uv run python experiments/run_saturation.py --benchmark <name>      # Terminal-Bench (2.0 and 4.1): --pool-months 2
 uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
+uv run python experiments/run_gpt5_subset_cost.py      # needs run_subset_size.py's SWE-bench Verified file; writes results/gpt5_subset_cost/
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100   # METR 1.0: --window-months 6 --subset-sizes 10 20 40
 uv run python experiments/run_task_lifetime.py --benchmark swe_bench_verified      # writes results/task_lifetime/
 uv run python experiments/summarize_task_lifetime.py      # also reads run_task_lifecycle.py's SWE-bench Verified file
