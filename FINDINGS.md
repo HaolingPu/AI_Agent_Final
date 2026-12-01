@@ -165,6 +165,21 @@ Each method minus plain random, on the same split and repeat (paired). k = small
     - A guessing floor in the model (3PL) is the principled fix but was not run; under weak→strong, item parameters from the weaker models carry badly anyway (MAP scoring of a random subset costs 0.296).
 - **irt_max_information**, the best method on random splits (+0.041 on SWE-bench Verified at k = 25), drops below random under weak→strong on most benchmarks. It aims at the selection agents' abilities, which the new agents have passed. Over the 20 weak→strong repeats, SWE-bench Verified's test agents solve on average 95 % of its 50 tasks (random 50: 72 %; X1's 50: 65 %), and METR 1.0's solve 99 % of its 20 (random 20: 84 %; X1's 20: 58 %) (`experiments/summarize_test_solve_rate.py`, which checks every rebuilt subset's tau against the core loop).
 - The tinyBenchmarks anchor methods and gp-IRT beat random only on the random split, and never under the date or weak→strong split. Averaged over k, their interval is above 0 on the random split for all four on Multi-SWE-bench (+0.145 to +0.153), three on METR 1.0 (+0.036 to +0.061), anchor_correctness on METR 1.1 (+0.069) and anchor_correctness with gp-IRT on both SWE-benches (+0.006, +0.021). Our reproduction matches the paper on its own MMLU data, so this is not a bug.
+- **Mean tau of seven methods** (`experiments/summarize_method_ranking.py`; 23 (benchmark, k) cells, 20 repeats, every benchmark counts the same). Anchor points and adaptive testing show the best of their 4 versions over the date and weak→strong splits (`anchor_irt` and the prior at the best selection agent), chosen on the test results:
+
+    | Method | weak→strong | date | random split |
+    |---|---|---|---|
+    | X1 irt_frontier | **0.646** | 0.817 | 0.782 |
+    | Adaptive testing (best of 4) | 0.600 | **0.821** | **0.895** |
+    | Random tasks | 0.509 | 0.714 | 0.807 |
+    | Stratified | 0.498 | 0.716 | 0.820 |
+    | Anchor points (best of 4) | 0.483 | 0.703 | 0.832 |
+    | irt_max_information | 0.381 | 0.709 | 0.882 |
+    | Pass-rate band | 0.353 | 0.667 | 0.865 |
+
+  - Compare within a column only. Weak→strong is a stress test, and X1 is first there: ahead of adaptive testing by 0.046 [0.036, 0.056] and of random tasks by 0.137 [0.112, 0.163]. By date X1 is close to adaptive testing on average (−0.004 [−0.012, +0.003]), and on the random split it is last.
+  - **METR 1.1 (5 test agents) carries much of X1's lead over random tasks.** Without it the lead falls from 0.137 to 0.078 [0.056, 0.102] under weak→strong and from 0.103 to 0.037 [0.024, 0.050] by date. X1 is still first under weak→strong (0.041 [0.032, 0.050] ahead of adaptive testing), but by date adaptive testing is ahead by 0.011 [0.006, 0.016].
+  - The intervals cover the 20 repeats only, for these agents and benchmarks, with no correction for multiple comparisons. Random, stratified and anchor points are too close under weak→strong to rank. First means first of these seven: pilot-then-aim (below) is not in the table.
 - Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
 
@@ -519,6 +534,7 @@ uv run python experiments/summarize_subset_size.py      # the §3 "How many task
 uv run python experiments/plot_subset_size.py      # writes report/figures/subset_size.pdf
 uv run python experiments/run_adaptive_testing.py --benchmark <name> --subset-sizes 10 20 40 --output-dir results/adaptive_testing   # SWE-bench and Multi-SWE-bench: 25 50 100 200
 uv run python experiments/summarize_adaptive_testing.py      # the §3 adaptive-testing table from the 7 runs above
+uv run python experiments/summarize_method_ranking.py      # the §3 mean tau of seven methods; reads the core-loop and adaptive-testing CSVs
 uv run python experiments/run_pilot_then_aim.py --benchmark <name> --subset-sizes 10 20 40   # SWE-bench and Multi-SWE-bench: 25 50 100 200; a few minutes in all; writes results/pilot_then_aim/
 uv run python experiments/summarize_pilot_then_aim.py      # the rules' verdicts; needs the 7 adaptive-testing runs above
 uv run python experiments/run_rehearsal_control.py --benchmark <name>      # all 7 benchmarks, a few minutes in all; writes results/rehearsal_control/
