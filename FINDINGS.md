@@ -180,6 +180,17 @@ Each method minus plain random, on the same split and repeat (paired). k = small
   - Compare within a column only. Weak→strong is a stress test, and X1 is first there: ahead of adaptive testing by 0.046 [0.036, 0.056] and of random tasks by 0.137 [0.112, 0.163]. By date X1 is close to adaptive testing on average (−0.004 [−0.012, +0.003]), and on the random split it is last.
   - **METR 1.1 (5 test agents) carries much of X1's lead over random tasks.** Without it the lead falls from 0.137 to 0.078 [0.056, 0.102] under weak→strong and from 0.103 to 0.037 [0.024, 0.050] by date. X1 is still first under weak→strong (0.041 [0.032, 0.050] ahead of adaptive testing), but by date adaptive testing is ahead by 0.011 [0.006, 0.016].
   - The intervals cover the 20 repeats only, for these agents and benchmarks, with no correction for multiple comparisons. Random, stratified and anchor points are too close under weak→strong to rank. First means first of these seven: pilot-then-aim (below) is not in the table.
+- **Agent pairs in the same order, SWE-bench Verified, 25 tasks** (`experiments/run_pair_agreement.py`; 20 repeats). Percent of all pairs of test agents, compared with the ranking on all 500 tasks. A tie on either side is never the same order. The numbers are rounded, so a cell may not add up to 100:
+
+    | Split | X1: same order / reversed / tied | Random tasks: same order / reversed / tied |
+    |---|---|---|
+    | date | **82** / 10 / 7 | 77 / 11 / 11 |
+    | weak→strong | **71** / 19 / 10 | 58 / 21 / 21 |
+    | random split | 60 / 6 / 33 | **85** / 8 / 7 |
+
+  - When tau is positive, as in every repeat here, (1 + tau) / 2 is too high if any pair is tied: it would give 88 instead of 82 for X1 by date. Compare methods within a split only.
+  - **Same number of tasks, not the same cost.** On the date split, 25 X1 tasks cost GPT-5 $12.52 and 25 random ones $6.61 (§7). 40 random tasks ($11.55) also get 82 (81.5, against 82.5 for X1), so there is no clear advantage at a similar cost. Most of the gap at 25 tasks is fewer ties (7 against 11), not fewer reversed pairs (10 against 11).
+  - On the random split a third of X1's pairs are tied. In a one-off check (not in the repo), 28 of the 52 test agents solved none of its 25 tasks on average.
 - Robustness (k = 10 / 25, weak→strong, X1 − random): Terminal-Bench 4.1 all rows +0.138, graded-only +0.221; SWE-bench one-per-model +0.124.
 - Intervals hold for these agents. The date and weak→strong test groups are fixed, so repeats vary only the selection-agent bootstrap. There is no correction for the many comparisons.
 
@@ -518,6 +529,7 @@ uv run python experiments/run_saturation.py --benchmark <name>      # Terminal-B
 uv run python experiments/run_model_vs_scaffold.py
 uv run python experiments/run_cost.py --benchmark terminal_bench_4_1_highest_effort --trial-counts 1 2 3
 uv run python experiments/run_gpt5_subset_cost.py      # needs run_subset_size.py's SWE-bench Verified file; writes results/gpt5_subset_cost/
+uv run python experiments/run_pair_agreement.py      # also --subset-size 40; needs run_subset_size.py's SWE-bench Verified file; writes results/pair_agreement/
 uv run python experiments/run_task_lifecycle.py --benchmark swe_bench_verified --cutoff-date 2024-12-31 --subset-sizes 25 100   # METR 1.0: --window-months 6 --subset-sizes 10 20 40
 uv run python experiments/run_task_lifetime.py --benchmark swe_bench_verified      # writes results/task_lifetime/
 uv run python experiments/summarize_task_lifetime.py      # also reads run_task_lifecycle.py's SWE-bench Verified file
