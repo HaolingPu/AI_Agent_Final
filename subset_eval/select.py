@@ -128,7 +128,8 @@ def select_irt_frontier(
 
     Later agents are stronger, so the subset is aimed slightly above the current best rather than at the selection agents' average,
     which is where select_irt_max_information aims and why it fails on stronger agents (X5).
-    Tasks no selection agent solves are not drawn in: their fitted discrimination stays low (LOG_DISCRIMINATION_PRIOR_SD), so they carry little information.
+    Tasks no selection agent solves are not drawn in: they all get one fitted difficulty far above the window (4.8 against [2.5, 3.5] on
+    SWE-bench Verified's date split), so they carry little information there.
     """
     target_ability = np.linspace(
         irt_parameters.ability.max(),

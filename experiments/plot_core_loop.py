@@ -19,7 +19,12 @@ import pandas as pd
 
 from subset_eval.intervals import bootstrap_mean_interval
 
-# note (Haoling Pu): same colours and markers as plot_cost.py.
+# note (Haoling Pu): method names as in the report; same colours and markers as plot_cost.py.
+METHOD_LABELS = {
+    "stratified": "stratified",
+    "irt_max_information": "Max-Info (standard IRT)",
+    "irt_frontier": "Aim-Higher (ours)",
+}
 METHOD_STYLES = {
     "stratified": ("#eb6834", "s"),
     "irt_max_information": ("#eda100", "D"),
@@ -53,6 +58,18 @@ def main() -> None:
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--font-size", type=float, default=9, help="larger for figures shrunk into the report"
+    )
+    parser.add_argument(
+        "--columns", type=int, default=4, help="panels per row; fewer gives larger text once shrunk to a page"
+    )
+    parser.add_argument(
+        "--caption",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="--no-caption drops the note under the panels when the document's caption says it",
+    )
     cli_arguments = parser.parse_args()
     if len(cli_arguments.labels) != len(cli_arguments.benchmarks):
         raise ValueError("give one label per benchmark")
@@ -61,7 +78,7 @@ def main() -> None:
 
     plt.rcParams.update(
         {
-            "font.size": 9,
+            "font.size": cli_arguments.font_size,
             "text.color": TEXT_COLOR,
             "axes.labelcolor": TEXT_COLOR,
             "xtick.color": TEXT_COLOR,
@@ -69,7 +86,7 @@ def main() -> None:
             "axes.edgecolor": GRID_COLOR,
         }
     )
-    num_columns = min(4, len(cli_arguments.benchmarks))
+    num_columns = min(cli_arguments.columns, len(cli_arguments.benchmarks))
     num_rows = math.ceil(len(cli_arguments.benchmarks) / num_columns)
     figure, axes = plt.subplots(
         num_rows,
@@ -163,7 +180,7 @@ def main() -> None:
                     linewidth=1.5,
                     elinewidth=0.8,
                     capsize=2,
-                    label=f"{selection_method.replace('_', ' ')} − random",
+                    label=f"{METHOD_LABELS[selection_method]} − random",
                 )
             axis.axhline(0, color=TEXT_COLOR, linewidth=0.8)
             axis.set_ylabel(f"tau gap ({SPLIT_LABELS[cli_arguments.split]} split)")
@@ -184,13 +201,18 @@ def main() -> None:
     else:
         pass
     handles, legend_labels = axes[0][0].get_legend_handles_labels()
+    # note (Haoling Pu): large report fonts do not fit every legend entry on one row.
+    if cli_arguments.font_size > 10:
+        legend_columns = math.ceil(len(legend_labels) / 2)
+    else:
+        legend_columns = len(legend_labels)
     figure.legend(
         handles,
         legend_labels,
         frameon=False,
-        loc="lower center",
-        bbox_to_anchor=(0.5, -0.06),
-        ncol=len(legend_labels),
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.0),
+        ncol=legend_columns,
     )
     if cli_arguments.figure == "c1":
         caption = (
@@ -207,7 +229,10 @@ def main() -> None:
             caption += " Each repeat draws new test agents."
         else:
             caption += " The test agents are fixed; repeats resample the selection agents only."
-    figure.text(0.0, -0.09, caption, fontsize=7, color=TEXT_COLOR, ha="left", va="top")
+    if cli_arguments.caption:
+        figure.text(0.0, -0.09, caption, fontsize=7, color=TEXT_COLOR, ha="left", va="top")
+    else:
+        pass
     figure.tight_layout()
     cli_arguments.output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(cli_arguments.output, dpi=200, bbox_inches="tight")

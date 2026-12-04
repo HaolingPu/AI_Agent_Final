@@ -6,6 +6,7 @@ A point above and left of another ranks better for less money. Bars are the cent
 """
 
 import argparse
+import math
 from pathlib import Path
 
 import matplotlib
@@ -16,6 +17,12 @@ import matplotlib.ticker
 import pandas as pd
 
 # note (Haoling Pu): same colour and marker per method as plot_decay.py; only the methods the text discusses.
+METHOD_LABELS = {
+    "random": "random",
+    "stratified": "stratified",
+    "irt_max_information": "Max-Info (standard IRT)",
+    "irt_frontier": "Aim-Higher (ours)",
+}
 METHOD_STYLES = {
     "random": ("#2a78d6", "o"),
     "stratified": ("#eb6834", "s"),
@@ -41,6 +48,18 @@ def main() -> None:
     )
     parser.add_argument("--split", choices=("random", "date"), default="date")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--font-size", type=float, default=9, help="larger for figures shrunk into the report"
+    )
+    parser.add_argument(
+        "--columns", type=int, default=4, help="panels per row; fewer gives larger text once shrunk to a page"
+    )
+    parser.add_argument(
+        "--caption",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="--no-caption drops the note under the panels when the document's caption says it",
+    )
     cli_arguments = parser.parse_args()
     if len(cli_arguments.labels) != len(cli_arguments.cost_csv):
         raise ValueError("give one label per --cost-csv")
@@ -49,7 +68,7 @@ def main() -> None:
 
     plt.rcParams.update(
         {
-            "font.size": 9,
+            "font.size": cli_arguments.font_size,
             "text.color": TEXT_COLOR,
             "axes.labelcolor": TEXT_COLOR,
             "xtick.color": TEXT_COLOR,
@@ -57,16 +76,18 @@ def main() -> None:
             "axes.edgecolor": GRID_COLOR,
         }
     )
+    num_columns = min(cli_arguments.columns, len(cli_arguments.cost_csv))
+    num_rows = math.ceil(len(cli_arguments.cost_csv) / num_columns)
     figure, axes = plt.subplots(
-        1,
-        len(cli_arguments.cost_csv),
-        figsize=(4.2 * len(cli_arguments.cost_csv), 3.6),
+        num_rows,
+        num_columns,
+        figsize=(4.2 * num_columns, 3.6 * num_rows),
         sharey=True,
         squeeze=False,
     )
     num_repeats_by_panel = []
     for axis, cost_csv, label in zip(
-        axes[0], cli_arguments.cost_csv, cli_arguments.labels
+        axes.flat, cli_arguments.cost_csv, cli_arguments.labels
     ):
         results = pd.read_csv(cost_csv)
         results = results[results["split"] == cli_arguments.split]
@@ -104,7 +125,7 @@ def main() -> None:
                     color,
                     marker,
                     "-",
-                    selection_method.replace("_", " "),
+                    METHOD_LABELS[selection_method],
                 )
             )
         for curve, color, marker, line_style, curve_label in curves:
@@ -136,7 +157,8 @@ def main() -> None:
         axis.grid(color=GRID_COLOR, linewidth=0.8)
         axis.set_axisbelow(True)
         axis.spines[["top", "right"]].set_visible(False)
-    axes[0][0].set_ylabel(f"Kendall tau vs full ranking ({cli_arguments.split} split)")
+    for row_axes in axes:
+        row_axes[0].set_ylabel(f"Kendall tau vs full ranking ({cli_arguments.split} split)")
     if len(set(num_repeats_by_panel)) != 1:
         raise ValueError(
             f"the csvs have different repeat counts {num_repeats_by_panel}; rerun them alike"
@@ -145,25 +167,33 @@ def main() -> None:
         pass
     # note (Haoling Pu): below the panels, as in plot_decay.py; the one-trial SWE-bench panel has no dashed curve to label.
     handles, legend_labels = axes[0][0].get_legend_handles_labels()
+    # note (Haoling Pu): large report fonts do not fit every legend entry on one row.
+    if cli_arguments.font_size > 10:
+        legend_columns = math.ceil(len(legend_labels) / 2)
+    else:
+        legend_columns = len(legend_labels)
     figure.legend(
         handles,
         legend_labels,
         frameon=False,
-        loc="lower center",
-        bbox_to_anchor=(0.5, -0.1),
-        ncol=len(legend_labels),
+        loc="upper center",
+        bbox_to_anchor=(0.5, 0.0),
+        ncol=legend_columns,
     )
-    figure.text(
-        0.0,
-        -0.13,
-        f"x: mean cost share over {num_repeats_by_panel[0]} repeats; y: mean tau, bars from its 2.5th to 97.5th percentile over repeats. "
-        "A task's cost is the median share of a costed agent's spend (SWE-bench: mini-SWE-agent runs only), so k hard tasks can cost more than k / N.\n"
-        "Fewer trials: cost counts trials. One-trial benchmarks have no fewer-trial curve. Subsets run with fewer trials sit in run_cost.py's table, not here.",
-        fontsize=7,
-        color=TEXT_COLOR,
-        ha="left",
-        va="top",
-    )
+    if cli_arguments.caption:
+        figure.text(
+            0.0,
+            -0.13,
+            f"x: mean cost share over {num_repeats_by_panel[0]} repeats; y: mean tau, bars from its 2.5th to 97.5th percentile over repeats. "
+            "A task's cost is the median share of a costed agent's spend (SWE-bench: mini-SWE-agent runs only), so k hard tasks can cost more than k / N.\n"
+            "Fewer trials: cost counts trials. One-trial benchmarks have no fewer-trial curve. Subsets run with fewer trials sit in run_cost.py's table, not here.",
+            fontsize=7,
+            color=TEXT_COLOR,
+            ha="left",
+            va="top",
+        )
+    else:
+        pass
     figure.tight_layout()
     cli_arguments.output.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(cli_arguments.output, dpi=200, bbox_inches="tight")

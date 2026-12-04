@@ -24,7 +24,8 @@
 
 \title{Do Benchmark Subsets Survive Agent Progress?\\Task Selection under Temporal and Weak-to-Strong Shift}
 
-\author{Haoling Pu \quad Wilson Zheng \quad Yujing Wang \\
+\author{Group 22 \\
+  Haoling Pu (haolingp) \quad Wilson Zheng (\todo{Andrew ID}) \quad Yujing Wang (\todo{Andrew ID}) \\
   Carnegie Mellon University}
 
 \begin{document}
@@ -37,7 +38,7 @@ In practice a subset is chosen with today's agents and used to rank tomorrow's, 
 We test that setting on seven public agent benchmarks, with date and weak-to-strong splits, paired comparisons against random subsets and a bootstrap noise ceiling.
 Random splits overstate how well even random subsets rank new agents (5 of 7 benchmarks).
 Item response theory (IRT) max-information selection, the best fixed method on random splits, falls below random under a weak-to-strong shift, because its tasks tend to be too easy for the new agents.
-Aiming the same information up to one prior standard deviation above the strongest selection agent beats random on 5 of 7 benchmarks under that shift; on four of them it needs selection agents at about 70--80\% of the new agents' level or more. Multi-SWE-bench (with small subsets) and multiple-choice MMLU are counterexamples, and we analyse both.
+Aiming the same information up to one standard deviation of the ability prior above the strongest selection agent beats random on 5 of 7 benchmarks under that shift; on four of them it needs selection agents at about 70--80\% of the new agents' level or more. Multi-SWE-bench (with small subsets) and multiple-choice MMLU are counterexamples, and we analyse both.
 No single subset size fits every benchmark: on the date split, aiming higher needed 6--33\% of the tasks (median 15\%) for a mean $\tau \ge 0.8$, known only in hindsight, and the size its rehearsal on the old agents chose was enough on 4 of 7; without any shift, such rehearsals fall short about as often.
 Adaptive testing wins when new agents resemble the old ones but loses to the aimed-higher fixed subset under the shift.
 Measuring the new agents' level with a small shared pilot, then aiming there, narrowly met success rules fixed in advance, but every sensitivity run missed one, and it only ties adaptive testing.
@@ -63,7 +64,7 @@ Our contributions are:
 \setlength\itemsep{0pt}
 \item An evaluation protocol for subsets under shift: date and weak-to-strong splits of agents, every method compared with random subsets on the same split and repeat, and a bootstrap noise ceiling for the full benchmark itself (\S\ref{sec:method}).
 \item Evidence that random splits overstate how well subsets rank new agents, even for random subsets (\S\ref{sec:c1}).
-\item \ours{}, a one-line change to IRT selection that aims up to one prior standard deviation above the strongest selection agent. Under a weak-to-strong shift it beats random on 5 of 7 benchmarks, where standard max-information selection falls below random; on the four benchmarks where its gain tracks the selectors' strength, it needs selection agents at about 70--80\% of the new agents' level or more. We analyse its two failures, small subsets of a scaffold grid and multiple-choice lures (\S\ref{sec:shift}--\ref{sec:strength}).
+\item \ours{}, a one-line change to IRT selection that aims up to one standard deviation of the ability prior above the strongest selection agent. Under a weak-to-strong shift it beats random on 5 of 7 benchmarks, where standard max-information selection falls below random; on the four benchmarks where its gain tracks the selectors' strength, it needs selection agents at about 70--80\% of the new agents' level or more. We analyse its two failures, small subsets of a scaffold grid and multiple-choice lures (\S\ref{sec:shift}--\ref{sec:strength}).
 \item A test of how many tasks are enough, and of whether the selection agents alone can tell: no size fits every benchmark, and for \ours{} at $\tau \ge 0.8$ on the date split, a rehearsal on the old agents picked too few tasks on 3 of 7, but a control without shift misses about as often (\S\ref{sec:size}).
 \item A comparison with adaptive testing: adaptive testing wins when new agents resemble the old ones, a fixed subset aimed higher wins under the shift (\S\ref{sec:adaptive}); and a test, by rules fixed in advance, of measuring the new agents' level with a shared pilot (\S\ref{sec:pilot}).
 \item An account of how subsets age on SWE-bench Verified: slowly, and because their informative tasks are used up first; a per-task expiry alarm repairs most of the damage without rerunning the full benchmark (\S\ref{sec:time}). With several trials per task, one trial of every task beats or ties with subsets that cost no more (\S\ref{sec:cost}).
@@ -149,7 +150,7 @@ Agreement is Kendall's $\tau_b$ \citep{kendall1938new} between the test agents' 
 \tau = \frac{C - D}{\binom{n}{2}},
 \end{equation}
 with $C$ and $D$ the concordant and discordant pairs of $n$ test agents ($\tau_b$ also corrects for ties).
-An increase of $0.1$ in $\tau$ puts 5\% more pairs in the right order.
+Without ties, an increase of $0.1$ in $\tau$ puts 5\% more pairs in the right order.
 
 Each configuration is repeated 20 times.
 On the random split each repeat draws new groups; the date and weak-to-strong test groups are fixed, so each repeat resamples the selection agents with replacement.
@@ -163,7 +164,7 @@ Its \textbf{noise ceiling} is the 2.5th percentile of $\tau$ between the test ag
 \label{sec:methods}
 
 \paragraph{Baselines.}
-\emph{Random}; \emph{stratified} (sort tasks by the selection agents' pass rate, cut into $k$ groups, draw one per group); \emph{pass-rate band} (tasks 30--70\% of selection agents solve, topped up with the nearest tasks when fewer; \citealp{ndzomga2026}); tinyBenchmarks' \emph{anchor points} and \emph{gp-IRT} estimator, reproduced from the paper and the authors' code (our reproduction matches the paper on its MMLU data).
+\emph{Random}; \emph{stratified} (sort tasks by the selection agents' pass rate, cut into $k$ groups, draw one per group); \emph{pass-rate band} (tasks 30--70\% of selection agents solve, topped up with the nearest tasks when fewer; \citealp{ndzomga2026}); tinyBenchmarks' \emph{anchor points} and \emph{gp-IRT} estimator, reproduced from the paper and the authors' code (on the paper's MMLU data our reproduction keeps its ordering of methods, with estimation errors 0.001--0.008 higher; Appendix~\ref{app:implementation}).
 
 \paragraph{IRT.}
 We fit a two-parameter logistic (2PL) model on the selection agents, with $P_{ij}$ the chance that agent $j$ solves task $i$:
@@ -171,12 +172,12 @@ We fit a two-parameter logistic (2PL) model on the selection agents, with $P_{ij
 P_{ij} = \sigma\big(a_i(\theta_j - b_i)\big),
 \end{equation}
 jointly by maximum a posteriori estimation \citep{mislevy1986bayes} with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
-The priors fix the scale and keep tasks that every selection agent solves, or none does, at finite difficulty.
+Abilities and difficulties share one scale, since $P_{ij}$ depends only on $\theta_j - b_i$. The priors fix that scale and keep tasks that every selection agent solves, or none does, at finite difficulty.
 A task's Fisher information at ability $\theta$,
 \begin{equation}
 I_i(\theta) = a_i^2\, P_i(\theta)\big(1 - P_i(\theta)\big),
 \end{equation}
-peaks where $\theta = b_i$ and says how well the task separates agents near $\theta$.
+peaks where $\theta = b_i$ and says how much one result on the task narrows the ability estimate of an agent near $\theta$, that is, how well it separates such agents.
 \maxinfo{} keeps the $k$ tasks with the largest mean information over the selection agents' fitted abilities, the standard IRT choice (Appendix~\ref{app:irt} illustrates both selectors).
 
 \paragraph{\ours{}.}
@@ -185,13 +186,13 @@ It keeps the $k$ tasks with the largest mean information over the ability range
 \begin{equation}
 \theta \in [\theta_{\max},\ \theta_{\max} + h], \quad h = 1,
 \end{equation}
-averaged over 21 evenly spaced points, where $\theta_{\max}$ is the strongest selection agent's ability and $h$ is one prior standard deviation, fixed in advance (Appendix~\ref{app:headroom} varies it).
-Tasks no selection agent solves keep a low fitted discrimination and carry little information, so \ours{} does not simply pick the hardest tasks.
+averaged over 21 evenly spaced points, where $\theta_{\max}$ is the strongest selection agent's ability and $h$ is one standard deviation of the ability prior, fixed in advance (Appendix~\ref{app:headroom} varies it).
+Tasks no selection agent solves all get one difficulty far above the window (4.8 against $[2.5, 3.5]$ on SWE-bench Verified's date split), so they carry little information there and \ours{} does not simply pick the hardest tasks.
 
 \paragraph{Adaptive testing.}
 Following Fluid Benchmarking and Agent Psychometrics, each test agent gets its own $k$ tasks one at a time: the unused task with the most information at its current MAP ability estimate, with task parameters from the selection agents' fit.
 The agent is ranked by its final MAP ability.
-The prior starts at the selection agents' mean ability, or, in a variant, at the best selection agent's.
+The ability prior is centred at the selection agents' mean ability, or, in a variant, at the best selection agent's.
 Because the score changes too, we also score \ours{}'s fixed subset by MAP ability, which isolates the adaptive choice of tasks.
 
 \paragraph{Pilot, then aim.}
@@ -205,6 +206,9 @@ Two baselines use no pilot results: \emph{hedged} (the alternating ranking's fir
 \paragraph{Expiry alarm.}
 To keep a frozen subset fresh without the full benchmark, the alarm reads only the new agents' results on the subset and flags a task as \emph{dead} when they solve it at least 90\% of the time (used up) or never (out of reach).
 The repair swaps each dead task for a random task outside the subset.
+
+\paragraph{Compute.}
+Everything runs on public per-task results, with no model or API calls, on one CPU machine: a benchmark's main run takes minutes, the longest run (adaptive testing on MMLU) about two hours. Appendix~\ref{app:implementation} lists the remaining settings.
 
 \section{Results}
 \label{sec:results}
@@ -273,7 +277,7 @@ Aiming above the best selection agent only helps if that agent is near the test 
 To test this we fix the weak-to-strong test agents and let equal bands of weaker agents select in turn, so that only the selectors' strength changes.
 On SWE-bench Verified ($k=50$, bands of 5\% of the agents), going from the weakest band to the strongest, \ours{} minus random rises from $-0.330$ to $+0.139$, and the test agents' solve rate on its tasks falls from 91\% to 59\% (random tasks: 72\%): weak selectors push \ours{} onto tasks everyone solves.
 Across four benchmarks (Figure~\ref{fig:strength}, bands of 10\%), the predictor is the \emph{relative strength}, the strongest selection agent's solve rate over the test agents' mean.
-Below 0.7, \ours{} is ahead of random in only 19\% of 36 cells (mean $-0.06$); from 0.7 to 0.8 in 93\% (mean $+0.10$); above 0.9 in all 12 (mean $+0.21$).
+Below 0.7, \ours{} is ahead of random in only 19\% of 36 cells (mean $-0.06$); from 0.7 to 0.8 in 93\% (mean $+0.10$); from 0.8 to 0.9 in 86\% ($+0.11$); above 0.9 in all 12 (mean $+0.21$).
 The main weak-to-strong results sit at 0.84--0.97, inside the winning range.
 Terminal-Bench 4.1 shows no trend (every band within about $\pm0.05$ of random).
 
@@ -344,7 +348,7 @@ Nor is the date split's fall in $\tau$ from rehearsal to test clearly unusual: o
 So we cannot blame the misses on the shift, nor say it has no effect (the same without METR 1.1).
 
 \paragraph{Small subsets can mislead.}
-On Multi-SWE-bench's weak-to-strong split, the interval of \ours{} minus random is below 0 at $k = 40$--$150$, crosses 0 at $k \le 30$, 200 and 250, and is above 0 from 300 to 1{,}000 ($+0.171$ at 300, $+0.028$ at 1{,}000).
+On Multi-SWE-bench's weak-to-strong split, the interval of \ours{} minus random is below 0 at $k = 40$--$150$, crosses 0 at $k \le 30$, 200, 250 and 1{,}250, and is above 0 from 300 to 1{,}000 ($+0.171$ at 300, $+0.028$ at 1{,}000).
 Its loss in Table~\ref{tab:methods} is a result for $k \le 200$; we have not tested why it reverses.
 
 \subsection{Against adaptive testing}
@@ -506,7 +510,7 @@ The weight is local, since a steep task informs only near its own $b_i$, and a l
 On SWE-bench Verified's date split, $a_i$ runs from 0.84 to 2.14 between the 10th and 90th percentiles, and ranking tasks by the distance of $b_i$ from the window's centre alone keeps only 11 of \ours{}'s 25 tasks (34 of 50).
 
 \paragraph{The subset as a whole.}
-A subset $S$ has a test information $T_S(\theta) = \sum_{i \in S} I_i(\theta)$ \citep{birnbaum1968some}, again a function of $\theta$ rather than a distribution; an ability estimate at $\theta$ has a standard error of about $1/\sqrt{T_S(\theta)}$.
+A subset $S$ has a test information $T_S(\theta) = \sum_{i \in S} I_i(\theta)$ \citep{birnbaum1968some}, again a function of $\theta$ rather than a distribution; an ability estimate at $\theta$ has a standard error of about $1/\sqrt{T_S(\theta)}$ (asymptotically, ignoring the error in the task parameters).
 Because $T_S$ is a sum, the $k$ tasks with the largest mean information over a target are exactly the $k$-task subset with the largest mean $T_S$ over it, for both selectors.
 Figure~\ref{fig:test_information} shows the two subsets of Figure~\ref{fig:agent_task_table}: \maxinfo{}'s test information peaks at $\theta \approx 0$ (29), among the selection agents, and \ours{}'s at 2.7 (14), in its window; they cross at 1.47.
 Estimated afterwards from all their results, as a diagnostic, the test agents' abilities have a median of 1.68, and only 3 of 53 lie above $\theta_{\max} = 2.51$: on this date split the window sits above most new agents, and \ours{} helps through the left side of its curve, which is higher than \maxinfo{}'s for 57\% of them.
@@ -518,6 +522,15 @@ Averaged over the test agents, \maxinfo{}'s test information is the larger (9.7 
 \caption{Test information of the 25-task subsets of Figure~\ref{fig:agent_task_table} (SWE-bench Verified, date split). Shaded: $[\theta_{\max}, \theta_{\max} + 1]$. Gray ticks: the selection agents' fitted abilities; green ticks: the test agents' abilities, estimated afterwards from all their results with the task parameters fixed (a diagnostic, not used to select).}
 \label{fig:test_information}
 \end{figure*}
+
+\section{Implementation Details}
+\label{app:implementation}
+
+The 2PL fit minimizes the negative log posterior with L-BFGS-B from all-zero parameters, with analytic gradients; a fractional solve rate (several trials) counts as one fractional observation.
+Selection scores are rounded to 12 decimals and ties are broken at random, with the repeat's seed.
+Pilot-then-aim weighs group means on a grid of 41 points from one prior SD below the selection agents' mean ability to one above the best, and group SDs of 0.25--1.5 prior SDs.
+Our tinyBenchmarks reproduction follows the authors' code where it is more specific than the paper: multidimensional IRT with 2, 5, 10 or 15 dimensions, chosen on held-out agents, and k-means with 5 restarts; a MAP fit with fixed Gaussian priors stands in for their variational inference (py-irt). On the paper's MMLU data it keeps the paper's ordering of methods, with mean estimation errors 0.001--0.008 higher (\texttt{experiments/\allowbreak reproduce\_tiny\_benchmarks.py}).
+The numbers of Appendix~\ref{app:irt} come from \texttt{experiments/plot\_irt\_method.py}.
 
 \section{Full Results}
 \label{app:full}
@@ -534,21 +547,21 @@ Figure~\ref{fig:w2s} plots the weak$\to$strong columns of Table~\ref{tab:methods
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{c1_random_vs_date}
-\caption{Random subsets on the random and date splits, every subset size, with each split's noise ceiling.}
+\caption{Random subsets on the random and date splits, every subset size, with each split's noise ceiling (dashed). Bands: the central 95\% of $\tau$ over 20 repeats.}
 \label{fig:c1_full}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{method_minus_random_weak_to_strong}
-\caption{Stratified, \maxinfo{} (``irt max information'') and \ours{} (``irt frontier'') minus random on the weak$\to$strong split, every subset size.}
+\caption{Stratified, \maxinfo{} and \ours{} minus random on the weak$\to$strong split, every subset size; bars are 95\% bootstrap intervals over 20 repeats, which resample only the selection agents.}
 \label{fig:w2s_full}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{method_minus_random_date}
-\caption{Stratified, \maxinfo{} and \ours{} minus random on the date split, every subset size.}
+\caption{Stratified, \maxinfo{} and \ours{} minus random on the date split, every subset size; bars as in Figure~\ref{fig:w2s_full}.}
 \label{fig:date_full}
 \end{figure*}
 
@@ -745,7 +758,7 @@ Splitting each top-10 pair's gap variance into task sampling and run-to-run luck
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{cost_vs_tau_date}
-\caption{Share of a full evaluation's cost against $\tau$, date split: subsets with all trials against every task with fewer trials. A task's cost is the median share of a costed agent's spend.}
+\caption{Share of a full evaluation's cost against $\tau$, date split: subsets with all trials against every task with fewer trials. A task's cost is the median share of a costed agent's spend (SWE-bench: mini-SWE-agent runs only). Points: mean over 20 repeats; bars: 2.5th to 97.5th percentile of $\tau$. One-trial benchmarks have no fewer-trial curve.}
 \label{fig:cost}
 \end{figure*}
 
