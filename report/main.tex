@@ -505,6 +505,20 @@ It does not weigh the subset score, a plain mean over the kept tasks.
 The weight is local, since a steep task informs only near its own $b_i$, and a low $a_i$ can come from noisy outcomes, a faulty task or a second factor such as Multi-SWE-bench's scaffolds.
 On SWE-bench Verified's date split, $a_i$ runs from 0.84 to 2.14 between the 10th and 90th percentiles, and ranking tasks by the distance of $b_i$ from the window's centre alone keeps only 11 of \ours{}'s 25 tasks (34 of 50).
 
+\paragraph{The subset as a whole.}
+A subset $S$ has a test information $T_S(\theta) = \sum_{i \in S} I_i(\theta)$ \citep{birnbaum1968some}, again a function of $\theta$ rather than a distribution; an ability estimate at $\theta$ has a standard error of about $1/\sqrt{T_S(\theta)}$.
+Because $T_S$ is a sum, the $k$ tasks with the largest mean information over a target are exactly the $k$-task subset with the largest mean $T_S$ over it, for both selectors.
+Figure~\ref{fig:test_information} shows the two subsets of Figure~\ref{fig:agent_task_table}: \maxinfo{}'s test information peaks at $\theta \approx 0$ (29), among the selection agents, and \ours{}'s at 2.7 (14), in its window; they cross at 1.47.
+Estimated afterwards from all their results, as a diagnostic, the test agents' abilities have a median of 1.68, and only 3 of 53 lie above $\theta_{\max} = 2.51$: on this date split the window sits above most new agents, and \ours{} helps through the left side of its curve, which is higher than \maxinfo{}'s for 57\% of them.
+Averaged over the test agents, \maxinfo{}'s test information is the larger (9.7 against 7.1), carried by the few weak ones, so $T_S$ shows where a subset separates agents but does not predict $\tau$, which counts pairs and uses the plain mean score.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{test_information}
+\caption{Test information of the 25-task subsets of Figure~\ref{fig:agent_task_table} (SWE-bench Verified, date split). Shaded: $[\theta_{\max}, \theta_{\max} + 1]$. Gray ticks: the selection agents' fitted abilities; green ticks: the test agents' abilities, estimated afterwards from all their results with the task parameters fixed (a diagnostic, not used to select).}
+\label{fig:test_information}
+\end{figure*}
+
 \section{Full Results}
 \label{app:full}
 

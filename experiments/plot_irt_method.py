@@ -1,10 +1,13 @@
-"""Two report figures that show how IRT selection works, as PDF with embedded TrueType fonts.
+"""Three report figures that show how IRT selection works, as PDF with embedded TrueType fonts.
 
 1. `irt_method.pdf`: a toy with three old agents (ability -1, 0, 1) and three tasks (a = 2, b = 0, 1.5, 3).
    Left, the chance to solve P_i(theta); right, the information I_i(theta), with the points each method averages it over:
    max information at the old agents' abilities, aim higher at 21 abilities from theta_max to theta_max + 1.
 2. `agent_task_table.pdf`: SWE-bench Verified, date split, the selection agents x tasks table sorted by the fitted ability and
    difficulty, with the 25 tasks each IRT method keeps.
+3. `test_information.pdf`: the same fit, the test information T(theta) = sum of I_i(theta) of each method's 25 tasks, with the
+   selection agents' fitted abilities and, as a diagnostic only, the test agents' abilities estimated afterwards from all their
+   results with the task parameters held fixed.
 """
 
 import argparse
@@ -15,6 +18,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
+from scipy.optimize import minimize_scalar
 from scipy.special import expit
 
 from subset_eval.data import outcome_matrix
@@ -196,6 +201,74 @@ def main() -> None:
     axis.set_ylabel(r"agents, by fitted $\theta_j$")
     figure.tight_layout()
     figure.savefig(cli_arguments.output_dir / "agent_task_table.pdf")
+
+    # note (Haoling Pu): figure 3. The test agents' abilities read their full results, so they only show where those agents sit.
+    discrimination = irt_parameters.discrimination.to_numpy()
+    difficulty = irt_parameters.difficulty.to_numpy()
+    test_abilities = []
+    for agent_id in agent_split.test_agent_ids:
+        solved = outcomes.loc[agent_id, irt_parameters.difficulty.index].to_numpy()
+
+        def negative_log_posterior(ability: float) -> float:
+            logit = discrimination * (ability - difficulty)
+            return float(
+                np.sum(np.logaddexp(0.0, logit) - solved * logit)
+                + 0.5 * ability**2 / ABILITY_PRIOR_SD**2
+            )
+
+        test_abilities.append(
+            minimize_scalar(negative_log_posterior, bounds=(-8, 8), method="bounded").x
+        )
+    ability_grid = np.linspace(-6, 6, 600)
+    figure, axis = plt.subplots(figsize=(22.0, 8.0))
+    axis.axvspan(
+        ability_max,
+        ability_max + ABILITY_PRIOR_SD,
+        color=AIM_HIGHER_COLOR,
+        alpha=0.10,
+        linewidth=0,
+    )
+    for task_ids, color, label in (
+        (max_information_tasks, MAX_INFORMATION_COLOR, "max-info's 25 tasks"),
+        (aim_higher_tasks, AIM_HIGHER_COLOR, "aim-higher's 25 tasks"),
+    ):
+        subset = pd.Index(task_ids)
+        subset_discrimination = irt_parameters.discrimination[subset].to_numpy()
+        solve_probability = expit(
+            subset_discrimination[None, :]
+            * (ability_grid[:, None] - irt_parameters.difficulty[subset].to_numpy()[None, :])
+        )
+        axis.plot(
+            ability_grid,
+            (subset_discrimination**2 * solve_probability * (1 - solve_probability)).sum(axis=1),
+            color=color,
+            linewidth=5,
+            label=label,
+        )
+    axis.plot(
+        irt_parameters.ability,
+        np.full(len(irt_parameters.ability), -1.0),
+        "|",
+        color=SECONDARY_TEXT_COLOR,
+        markersize=26,
+        markeredgewidth=2.5,
+        label="selection agents",
+    )
+    axis.plot(
+        test_abilities,
+        np.full(len(test_abilities), -2.6),
+        "|",
+        color="#1d9e75",
+        markersize=26,
+        markeredgewidth=2.5,
+        label="test agents (diagnostic)",
+    )
+    axis.axhline(0, color=GRID_COLOR, linewidth=2)
+    axis.set_xlabel(r"ability $\theta$")
+    axis.set_ylabel(r"test information $T(\theta)$")
+    axis.legend(loc="upper left", frameon=False, fontsize=FONT_SIZE - 2)
+    figure.tight_layout()
+    figure.savefig(cli_arguments.output_dir / "test_information.pdf")
 
 
 if __name__ == "__main__":
