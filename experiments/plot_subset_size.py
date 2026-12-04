@@ -95,7 +95,7 @@ def main() -> None:
             axis.set_xticks([1, 10, 100], ["1", "10", "100"])
             axis.tick_params(which="both", length=0)
             if row == 0:
-                axis.set_title(f"{benchmark_label}\n({num_tasks} tasks)", fontsize=9)
+                axis.set_title(f"{benchmark_label}\n({num_tasks:,} tasks)", fontsize=9)
             else:
                 pass
             if column == 0:

@@ -19,7 +19,6 @@
 \setlength{\emergencystretch}{1.5em}
 \newcommand{\ours}{\textsc{Aim-Higher}}
 \newcommand{\maxinfo}{\textsc{Max-Info}}
-\newcommand{\wts}{weak$\to$strong}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \title{Do Benchmark Subsets Survive Agent Progress?\\Task Selection under Temporal and Weak-to-Strong Shift}
@@ -80,7 +79,7 @@ NLP has used it to build evaluation scales and to weigh leaderboard items \citep
 \citet{rodriguez2021evaluation} (their \S4.4) already choose one shared set of items to rank new subjects: after the 25 most discriminative, they add items by Fisher information summed over the subjects' current ability estimates. Our pilot (\S\ref{sec:pilot}) is close to this, but switches only once, and we test it on agents under date and weak-to-strong shifts.
 tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative items per LLM benchmark, building on Anchor Points \citep{vivek2024anchor}; metabench \citep{kipnis2025metabench} compresses six benchmarks into a sparse one.
 Fluid Benchmarking \citep{hofmann2025fluid} gives each model its own items by computerized adaptive testing \citep{vanderlinden2010elements}.
-On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; \citet{ptairt2026} and \citet{johnson2026taskefficient} add the agents' trajectories to IRT to estimate a new agent's score from a few tasks.
+On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; to estimate a new agent's score from a few tasks, \citet{ptairt2026} add the agents' trajectories to IRT, and \citet{johnson2026taskefficient} combine an IRT estimate with one from the agents' traces.
 Most of these methods are validated on random or leave-one-out splits of models; tinyBenchmarks also reports a split by date on LLM benchmarks.
 \citet{ndzomga2026} keep tasks that 30--70\% of past agents solve; one of their splits re-selects them on all earlier agents and tests the next agent by date. PACE \citep{pace2026} predicts agentic scores from cheap non-agentic items.
 For the subset size, tinyBenchmarks uses 100 items per scenario, the band of \citet{ndzomga2026} follows from the earlier agents, and Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, a stopping rule.
@@ -145,7 +144,7 @@ The \textbf{weak-to-strong split} selects with the weakest 70\% by full-benchmar
 It splits by the very score being ranked, so it cannot be done in practice; it is a stress test, read only relative to random.
 
 A subset's score for an agent is its mean solve rate on the subset's $k$ tasks (anchor points, gp-IRT and adaptive testing use their own estimates).
-Agreement is Kendall's $\tau_b$ \citep{kendall1938new} between the test agents' ranking on the subset and on the full benchmark:
+Agreement is Kendall's $\tau_b$ \citep{kendall1938new,kendall1945treatment} between the test agents' ranking on the subset and on the full benchmark:
 \begin{equation}
 \tau = \frac{C - D}{\binom{n}{2}},
 \end{equation}
@@ -171,7 +170,7 @@ We fit a two-parameter logistic (2PL) model on the selection agents, with $P_{ij
 \begin{equation}
 P_{ij} = \sigma\big(a_i(\theta_j - b_i)\big),
 \end{equation}
-jointly by maximum a posteriori estimation \citep{mislevy1986bayes} with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
+jointly by maximum a posteriori estimation (Bayes modal estimation, \citealp{mislevy1986bayes}; we fit all parameters jointly rather than integrating out abilities) with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
 Abilities and difficulties share one scale, since $P_{ij}$ depends only on $\theta_j - b_i$. The priors fix that scale and keep tasks that every selection agent solves, or none does, at finite difficulty.
 A task's Fisher information at ability $\theta$,
 \begin{equation}
@@ -239,7 +238,7 @@ A random-split validation therefore promises an agreement that new agents do not
 \setlength\tabcolsep{4pt}
 \begin{tabular}{lrrrrrr}
 \toprule
-& \multicolumn{2}{c}{Random split} & \multicolumn{2}{c}{Date split} & \multicolumn{2}{c}{Weak$\to$strong} \\
+& \multicolumn{2}{c}{Random split} & \multicolumn{2}{c}{Date split} & \multicolumn{2}{c}{Weak-to-strong} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Benchmark & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} \\
 \midrule
@@ -249,7 +248,7 @@ Benchmark & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} & \maxinfo{} & \ours{} \
 \label{tab:methods}
 \end{table*}
 
-Table~\ref{tab:methods} compares the two IRT selectors with random subsets (Figure~\ref{fig:w2s} plots the weak$\to$strong columns).
+Table~\ref{tab:methods} compares the two IRT selectors with random subsets (Figure~\ref{fig:w2s} plots the weak-to-strong columns).
 On the random split, \maxinfo{} is the best fixed method: it beats random on 6 of 7 benchmarks.
 Under the weak-to-strong shift it falls below random on 5 of 7 and, averaged over subset sizes, is above it on none.
 The reason is where it aims.
@@ -288,7 +287,7 @@ Diagnostics that remove each scaffold's offset from the test agents' scores clos
 On this grid, at $k = 25$--$100$, random sampling among the tasks some selection agent solved is the safest choice ($\tau$ 0.49--0.60 against 0.16--0.28 for \ours{}); from $k=300$ to $1{,}000$ \ours{} beats plain random (\S\ref{sec:size}).
 
 \paragraph{Counterexample 2: multiple-choice lures.}
-On MMLU, \ours{} loses to random on every split ($-0.59$ / $-0.18$ / $-0.29$ on random / date / weak$\to$strong).
+On MMLU, \ours{} loses to random on every split ($-0.59$ / $-0.18$ / $-0.29$ on random / date / weak-to-strong).
 On a four-choice test the hardest questions are not the ones only strong models get right: 21\% of MMLU questions are answered correctly by fewer than a quarter of the 395 models, below a uniform guess, as when models agree on a lure or the answer key is wrong.
 A 2PL model, which has no guessing floor, puts these lures at the top of the difficulty scale, and \ours{} aims there.
 Removing questions the selection models answer below chance helps on the date split ($-0.18 \to +0.02$) but backfires under the weak-to-strong shift ($-0.29 \to -0.60$): to weak selectors, the strong models' frontier also looks like guessing (Appendix~\ref{app:mmlu}).
@@ -303,7 +302,7 @@ On agent benchmarks no task is solved by guessing, and a task no agent solves is
 \setlength\tabcolsep{3pt}
 \begin{tabular}{lrrrrr}
 \toprule
-& & \multicolumn{2}{c}{Date} & \multicolumn{2}{c}{Weak$\to$strong} \\
+& & \multicolumn{2}{c}{Date} & \multicolumn{2}{c}{Weak-to-strong} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
 Benchmark & Tasks & Rand. & Ours & Rand. & Ours \\
 \midrule
@@ -368,7 +367,7 @@ Adaptive testing & $\mathbf{+0.092}$ & $+0.091$ & $+0.036$ \\
 Adaptive, best prior & $+0.087$ & $\mathbf{+0.094}$ & $+0.072$ \\
 \bottomrule
 \end{tabular}
-\caption{Mean $\tau$ minus random over all 24 (benchmark, $k$) cells, per split (W$\to$S: weak$\to$strong); bold: best per split. A mean over cells, so it differs slightly from the per-benchmark means of Table~\ref{tab:methods}. \ours{}, MAP: its fixed subset scored by MAP ability, as adaptive testing is. Best prior: adaptive testing starting at the strongest selection agent's ability.}
+\caption{Mean $\tau$ minus random over all 24 (benchmark, $k$) cells, per split (W$\to$S: weak-to-strong); bold: best per split. A mean over cells, so it differs slightly from the per-benchmark means of Table~\ref{tab:methods}. \ours{}, MAP: its fixed subset scored by MAP ability, as adaptive testing is. Best prior: adaptive testing starting at the strongest selection agent's ability.}
 \label{tab:adaptive}
 \end{table}
 
@@ -535,12 +534,12 @@ The numbers of Appendix~\ref{app:irt} come from \texttt{experiments/plot\_irt\_m
 \section{Full Results}
 \label{app:full}
 
-Figure~\ref{fig:w2s} plots the weak$\to$strong columns of Table~\ref{tab:methods}. Figures~\ref{fig:c1_full}--\ref{fig:date_full} give every subset size of \S\ref{sec:method} for the random-versus-date comparison and for stratified, \maxinfo{} and \ours{} minus random under the weak-to-strong and date splits; Figure~\ref{fig:size} gives the denser grid of \S\ref{sec:size}.
+Figure~\ref{fig:w2s} plots the weak-to-strong columns of Table~\ref{tab:methods}. Figures~\ref{fig:c1_full}--\ref{fig:date_full} give every subset size of \S\ref{sec:method} for the random-versus-date comparison and for stratified, \maxinfo{} and \ours{} minus random under the weak-to-strong and date splits; Figure~\ref{fig:size} gives the denser grid of \S\ref{sec:size}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{weak_to_strong_methods}
-\caption{Weak$\to$strong split: \ours{} (``aim higher'') and \maxinfo{} (``standard IRT'') minus plain random, mean over subset sizes; bars are 95\% bootstrap intervals over 20 repeats. Figure~\ref{fig:w2s_full} has every size.}
+\caption{Weak-to-strong split: \ours{} (``aim higher'') and \maxinfo{} (``standard IRT'') minus plain random, mean over subset sizes; bars are 95\% bootstrap intervals over 20 repeats. Figure~\ref{fig:w2s_full} has every size.}
 \label{fig:w2s}
 \end{figure*}
 
@@ -554,7 +553,7 @@ Figure~\ref{fig:w2s} plots the weak$\to$strong columns of Table~\ref{tab:methods
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{method_minus_random_weak_to_strong}
-\caption{Stratified, \maxinfo{} and \ours{} minus random on the weak$\to$strong split, every subset size; bars are 95\% bootstrap intervals over 20 repeats, which resample only the selection agents.}
+\caption{Stratified, \maxinfo{} and \ours{} minus random on the weak-to-strong split, every subset size; bars are 95\% bootstrap intervals over 20 repeats, which resample only the selection agents.}
 \label{fig:w2s_full}
 \end{figure*}
 
@@ -580,7 +579,7 @@ Figure~\ref{fig:w2s} plots the weak$\to$strong columns of Table~\ref{tab:methods
 \footnotesize
 \begin{tabular}{lrrr}
 \toprule
-Headroom $h$ & Weak$\to$strong & Date & Random \\
+Headroom $h$ & Weak-to-strong & Date & Random \\
 \midrule
 0 & $+0.085$ & $+0.105$ & $+0.011$ \\
 0.5 & $+0.117$ & $+0.109$ & $-0.010$ \\
@@ -593,7 +592,7 @@ Headroom $h$ & Weak$\to$strong & Date & Random \\
 \label{tab:headroom}
 \end{table}
 
-Table~\ref{tab:headroom}: more headroom buys more under the shift and costs more on a random split; any $h$ from 1 to 2 does about as well under weak$\to$strong, and the sign of \ours{} minus random matches the default's in 90--95\% of cells.
+Table~\ref{tab:headroom}: more headroom buys more under the shift and costs more on a random split; any $h$ from 1 to 2 does about as well under weak-to-strong, and the sign of \ours{} minus random matches the default's in 90--95\% of cells.
 Multi-SWE-bench loses at every headroom at $k = 25$, 50 and 100; Terminal-Bench 4.1 is the one benchmark that wants more ($-0.130$ at $h=0$ to $+0.037$ at $h=2$, $k=20$).
 
 \section{Multi-SWE-bench: Scaffolds}
@@ -606,13 +605,13 @@ Multi-SWE-bench loses at every headroom at $k = 25$, 50 and 100; Terminal-Bench 
 \toprule
 Subset & $\tau$ & Scaffold offset removed & Same, random groups \\
 \midrule
-\ours{} & .16 / .19 / .28 & .34 / .42 / .41 & .19 / .21 / .29 \\
-\maxinfo{} & .07 / .19 / .30 & .40 / .44 / .47 & .11 / .20 / .31 \\
-Random & .31 / .39 / .54 & .33 / .49 / .57 & .35 / .43 / .57 \\
-Random, solved & .49 / .56 / .60 & .44 / .49 / .54 & .46 / .51 / .52 \\
+\ours{} & 0.16 / 0.19 / 0.28 & 0.34 / 0.42 / 0.41 & 0.19 / 0.21 / 0.29 \\
+\maxinfo{} & 0.07 / 0.19 / 0.30 & 0.40 / 0.44 / 0.47 & 0.11 / 0.20 / 0.31 \\
+Random & 0.31 / 0.39 / 0.54 & 0.33 / 0.49 / 0.57 & 0.35 / 0.43 / 0.57 \\
+Random, solved & 0.49 / 0.56 / 0.60 & 0.44 / 0.49 / 0.54 & 0.46 / 0.51 / 0.52 \\
 \bottomrule
 \end{tabular}
-\caption{Multi-SWE-bench, weak$\to$strong, $k = 25 / 50 / 100$. Offset removed: each scaffold's additive shift taken out of the test agents' scores (a diagnostic that reads their full results, not a method). Random groups: the same with random groups of the scaffolds' sizes. Random, solved: random among tasks some selection agent solved.}
+\caption{Multi-SWE-bench, weak-to-strong, $k = 25 / 50 / 100$. Offset removed: each scaffold's additive shift taken out of the test agents' scores (a diagnostic that reads their full results, not a method). Random groups: the same with random groups of the scaffolds' sizes. Random, solved: random among tasks some selection agent solved.}
 \label{tab:scaffold}
 \end{table*}
 
@@ -625,16 +624,16 @@ The selection agents also solve very little (3.5\% of tasks on average; 86\% of 
 
 On a random-split repeat every one of \ours{}'s 25 and of its 100 questions is answered correctly by fewer than a quarter of the models (median 5--7\%; the top tenth of models gets 32--41\%; 34--40\% are professional law, which is 11\% of MMLU).
 At $k=100$ its $\tau$ is 0.72 among the top third of test models and $-0.31$ among the rest: below the top, a stronger model picks the lure more often.
-Dropping the questions the selection models answer below 0.25 (21--26\% of them) and refitting moves \ours{} minus random from $-0.589$ to $-0.111$ (random split), $-0.177$ to $+0.024$ (date; $+0.137$ at $k=25$, interval above 0) and $-0.285$ to $-0.595$ (weak$\to$strong), where the test models then answer 76\% of its picks.
+Dropping the questions the selection models answer below 0.25 (21--26\% of them) and refitting moves \ours{} minus random from $-0.589$ to $-0.111$ (random split), $-0.177$ to $+0.024$ (date; $+0.137$ at $k=25$, interval above 0) and $-0.285$ to $-0.595$ (weak-to-strong), where the test models then answer 76\% of its picks.
 A guessing floor (3PL) is the principled fix and was not run; under the shift, item parameters fit on the weaker models carry badly anyway (scoring a random subset by MAP ability instead of its mean costs 0.296 on MMLU, 0.011--0.026 on agents).
-Adaptive testing is best on MMLU's random and date splits ($+0.146$; $+0.114$ to $+0.145$), as on agents; under weak$\to$strong every IRT method loses to plain random.
+Adaptive testing is best on MMLU's random and date splits ($+0.146$; $+0.114$ to $+0.145$), as on agents; under weak-to-strong every IRT method loses to plain random.
 
 \section{Adaptive Testing Details}
 \label{app:adaptive}
 
 Each adaptive run gives every $k$ as a prefix and reproduces the core loop's random, \maxinfo{} and \ours{} rows exactly at the sizes they share (it adds $k=200$ on SWE-bench Lite).
-Aiming each step one prior SD above the current estimate gives $+0.063$ / $+0.062$ / $+0.053$ on the random / date / weak$\to$strong split (standard: $+0.092$ / $+0.091$ / $+0.036$); under the shift the test agents then solve 40\% of their tasks (65\% before), and it gains on METR 1.0 and both Terminal-Benches but loses on both SWE-benches.
-Under weak$\to$strong, adaptive testing uses only 1.1--2.1$\times k$ distinct tasks across all test agents, against 1.3--5.3$\times k$ on a random split.
+Aiming each step one prior SD above the current estimate gives $+0.063$ / $+0.062$ / $+0.053$ on the random / date / weak-to-strong split (standard: $+0.092$ / $+0.091$ / $+0.036$); under the shift the test agents then solve 40\% of their tasks (65\% before), and it gains on METR 1.0 and both Terminal-Benches but loses on both SWE-benches.
+Under weak-to-strong, adaptive testing uses only 1.1--2.1$\times k$ distinct tasks across all test agents, against 1.3--5.3$\times k$ on a random split.
 A likely reason it does not close the gap: with different tasks for every agent, only the poorly calibrated parameters put agents on one scale, while a fixed subset's plain mean needs none.
 Adaptive testing also beats the best fixed subset of a random split, \maxinfo{}, in 17 of 24 cells (none worse).
 
@@ -646,7 +645,7 @@ Adaptive testing also beats the best fixed subset of a random split, \maxinfo{},
 \small
 \begin{tabular}{lrrrr}
 \toprule
-Method & Random & Date & Weak$\to$strong & Worst split \\
+Method & Random & Date & Weak-to-strong & Worst split \\
 \midrule
 Pilot, then aim & $+0.079$ / $+0.065$ & $+0.112$ / $+0.045$ & $+0.119$ / $+0.061$ & $\mathbf{+0.079}$ / $\mathbf{+0.045}$ \\
 Hedged & $+0.058$ / $+0.045$ & $+0.090$ / $+0.044$ & $+0.070$ / $+0.010$ & $+0.058$ / $+0.010$ \\
@@ -677,7 +676,7 @@ $1/2$ of $k$ & $-0.0203$ & $+0.0192$ & 2, 3 \\
 3 agents only & $-0.0373$ & $+0.0184$ & 2, 3 \\
 \bottomrule
 \end{tabular}
-\caption{The closest margins, all 7 benchmarks. Rule 2: weak$\to$strong gap to \ours{}, at least $-0.02$. Rule 3: worst split minus hedged's, at least $+0.02$.}
+\caption{The closest margins, all 7 benchmarks. Rule 2: weak-to-strong gap to \ours{}, at least $-0.02$. Rule 3: worst split minus hedged's, at least $+0.02$.}
 \label{tab:pilot_sensitivity}
 \end{table}
 
@@ -687,10 +686,10 @@ The rules of \S\ref{sec:pilot} in full, with every benchmark weighing the same:
 (3) against hedged and against no pilot results, its worst split is at least 0.02 better, and no split is more than 0.02 worse.
 Each must hold with all 7 benchmarks and without METR 1.1.
 Tables~\ref{tab:pilot} and~\ref{tab:pilot_sensitivity} give the numbers.
-Multi-SWE-bench's weak$\to$strong gap to random is $-0.186$ (level known: $-0.205$).
-Against random, pilot-then-aim clearly wins / loses on 6/0, 6/0 and 5/1 benchmarks on the random, date and weak$\to$strong splits (5/0, 5/0 and 4/1 without METR 1.1).
+Multi-SWE-bench's weak-to-strong gap to random is $-0.186$ (level known: $-0.205$).
+Against random, pilot-then-aim clearly wins / loses on 6/0, 6/0 and 5/1 benchmarks on the random, date and weak-to-strong splits (5/0, 5/0 and 4/1 without METR 1.1).
 Its worst split is $-0.007$ against that of adaptive testing with the best-agent prior, the main opponent fixed in advance, and $+0.012$ without METR 1.1: a tie, since a win needs at least $+0.02$ both ways.
-The estimated group mean was within two grid steps of a grid limit in 29 of 1{,}440 runs, mostly on Terminal-Bench 4.1's weak$\to$strong split (35\% of its runs); we did not change the grid after seeing this.
+The estimated group mean was within two grid steps of a grid limit in 29 of 1{,}440 runs, mostly on Terminal-Bench 4.1's weak-to-strong split (35\% of its runs); we did not change the grid after seeing this.
 
 For the rehearsal control (\S\ref{sec:size}), the date drops could already be computed when the 70\% was set, while the control drops could not.
 If the date split were no different, simulated ranks would reach 70\% in 3.4\% of cases with independent benchmarks and in 9.3\% if a family's benchmarks share one rank.
@@ -719,7 +718,7 @@ Method & Dead & Repaired & Sham swap & Refresh \\
 \midrule
 \maxinfo{} & 24\% & $+0.034$ & $+0.024$ & $+0.045$ \\
 Pass-rate band & 25\% & $+0.040$ & $+0.033$ & $+0.062$ \\
-Random & 35\% & $+0.022$ & $0.000$ & $0$ \\
+Random & 35\% & $+0.022$ & $0.000$ & $0.000$ \\
 Stratified & 37\% & $+0.022$ & $+0.002$ & $+0.004$ \\
 \ours{} & 9\% & $+0.003$ & $-0.002$ & $-0.018$ \\
 \bottomrule
