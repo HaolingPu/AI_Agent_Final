@@ -170,7 +170,7 @@ We fit a two-parameter logistic (2PL) model on the selection agents, with $P_{ij
 \begin{equation}
 P_{ij} = \sigma\big(a_i(\theta_j - b_i)\big),
 \end{equation}
-by maximum a posteriori estimation with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
+jointly by maximum a posteriori estimation \citep{mislevy1986bayes} with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
 The priors fix the scale and keep tasks that every selection agent solves, or none does, at finite difficulty.
 A task's Fisher information at ability $\theta$,
 \begin{equation}
@@ -495,6 +495,15 @@ The fit places both on it from the selection agents' results alone (Figure~\ref{
 Both selectors then score a task by its information averaged over a set of abilities (Figure~\ref{fig:irt_method}).
 \ours{}'s abilities lie above every selection agent and are points on the scale, not agents: no test agent's result is used, and the information there is an extrapolation of curves fitted below it.
 On SWE-bench Verified the selection agents solve 48\% of \maxinfo{}'s 25 tasks on average and 4\% of \ours{}'s, which still leaves out the tasks none of them solves.
+
+\paragraph{The discrimination $a_i$.}
+It is fitted together with the abilities and difficulties: the log-likelihood's gradient in $a_i$ is $\sum_j (\theta_j - b_i)(y_{ij} - P_{ij})$, with $y_{ij} = 1$ if agent $j$ solves task $i$.
+So $a_i$ grows when agents above $b_i$ solve the task and agents below it fail more cleanly than the model predicts, and shrinks when the order is mixed or reversed; it stays positive, as we fit $\log a_i$.
+Tasks with the same pass rate and the same $b_i$ can therefore differ in $a_i$: with four agents fixed at $\theta = -1.5, -0.5, 0.5, 1.5$ and our priors, a task solved by the two strongest gets $a = 1.26$, one solved by the first and the third $0.72$, and one solved by the two weakest $0.64$.
+$a_i$ weighs a task in two places. Its information scales with $a_i^2$, so it decides which tasks are kept; and a MAP ability estimate, as in adaptive testing, weighs each result by $a_i$.
+It does not weigh the subset score, a plain mean over the kept tasks.
+The weight is local, since a steep task informs only near its own $b_i$, and a low $a_i$ can come from noisy outcomes, a faulty task or a second factor such as Multi-SWE-bench's scaffolds.
+On SWE-bench Verified's date split, $a_i$ runs from 0.84 to 2.14 between the 10th and 90th percentiles, and ranking tasks by the distance of $b_i$ from the window's centre alone keeps only 11 of \ours{}'s 25 tasks (34 of 50).
 
 \section{Full Results}
 \label{app:full}
