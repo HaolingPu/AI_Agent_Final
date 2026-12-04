@@ -79,7 +79,7 @@ NLP has used it to build evaluation scales and to weigh leaderboard items \citep
 \citet{rodriguez2021evaluation} (their \S4.4) already choose one shared set of items to rank new subjects: after the 25 most discriminative, they add items by Fisher information summed over the subjects' current ability estimates. Our pilot (\S\ref{sec:pilot}) is close to this, but switches only once, and we test it on agents under date and weak-to-strong shifts.
 tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative items per LLM benchmark, building on Anchor Points \citep{vivek2024anchor}; metabench \citep{kipnis2025metabench} compresses six benchmarks into a sparse one.
 Fluid Benchmarking \citep{hofmann2025fluid} gives each model its own items by computerized adaptive testing \citep{vanderlinden2010elements}.
-On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; to estimate a new agent's score from a few tasks, \citet{ptairt2026} add the agents' trajectories to IRT, and \citet{johnson2026taskefficient} combine an IRT estimate with one from the agents' traces.
+On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; \citet{ptairt2026} and \citet{johnson2026taskefficient} use the agents' trajectories together with IRT to estimate a new agent's score from a few tasks.
 Most of these methods are validated on random or leave-one-out splits of models; tinyBenchmarks also reports a split by date on LLM benchmarks.
 \citet{ndzomga2026} keep tasks that 30--70\% of past agents solve; one of their splits re-selects them on all earlier agents and tests the next agent by date. PACE \citep{pace2026} predicts agentic scores from cheap non-agentic items.
 For the subset size, tinyBenchmarks uses 100 items per scenario, the band of \citet{ndzomga2026} follows from the earlier agents, and Fluid Benchmarking reports fixed sizes and, on one model and one benchmark, a stopping rule.
@@ -170,7 +170,7 @@ We fit a two-parameter logistic (2PL) model on the selection agents, with $P_{ij
 \begin{equation}
 P_{ij} = \sigma\big(a_i(\theta_j - b_i)\big),
 \end{equation}
-jointly by maximum a posteriori estimation (Bayes modal estimation, \citealp{mislevy1986bayes}; we fit all parameters jointly rather than integrating out abilities) with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
+jointly by maximum a posteriori estimation \citep{mislevy1986bayes} with $\theta_j \sim \mathcal{N}(0, 1)$, $b_i \sim \mathcal{N}(0, 3^2)$ and $\log a_i \sim \mathcal{N}(0, 0.5^2)$.
 Abilities and difficulties share one scale, since $P_{ij}$ depends only on $\theta_j - b_i$. The priors fix that scale and keep tasks that every selection agent solves, or none does, at finite difficulty.
 A task's Fisher information at ability $\theta$,
 \begin{equation}
