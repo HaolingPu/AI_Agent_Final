@@ -177,7 +177,7 @@ A task's Fisher information at ability $\theta$,
 I_i(\theta) = a_i^2\, P_i(\theta)\big(1 - P_i(\theta)\big),
 \end{equation}
 peaks where $\theta = b_i$ and says how well the task separates agents near $\theta$.
-\maxinfo{} keeps the $k$ tasks with the largest mean information over the selection agents' fitted abilities, the standard IRT choice.
+\maxinfo{} keeps the $k$ tasks with the largest mean information over the selection agents' fitted abilities, the standard IRT choice (Appendix~\ref{app:irt} illustrates both selectors).
 
 \paragraph{\ours{}.}
 New agents are stronger than the selection agents, so \ours{} aims the same information above the best of them.
@@ -472,6 +472,29 @@ Cheaper evaluation lowers the compute and energy cost of benchmarking, but a sma
 \bibliography{references}
 
 \appendix
+
+\section{How IRT Selection Works}
+\label{app:irt}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{irt_method}
+\caption{A toy example: three selection agents at $\theta = -1, 0, 1$ (orange triangles, so $\theta_{\max} = 1$) and three tasks with $a = 2$. (a) Chance to solve: each task has its own curve, which crosses 50\% at $\theta = b_i$; the squares are the selection agents, the only abilities the data cover. (b) Information: a function of $\theta$, not a distribution over agents, with its peak at $\theta = b_i$. \maxinfo{} averages it at the selection agents' abilities (triangles), \ours{} at 21 abilities from $\theta_{\max}$ to $\theta_{\max} + 1$ (blue dots, shaded band). The legend gives each task's two means: \maxinfo{} keeps task A, \ours{} task B.}
+\label{fig:irt_method}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{agent_task_table}
+\caption{What the fit reads: SWE-bench Verified, date split, the 120 selection agents $\times$ 500 tasks (black: solved), with agents sorted by fitted ability $\theta_j$ and tasks by fitted difficulty $b_i$. Ticks: the 25 tasks \maxinfo{} keeps (orange) and the 25 \ours{} keeps (blue).}
+\label{fig:agent_task_table}
+\end{figure*}
+
+Agents and tasks share one scale: $P_{ij}$ depends only on $\theta_j - b_i$, and $b_i$ is the ability at which an agent solves task $i$ half of the time.
+The fit places both on it from the selection agents' results alone (Figure~\ref{fig:agent_task_table}); sorted this way, the table is close to a staircase, each agent solving mostly the tasks left of its own ability.
+Both selectors then score a task by its information averaged over a set of abilities (Figure~\ref{fig:irt_method}).
+\ours{}'s abilities lie above every selection agent and are points on the scale, not agents: no test agent's result is used, and the information there is an extrapolation of curves fitted below it.
+On SWE-bench Verified the selection agents solve 48\% of \maxinfo{}'s 25 tasks on average and 4\% of \ours{}'s, which still leaves out the tasks none of them solves.
 
 \section{Full Results}
 \label{app:full}
