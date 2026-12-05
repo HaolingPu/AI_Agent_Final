@@ -44,14 +44,14 @@ We also compare with adaptive testing, measure how frozen subsets age, and weigh
 \section{Introduction}
 
 Agent benchmarks are expensive to run.
-A single SWE-bench Verified evaluation is 500 repository-level coding tasks, each a multi-step trajectory; Terminal-Bench and METR's time-horizon suite run every task four to eight times.
-Subset methods promise most of the ranking for a fraction of the cost: fit a model of task difficulty on the results of agents that have already been evaluated, keep a few dozen to a hundred informative tasks (or pick them per agent), and rank new agents on those \citep{polo2024tinybenchmarks,vivek2024anchor,hofmann2025fluid,agentpsychometrics2026}.
+A single SWE-bench Verified evaluation is 500 repository-level coding tasks, each a multi-step trajectory; in our Terminal-Bench and METR data, each agent runs each task about five to seven times on average (Table~\ref{tab:data}).
+Subset methods promise most of the ranking for a fraction of the cost: use the results of agents that have already been evaluated to keep a few dozen to a hundred informative tasks (or pick them per agent), and rank new agents on those \citep{polo2024tinybenchmarks,vivek2024anchor,hofmann2025fluid,agentpsychometrics2026}.
 
-These methods are validated mostly on random or leave-one-out splits of agents, where the agents being ranked look like the ones used to select the tasks.
+These methods are validated mostly on random or leave-one-out splits of agents, where the agents being ranked look like the ones used to select the tasks; tinyBenchmarks also tests newer LLMs on a date split \citep{polo2024tinybenchmarks}, and \citet{ndzomga2026} re-select tasks as each new agent arrives.
 The use they are built for is different.
 A subset is chosen once, from the agents available today, and then used to rank the agents that appear afterwards, which are newer and, on a fast-moving benchmark, clearly stronger.
 Tasks that separated last year's agents may be solved by everyone this year.
-We ask whether a frozen subset still ranks those new agents correctly, and what to do when it does not.
+We ask how well a subset frozen at a cutoff keeps ranking later agents, and when aiming at harder tasks helps.
 
 We study this question on seven public agent benchmarks with per-task results and dates: SWE-bench Verified and Lite, Terminal-Bench 2.0 and 4.1, METR time horizons 1.0 and 1.1, and Multi-SWE-bench, plus MMLU as a check outside agents.
 Our contributions are:
@@ -70,7 +70,7 @@ Code and data loaders are public, and every number in this report can be regener
 Item response theory models the chance that a test taker of ability $\theta$ answers an item of difficulty $b$ and discrimination $a$ correctly \citep{birnbaum1968some,lord1980applications}.
 NLP has used it to build evaluation scales and to weigh leaderboard items \citep{lalor2016building,rodriguez2021evaluation}.
 \citet{rodriguez2021evaluation} (their \S4.4) already choose one shared set of items to rank new subjects: after the 25 most discriminative, they add items by Fisher information summed over the subjects' current ability estimates. Our pilot (\S\ref{sec:pilot}) is close to this, but switches only once, and we test it on agents under date and weak-to-strong shifts.
-tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative items per LLM benchmark, building on Anchor Points \citep{vivek2024anchor}; metabench \citep{kipnis2025metabench} compresses six benchmarks into a sparse one.
+tinyBenchmarks \citep{polo2024tinybenchmarks} selects about 100 representative items per scenario, building on Anchor Points \citep{vivek2024anchor}; metabench \citep{kipnis2025metabench} compresses six benchmarks into a sparse one.
 Fluid Benchmarking \citep{hofmann2025fluid} gives each model its own items by computerized adaptive testing \citep{vanderlinden2010elements}.
 On agent benchmarks, Agent Psychometrics \citep{agentpsychometrics2026} predicts task-level results with an IRT model on task features that splits ability into a model part and a scaffold part, and demonstrates adaptive testing; \citet{ptairt2026} and \citet{johnson2026taskefficient} use the agents' trajectories together with IRT to estimate a new agent's score from a few tasks.
 Most of these methods are validated on random or leave-one-out splits of models; tinyBenchmarks also reports a split by date on LLM benchmarks.
@@ -81,11 +81,11 @@ In the papers we read in full or in part, we did not find one that chooses the s
 We reimplement the max-information, pass-rate-band and tinyBenchmarks selectors and adaptive testing as baselines.
 
 \paragraph{Prediction across model generations.}
-Observational scaling laws \citep{ruan2024observational} predict strong models from weaker public ones; METR's time horizons \citep{kwa2025metr} track how fast agents improve.
+Observational scaling laws \citep{ruan2024observational} predict the benchmark performance of strong models from weaker public ones; METR's time horizons \citep{kwa2025metr} track how fast agents improve.
 Both motivate our weak-to-strong split.
 
 \paragraph{Benchmark noise and saturation.}
-\citet{madaan2024variance} measure how much benchmark scores vary across seeds and items.
+\citet{madaan2024variance} measure how much benchmark scores vary across pretraining seeds and test items.
 \citet{akhtar2026plateau} find about half of 60 LLM benchmarks saturated, more so as they age, and \citet{nadgir2026life} argue for studying a saturated agent benchmark along other dimensions instead of retiring it.
 We use a task bootstrap \citep{efron1994introduction} as a noise ceiling for what a subset can reach, and we measure how quickly the full benchmark stops separating the top agents (Appendix~\ref{app:saturation}).
 
@@ -117,11 +117,11 @@ MMLU (not agents) & 395 & 14{,}042 & 1 & leaderboard order & -- & 0.79 / 0.58 \\
 Table~\ref{tab:data} lists the benchmarks.
 We need, for every agent, its result on every task and a date.
 \textbf{SWE-bench Verified and Lite} \citep{jimenez2024swebench,chowdhury2024swebenchverified}: the per-instance results of every submission in the public experiments repository, dated by the submission folder; submissions without per-task results are dropped.
-\textbf{Terminal-Bench 2.0} \citep{terminalbench2025}: the Hugging Face leaderboard dataset, about five trials per task, dated by an agent's first trial; a trial whose verifier never ran counts as unsolved, as on the leaderboard.
-\textbf{Terminal-Bench 4.1}: the Harbor Hub leaderboard \citep{harbor2026}, 66 tasks $\times$ 5 trials; a model run at several reasoning efforts keeps only its highest effort, so one model does not fill the top.
-\textbf{METR 1.0 and 1.1} \citep{kwa2025metr,metr2026horizon11}: METR's public per-run data, dated by model release.
+\textbf{Terminal-Bench 2.0} \citep{terminalbench2025}: the Hugging Face dataset \texttt{harborframework/\allowbreak terminal-bench-2-leaderboard}, about five trials per task, dated by an agent's first trial; a trial whose verifier never ran counts as unsolved, as on the leaderboard.
+\textbf{Terminal-Bench 4.1}: the Harbor Hub leaderboard (\url{https://hub.harborframework.com}, fetched 2026-11-27; trials need a free account) \citep{harbor2026}, 66 tasks $\times$ 5 trials; a model run at several reasoning efforts keeps only its highest effort, so one model does not fill the top.
+\textbf{METR 1.0 and 1.1} \citep{kwa2025metr,metr2026horizon11}: METR's public per-run data, dated by model release; we keep models that cover at least 95\% (1.0) or 98.5\% (1.1) of the tasks, then the tasks every kept model attempted, which leaves 157 of 170 and 226 of 228 tasks.
 \textbf{Multi-SWE-bench} \citep{zan2025multiswebench}: the seven non-Python languages, a grid of 3 scaffolds $\times$ 12 models run by the benchmark's authors, dated by model release.
-\textbf{MMLU} \citep{hendrycks2021mmlu}: 395 models of the Open LLM Leaderboard \citep{beeching2023openllm} as released with tinyBenchmarks; it has no dates, only the leaderboard's order, and serves as a check outside agents.
+\textbf{MMLU} \citep{hendrycks2021mmlu}: the results of 395 Open LLM Leaderboard models \citep{beeching2023openllm} released by \citet{polo2024tinybenchmarks} (their archived \texttt{lb.pickle}, commit c9df154); it has no dates, only the leaderboard's order, and serves as a check outside agents.
 We did not use $\tau^2$-bench, where about half of one domain's public per-task files predate a regrade, or HAL, whose traces are encrypted archives.
 
 \section{Method}
